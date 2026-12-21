@@ -1,0 +1,556 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #FAF8F4;
+    color: #1A1A18;
+  }
+
+  body {
+    background-color: #FAF8F4;
+    background-image: radial-gradient(circle, rgba(168, 146, 114, 0.2) 1.5px, transparent 1.5px);
+    background-size: 18px 18px;
+  }
+
+  /* Custom cursor active state on desktop pointer devices */
+  @media (pointer: fine) {
+    body.custom-cursor-enabled,
+    body.custom-cursor-enabled * {
+      cursor: none !important;
+    }
+  }
+}
+
+/* Botanical meadow & flower animations */
+@keyframes swayGentle {
+  0% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(4.2deg); }
+  100% { transform: rotate(-3.5deg); }
+}
+
+@keyframes swayWide {
+  0% { transform: rotate(-5deg) translateX(-1px); }
+  50% { transform: rotate(5.5deg) translateX(1.5px); }
+  100% { transform: rotate(-5deg) translateX(-1px); }
+}
+
+@keyframes petalBloom {
+  0% { transform: scale(0.88) rotate(-4deg); }
+  45% { transform: scale(1.05) rotate(3deg); }
+  100% { transform: scale(0.88) rotate(-4deg); }
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(-16px, 8px, 0) rotate(0deg) scale(0.85);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(180px, -48px, 0) rotate(145deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes floatMote {
+  0% {
+    transform: translate3d(0, 10px, 0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(14px, -32px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes waveHand {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-10deg); }
+  45% { transform: rotate(14deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(10deg); }
+}
+
+@keyframes bubbleFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.flower-stem {
+  transform-origin: bottom center;
+  animation: swayGentle 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.flower-stem-slow {
+  transform-origin: bottom center;
+  animation: swayWide 6.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+.flower-stem-mid {
+  transform-origin: bottom center;
+  animation: swayGentle 5.3s ease-in-out infinite;
+  animation-delay: -2.1s;
+  will-change: transform;
+}
+
+.flower-head {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: petalBloom 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.petal-drift {
+  animation: petalDrift 9.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.float-mote {
+  animation: floatMote 5.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-wave-hand {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: waveHand 2.2s ease-in-out 1;
+}
+
+.hover-wave:hover .wave-emoji {
+  animation: waveHand 1.6s ease-in-out infinite;
+}
+
+.animate-modal-enter {
+  animation: modalEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes aboutMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-about-marquee {
+  display: flex;
+  width: max-content;
+  animation: aboutMarquee 38s linear infinite;
+}
+
+.group:hover .animate-about-marquee,
+.marquee-paused {
+  animation-play-state: paused !important;
+}
+
+.animate-vinyl-spin {
+  animation: vinylSpin 2.8s linear infinite;
+}
+
+/* 3D Flip Card Utilities */
+.flip-perspective {
+  perspective: 1000px;
+}
+
+.flip-card-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.flip-card-x:hover .flip-card-inner,
+.flip-card-x:focus-within .flip-card-inner,
+.flip-card-x.is-flipped .flip-card-inner {
+  transform: rotateX(180deg);
+}
+
+.flip-card-y.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back-x {
+  transform: rotateX(180deg);
+}
+
+.flip-face-back-y {
+  transform: rotateY(180deg);
+}
+
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes cardEnterUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pillSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-eq-1 { animation: eqBar 550ms ease-in-out infinite; transform-origin: bottom; }
+.animate-eq-2 { animation: eqBar 420ms ease-in-out 120ms infinite; transform-origin: bottom; }
+.animate-eq-3 { animation: eqBar 610ms ease-in-out 240ms infinite; transform-origin: bottom; }
+
+.animate-card-enter {
+  opacity: 0;
+  animation: cardEnterUp 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-pill-slide {
+  animation: pillSlideUp 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Falling tilted widgets animation (inspired by Calendar Wrapped preview) */
+@keyframes widgetDropIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -44px, 0) rotate(calc(var(--tilt, 0deg) * 1.8)) scale(0.88);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0) rotate(calc(var(--tilt, 0deg) * 0.9)) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)) scale(1);
+  }
+}
+
+@keyframes widgetCascadeHover {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, -34px, 0) rotate(calc(var(--tilt, 0deg) * 2)) scale(0.9);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, 5px, 0) rotate(calc(var(--tilt, 0deg) * 0.85)) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)) scale(1);
+  }
+}
+
+.falling-widget {
+  animation: widgetDropIn 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.group:hover .falling-widget,
+.group:focus-within .falling-widget {
+  animation: widgetCascadeHover 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Fennel Bowl & Steam Animations */
+@keyframes bowlFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -4px, 0) rotate(-1.5deg); }
+}
+
+@keyframes steamRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0) scaleY(0.8);
+  }
+  40% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(2px, -11px, 0) scaleY(1.15);
+  }
+}
+
+.animate-bowl-float {
+  animation: bowlFloat 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.group:hover .animate-bowl-float {
+  animation-duration: 2.2s;
+}
+
+.animate-steam-1 {
+  animation: steamRise 2.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-steam-2 {
+  animation: steamRise 2.8s ease-out 0.9s infinite;
+  will-change: transform, opacity;
+}
+
+.animate-steam-3 {
+  animation: steamRise 2.8s ease-out 1.7s infinite;
+  will-change: transform, opacity;
+}
+
+/* Ryanair Flight Path & Airplane Glide */
+@keyframes planeCruise {
+  0% {
+    transform: translate3d(-26px, 9px, 0) rotate(-14deg) scale(0.92);
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0px, -6px, 0) rotate(-2deg) scale(1.04);
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(28px, 7px, 0) rotate(12deg) scale(0.92);
+    opacity: 0.2;
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.animate-plane-cruise {
+  animation: planeCruise 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.group:hover .animate-plane-cruise {
+  animation-duration: 2.3s;
+}
+
+.animate-dash-flow {
+  animation: dashFlow 2.6s linear infinite;
+}
+
+/* Website & Spatial Playground Dotted Paper Background */
+.site-dot-canvas,
+.bg-dotted-canvas {
+  background-color: #FAF8F4;
+  background-image: radial-gradient(circle, rgba(168, 146, 114, 0.2) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animated Flower Brand Logo */
+@keyframes flowerLogoSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes flowerLogoBloom {
+  0%, 100% { transform: scale(0.95); }
+  50% { transform: scale(1.06); }
+}
+
+.animate-flower-logo-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flowerLogoSpin 20s linear infinite;
+}
+
+.group:hover .animate-flower-logo-spin {
+  animation-duration: 7s;
+}
+
+.animate-flower-logo-bloom {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flowerLogoBloom 4.4s ease-in-out infinite;
+}
+
+/* Hand-Sketched Flower Welcome Loader (completes in < 3s) */
+@keyframes sketchDraw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.25;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes sketchWash {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+}
+
+@keyframes sketchPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sketch-stroke {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: sketchDraw 580ms cubic-bezier(0.32, 0.08, 0.28, 1) forwards;
+}
+
+.sketch-wash {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: sketchWash 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sketch-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: sketchPop 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Landing Welcome Splash */
+@keyframes splashRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes splashExit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0);
+  }
+}
+
+.animate-splash-rise {
+  animation: splashRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-splash-exit {
+  animation: splashExit 440ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .flower-stem,
+  .flower-stem-slow,
+  .flower-stem-mid,
+  .flower-head,
+  .petal-drift,
+  .float-mote,
+  .animate-wave-hand,
+  .animate-modal-enter,
+  .animate-about-marquee,
+  .animate-vinyl-spin,
+  .animate-eq-1,
+  .animate-eq-2,
+  .animate-eq-3,
+  .animate-card-enter,
+  .animate-pill-slide,
+  .falling-widget,
+  .animate-bowl-float,
+  .animate-steam-1,
+  .animate-steam-2,
+  .animate-steam-3,
+  .animate-plane-cruise,
+  .animate-dash-flow,
+  .animate-flower-logo-spin,
+  .animate-flower-logo-bloom,
+  .sketch-stroke,
+  .sketch-wash,
+  .sketch-pop,
+  .animate-splash-rise,
+  .animate-splash-exit {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .flip-card-inner {
+    transition: none !important;
+  }
+}

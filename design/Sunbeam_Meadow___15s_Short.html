@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sunbeam Meadow — 15s Life Quote Short</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a686ee3d348ff205===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#3E6075',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#57798F',
+        'light-on-primary-container': '#FCFCFF',
+        'light-secondary': '#536069',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D4E1EC',
+        'light-on-secondary-container': '#58646E',
+        'light-tertiary': '#78552F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#936D45',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FB',
+        'light-on-background': '#1A1C1D',
+        'light-surface': '#FAF9FB',
+        'light-surface-dim': '#DADADB',
+        'light-surface-bright': '#FAF9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F5',
+        'light-surface-container': '#EEEDEF',
+        'light-surface-container-high': '#E8E8EA',
+        'light-surface-container-highest': '#E3E2E4',
+        'light-on-surface': '#1A1C1D',
+        'light-surface-variant': '#DEE3E9',
+        'light-on-surface-variant': '#42474C',
+        'light-outline': '#72787D',
+        'light-outline-variant': '#C2C7CD',
+        'light-inverse-surface': '#2F3032',
+        'light-inverse-on-surface': '#F1F0F2',
+        'light-inverse-primary': '#A8CBE4',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#A8CBE4',
+        'dark-on-primary': '#0D3448',
+        'dark-primary-container': '#7395AC',
+        'dark-on-primary-container': '#002739',
+        'dark-secondary': '#BBC8D3',
+        'dark-on-secondary': '#26323A',
+        'dark-secondary-container': '#3E4B54',
+        'dark-on-secondary-container': '#ADBAC5',
+        'dark-tertiary': '#EDBE8F',
+        'dark-on-tertiary': '#462A07',
+        'dark-tertiary-container': '#B2895E',
+        'dark-on-tertiary-container': '#381E00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121415',
+        'dark-on-background': '#E3E2E4',
+        'dark-surface': '#121415',
+        'dark-surface-dim': '#121415',
+        'dark-surface-bright': '#38393B',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1A1C1D',
+        'dark-surface-container': '#1E2021',
+        'dark-surface-container-high': '#292A2C',
+        'dark-surface-container-highest': '#333536',
+        'dark-on-surface': '#E3E2E4',
+        'dark-surface-variant': '#42474C',
+        'dark-on-surface-variant': '#C2C7CD',
+        'dark-outline': '#8C9197',
+        'dark-outline-variant': '#42474C',
+        'dark-inverse-surface': '#E3E2E4',
+        'dark-inverse-on-surface': '#2F3032',
+        'dark-inverse-primary': '#406278',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Infant"', 'sans-serif'],
+        'headline': ['"Cormorant Infant"', 'sans-serif'],
+        'title': ['"Varela Round"', 'sans-serif'],
+        'body': ['"Varela Round"', 'sans-serif'],
+        'label': ['"Varela Round"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'quote-reveal': '900ms',
+        'ambient-drift': '15000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'quote-reveal': '0ms',
+        'ambient-drift': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'quote-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'ambient-drift': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,600;1,600&amp;family=Varela+Round&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.06) translate3d(-1.5%, -1%, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+
+    @keyframes floatMote {
+      0% { transform: translate3d(0, 12px, 0) scale(0.85); opacity: 0; }
+      25% { opacity: 0.75; }
+      75% { opacity: 0.55; }
+      100% { transform: translate3d(10px, -28px, 0) scale(1.1); opacity: 0; }
+    }
+
+    @keyframes windWisp {
+      0% { transform: translate3d(-40%, 0, 0); opacity: 0; }
+      20% { opacity: 0.28; }
+      80% { opacity: 0.22; }
+      100% { transform: translate3d(120%, -14px, 0); opacity: 0; }
+    }
+
+    @keyframes swayGentle {
+      0% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+      100% { transform: rotate(-3deg); }
+    }
+
+    @keyframes petalBloom {
+      0% { transform: scale(0.25) rotate(-18deg); opacity: 0.35; }
+      22% { transform: scale(1.06) rotate(4deg); opacity: 0.95; }
+      35% { transform: scale(1) rotate(0deg); opacity: 0.95; }
+      85% { transform: scale(1) rotate(2deg); opacity: 0.92; }
+      100% { transform: scale(0.25) rotate(-18deg); opacity: 0.35; }
+    }
+
+    @keyframes petalDrift {
+      0% { transform: translate3d(-20px, 0, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.65; }
+      100% { transform: translate3d(260px, -55px, 0) rotate(140deg); opacity: 0; }
+    }
+
+    .bg-ken-burns {
+      animation: kenBurnsSlow 15000ms ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .mote {
+      animation: floatMote 6000ms ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .mote-delay-1 { animation-delay: 1200ms; }
+    .mote-delay-2 { animation-delay: 2800ms; }
+    .mote-delay-3 { animation-delay: 4300ms; }
+
+    .wind-wisp {
+      animation: windWisp 9000ms ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    .wind-wisp-delay { animation-delay: 4200ms; }
+
+    .flower-stem {
+      transform-origin: bottom center;
+      animation: swayGentle 4800ms ease-in-out infinite;
+      will-change: transform;
+    }
+    .flower-stem-slow { animation-duration: 6200ms; animation-delay: -1500ms; }
+    .flower-stem-mid { animation-duration: 5400ms; animation-delay: -2600ms; }
+
+    .flower-head {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: petalBloom 15000ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      will-change: transform, opacity;
+    }
+    .flower-head-delay-1 { animation-delay: 1400ms; }
+    .flower-head-delay-2 { animation-delay: 3200ms; }
+    .flower-head-delay-3 { animation-delay: 5000ms; }
+
+    .petal-drift {
+      animation: petalDrift 11000ms ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    .petal-drift-delay { animation-delay: 5200ms; }
+
+    .anim-paused,
+    .anim-paused * {
+      animation-play-state: paused !important;
+    }
+
+    .quote-line {
+      transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 2px 14px rgba(13, 52, 72, 0.45);
+    }
+
+    .quote-line-hidden {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+
+    .quote-line-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-ken-burns, .mote, .wind-wisp, .flower-stem, .flower-head, .petal-drift { animation: none !important; }
+      .quote-line { transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-light-on-primary antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <main class="relative min-h-screen w-full overflow-hidden flex flex-col justify-between bg-dark-surface">
+    <!-- Full-bleed Pinterest-inspired gouache illustration -->
+    <div id="scene-layer" class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <img id="bg-illustration" src="https://lh3.googleusercontent.com/aida/ALJJyrD31r9Rf2sui5YSQbi1sEMdG4haNm9ickJMCaZtxGI3eCsYGIUm-7pyJr7s2GWFYV8HxuvIK4L_KhQnjbdG3qUEYB1ShMyZfWV8hHe12T9HBtbWydSbWVUMfvQervovqQ6BjuaQUfsGhINfdi1Ze2_KCninrgspI3w0sZXsvYF8hmsuA2cw2oRcoMjALodCsAY6o3FtltgjHtRwF84UGChkwNKYjAaRr7L1uIUQotc_1sw6BFMi1UWx2KA9q9I" alt="Hand-drawn gouache illustration of a wildflower meadow under dusty-blue sky and warm sunbeams" class="w-full h-full object-cover bg-ken-burns" data-stitch-original-src="8f73a6a139c269ac===../../images/meadow_sunbeams_bg.jpg">
+      <!-- Subtle top scrim for WCAG AA legibility of the quote over the sky -->
+      <div class="absolute inset-x-0 top-0 h-[440px] bg-gradient-to-b from-light-scrim/65 via-light-scrim/45 to-transparent"></div>
+
+      <!-- Gentle wind wisps drifting across the sky -->
+      <svg class="wind-wisp absolute top-[34%] left-0 w-44 h-12" viewBox="0 0 180 48" fill="none">
+        <path d="M4 30 C44 18, 92 38, 136 22 C154 16, 168 18, 174 26 C178 32, 168 38, 160 32" stroke="#FAF9FB" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55"></path>
+      </svg>
+      <svg class="wind-wisp wind-wisp-delay absolute top-[46%] left-0 w-36 h-10" viewBox="0 0 150 40" fill="none">
+        <path d="M6 24 C42 32, 84 12, 124 22 C136 25, 144 20, 140 13" stroke="#FAF9FB" stroke-width="1.25" stroke-linecap="round" stroke-opacity="0.45"></path>
+      </svg>
+
+      <!-- Ambient sunlit dust motes & drifting petals -->
+      <span class="mote absolute top-28 right-16 w-2 h-2 rounded-full bg-light-surface-container-lowest/70"></span>
+      <span class="mote mote-delay-1 absolute top-44 right-28 w-1.5 h-1.5 rounded-full bg-light-surface-container-lowest/60"></span>
+      <span class="mote mote-delay-2 absolute top-36 left-20 w-2 h-2 rounded-full bg-light-surface-container-lowest/65"></span>
+      <span class="mote mote-delay-3 absolute top-60 right-12 w-1.5 h-1.5 rounded-full bg-light-surface-container-lowest/55"></span>
+      <span class="petal-drift absolute bottom-[40%] left-8 w-2.5 h-1.5 rounded-full bg-light-surface-container-lowest/80"></span>
+      <span class="petal-drift petal-drift-delay absolute bottom-[36%] left-16 w-2 h-1.5 rounded-full bg-light-tertiary-container/75"></span>
+
+      <!-- Swaying & blooming hand-drawn wildflowers along the meadow horizon -->
+      <div class="flower-stem absolute bottom-[36%] left-6 w-12 h-20">
+        <svg viewBox="0 0 48 80" fill="none" class="w-full h-full overflow-visible">
+          <path d="M24 78 Q22 52 24 26" stroke="#6E7448" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M24 56 Q14 50 12 42" stroke="#6E7448" stroke-width="1.5" stroke-linecap="round"></path>
+          <g class="flower-head">
+            <ellipse cx="24" cy="18" rx="4" ry="7" fill="#FAF9FB"></ellipse>
+            <ellipse cx="24" cy="30" rx="4" ry="7" fill="#FAF9FB"></ellipse>
+            <ellipse cx="17" cy="24" rx="7" ry="4" fill="#FAF9FB"></ellipse>
+            <ellipse cx="31" cy="24" rx="7" ry="4" fill="#FAF9FB"></ellipse>
+            <circle cx="24" cy="24" r="3.5" fill="#EDBE8F"></circle>
+          </g>
+        </svg>
+      </div>
+
+      <div class="flower-stem flower-stem-slow absolute bottom-[38%] left-24 w-10 h-16">
+        <svg viewBox="0 0 40 64" fill="none" class="w-full h-full overflow-visible">
+          <path d="M20 62 Q22 42 20 22" stroke="#6E7448" stroke-width="1.8" stroke-linecap="round"></path>
+          <g class="flower-head flower-head-delay-1">
+            <circle cx="15" cy="18" r="5" fill="#D9534F" fill-opacity="0.9"></circle>
+            <circle cx="25" cy="18" r="5" fill="#D9534F" fill-opacity="0.9"></circle>
+            <circle cx="20" cy="13" r="5" fill="#E46B67" fill-opacity="0.92"></circle>
+            <circle cx="20" cy="22" r="4.5" fill="#D9534F" fill-opacity="0.9"></circle>
+            <circle cx="20" cy="18" r="2.5" fill="#462A07"></circle>
+          </g>
+        </svg>
+      </div>
+
+      <div class="flower-stem flower-stem-mid absolute bottom-[37%] right-24 w-11 h-20">
+        <svg viewBox="0 0 44 80" fill="none" class="w-full h-full overflow-visible">
+          <path d="M22 78 Q19 50 22 24" stroke="#6E7448" stroke-width="1.8" stroke-linecap="round"></path>
+          <path d="M21 52 Q31 45 33 38" stroke="#6E7448" stroke-width="1.5" stroke-linecap="round"></path>
+          <g class="flower-head flower-head-delay-2">
+            <ellipse cx="22" cy="17" rx="3.5" ry="6.5" fill="#FAF9FB"></ellipse>
+            <ellipse cx="22" cy="29" rx="3.5" ry="6.5" fill="#FAF9FB"></ellipse>
+            <ellipse cx="16" cy="23" rx="6.5" ry="3.5" fill="#FAF9FB"></ellipse>
+            <ellipse cx="28" cy="23" rx="6.5" ry="3.5" fill="#FAF9FB"></ellipse>
+            <circle cx="22" cy="23" r="3" fill="#EDBE8F"></circle>
+          </g>
+        </svg>
+      </div>
+
+      <div class="flower-stem flower-stem-slow absolute bottom-[35%] right-7 w-10 h-16">
+        <svg viewBox="0 0 40 64" fill="none" class="w-full h-full overflow-visible">
+          <path d="M20 62 Q18 42 20 20" stroke="#6E7448" stroke-width="1.8" stroke-linecap="round"></path>
+          <g class="flower-head flower-head-delay-3">
+            <circle cx="15" cy="18" r="4.5" fill="#D9534F" fill-opacity="0.9"></circle>
+            <circle cx="25" cy="18" r="4.5" fill="#D9534F" fill-opacity="0.9"></circle>
+            <circle cx="20" cy="13" r="4.5" fill="#E46B67" fill-opacity="0.92"></circle>
+            <circle cx="20" cy="22" r="4" fill="#D9534F" fill-opacity="0.9"></circle>
+            <circle cx="20" cy="18" r="2.2" fill="#462A07"></circle>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Center Stage: Animated Life Quote in the Open Sky -->
+    <section id="quote-stage" aria-label="Life quote" class="relative z-10 px-gutter-lg pt-gutter-md pb-section flex-1 flex flex-col justify-start items-start cursor-pointer">
+      <div class="mt-gutter-xl w-full flex flex-col gap-gutter-sm">
+        <h1 id="quote-line-1" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="quote-line quote-line-hidden font-display text-display-lg-mobile text-light-on-primary text-balance">
+          Sometimes the quietest mornings
+        </h1>
+        <p id="quote-line-2" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="quote-line quote-line-hidden font-display text-display-lg-mobile text-light-on-primary">
+          carry the softest reminders
+        </p>
+        <p id="quote-line-3" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="quote-line quote-line-hidden font-display italic text-display-lg-mobile text-light-on-primary text-balance">
+          that you are still growing.
+        </p>
+        <span id="quote-signoff" data-design-text-token="label-lg" class="quote-line quote-line-hidden font-label text-label-lg text-light-on-primary/90 pt-gutter-xs">
+          — take a slow breath
+        </span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const DURATION = 15.0;
+      let elapsed = 0.9; // Start just as the first line begins to bloom
+      let isPlaying = true;
+      let lastTick = performance.now();
+
+      const quoteStage = document.getElementById('quote-stage');
+      const sceneLayer = document.getElementById('scene-layer');
+
+      const line1 = document.getElementById('quote-line-1');
+      const line2 = document.getElementById('quote-line-2');
+      const line3 = document.getElementById('quote-line-3');
+      const signoff = document.getElementById('quote-signoff');
+
+      function setLineVisible(el, visible) {
+        if (visible) {
+          el.classList.remove('quote-line-hidden');
+          el.classList.add('quote-line-visible');
+        } else {
+          el.classList.add('quote-line-hidden');
+          el.classList.remove('quote-line-visible');
+        }
+      }
+
+      function renderTimeline() {
+        setLineVisible(line1, elapsed >= 0.8 && elapsed < 14.6);
+        setLineVisible(line2, elapsed >= 4.2 && elapsed < 14.6);
+        setLineVisible(line3, elapsed >= 7.8 && elapsed < 14.6);
+        setLineVisible(signoff, elapsed >= 10.8 && elapsed < 14.6);
+      }
+
+      function tick(now) {
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+        if (isPlaying) {
+          elapsed += dt;
+          if (elapsed >= DURATION) {
+            elapsed = 0;
+          }
+          renderTimeline();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      quoteStage.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        sceneLayer.classList.toggle('anim-paused', !isPlaying);
+      });
+
+      renderTimeline();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+
+</body></html>

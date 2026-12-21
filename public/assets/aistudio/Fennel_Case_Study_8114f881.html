@@ -1,0 +1,852 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fennel Case Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* Layout: sticky progress nav, full-bleed colour bands, one 1160px column. Phones are live HTML so the product can be played, not just viewed. */
+:root{
+  --bg:#F4F2F8;--surface:#FFFFFF;--ink:#1B1530;--muted:#5E5873;--line:#DDD8EA;
+  --accent:#D93A17;--on-accent:#FFFFFF;--accent-soft:#FFE6DE;--pist:#B7E08A;--lav:#D9D0F7;
+  --band:#1B1530;--band-ink:#F2EEFB;--band-muted:#B5ADD0;--band-line:rgba(255,255,255,.16);
+  --soft:#EAE6F4;--chip:#E6E0F7;--chip-ink:#2B2152;--ok:#1F7A4D;--warn:#B25E00;
+  --inv:var(--bg);--shadow:0 1px 0 rgba(27,21,48,.06),0 22px 44px -26px rgba(27,21,48,.45);
+  --f-d:"Playfair Display",Georgia,"Times New Roman",serif;--f-b:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#120E20;--surface:#1D1731;--ink:#F2EEFB;--muted:#ADA6C6;--line:#342B52;--accent:#FF7A55;--on-accent:#1B1530;--accent-soft:#3B2130;
+  --band:#0B0818;--soft:#17112A;--chip:#2A2149;--chip-ink:#DAD2F5;--ok:#6FD39A;--warn:#F0A64D;--shadow:0 1px 0 rgba(255,255,255,.04),0 22px 44px -26px rgba(0,0,0,.8);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#120E20;--surface:#1D1731;--ink:#F2EEFB;--muted:#ADA6C6;--line:#342B52;--accent:#FF7A55;--on-accent:#1B1530;--accent-soft:#3B2130;
+  --band:#0B0818;--soft:#17112A;--chip:#2A2149;--chip-ink:#DAD2F5;--ok:#6FD39A;--warn:#F0A64D;--shadow:0 1px 0 rgba(255,255,255,.04),0 22px 44px -26px rgba(0,0,0,.8);color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.6 var(--f-b);font-variant-numeric:lining-nums;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4,.d{font-family:var(--f-d);letter-spacing:-.005em;line-height:1.18;font-weight:700;text-wrap:balance}
+ul,ol{padding:0;list-style:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{width:100%;max-width:1160px;margin-inline:auto;padding-left:max(18px,env(safe-area-inset-left,0px),4vw);padding-right:max(18px,env(safe-area-inset-right,0px),4vw)}
+section{padding-block:clamp(44px,6vw,80px)}
+.soft{background:var(--soft)}
+.band{--inv:var(--band);background:var(--band);--ink:var(--band-ink);--muted:var(--band-muted);--line:var(--band-line);--surface:rgba(255,255,255,.07);--chip:rgba(217,208,247,.14);--chip-ink:#E4DDFA;--accent:#FF7A55;color:var(--ink)}
+.kick{font:600 14px var(--f-b);color:var(--muted);margin-bottom:14px;display:block}
+h2{font-size:clamp(25px,3.1vw,38px);max-width:28ch;margin-bottom:clamp(14px,2vw,24px)}
+h3{font-size:clamp(18px,1.6vw,22px)}
+.sub{font-size:clamp(15px,1.4vw,17px);color:var(--muted);max-width:40em;line-height:1.55;margin-bottom:clamp(20px,3vw,32px)}
+.h3s{margin:clamp(36px,5vw,60px) 0 8px}
+.hint{font:500 14px var(--f-b);color:var(--muted);display:flex;gap:8px;align-items:center;margin:0 0 20px}
+.hint:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.small{font-size:13.5px;color:var(--muted);line-height:1.4}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:.3em .8em;border-radius:99px;background:var(--chip);color:var(--chip-ink);font:600 13px/1.3 var(--f-b)}
+.note{display:inline-block;padding:.15em .6em;border-radius:6px;border:1.5px dashed var(--warn);color:var(--warn);font:600 12.5px var(--f-b)}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:clamp(14px,1.8vw,20px)}
+.btn{padding:.8em 1.3em;border-radius:99px;background:var(--accent);color:var(--on-accent);font:600 15px var(--f-b);transition:transform .15s,box-shadow .2s}
+.btn:hover{box-shadow:0 10px 22px -10px var(--accent)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.btn[disabled]{opacity:.45;cursor:default}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.seg button{padding:.55em 1.1em;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font:600 14.5px var(--f-b);transition:background .2s,color .2s}
+.seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--ink);color:var(--inv)}
+.band .seg button[aria-selected="true"]{background:var(--band-ink);color:var(--band)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--inv);padding:.65em 1.2em;border-radius:99px;font:600 14px var(--f-b);z-index:90;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:50;background:var(--band);color:#E9E4F8}
+.nav-in{display:flex;align-items:center;gap:18px;height:54px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav .brand{display:flex;gap:9px;align-items:center;font:700 19px var(--f-d);color:#fff;text-decoration:none;white-space:nowrap}
+.nav ul{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.nav ul::-webkit-scrollbar{display:none}
+.nav li a{display:block;padding:8px 11px;font:500 14px var(--f-b);text-decoration:none;color:#B5ADD0;border-radius:8px;white-space:nowrap}
+.nav li a:hover{color:#fff}.nav li a.on{color:#fff;box-shadow:inset 0 -2px 0 #FF7A55}
+.nav .tg{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;flex:none}
+.nav .bar{height:2px;background:rgba(255,255,255,.1)}.nav .bar i{display:block;height:100%;width:0;background:#FF7A55}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);z-index:40;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s}
+.totop.on{opacity:1;pointer-events:auto}
+
+/* phone */
+.phone{--pw:280px;width:var(--pw);max-width:100%;aspect-ratio:9/18.6;border-radius:15% / 7.2%;padding:2.8%;background:linear-gradient(145deg,#4a4560,#16121f 40%,#3a3550);box-shadow:0 40px 70px -32px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.2);position:relative;flex:none}
+.phone .scr{width:100%;height:100%;border-radius:12.5% / 5.8%;overflow:hidden;position:relative;background:#fff;container-type:inline-size}
+.phone:after{content:"";position:absolute;top:3.6%;left:50%;width:26%;height:3%;transform:translateX(-50%);background:#000;border-radius:99px;z-index:5}
+.scr .sl{position:absolute;inset:0;opacity:0;transition:opacity .45s;pointer-events:none}.scr .sl.on{opacity:1;pointer-events:auto}
+.scr .sl.static{position:relative;opacity:1}
+/* app UI: all sizes in em so a screen scales with its phone */
+.ui{--u-ink:#1B1530;--u-mut:#6B6483;--u-ln:#E7E2F2;--u-bg:#F6F4FA;--u-ac:#D93A17;--u-pist:#CDEBA9;--u-lav:#E2DBF9;
+  font:500 4cqw/1.3 var(--f-b);color:var(--u-ink);background:var(--u-bg);height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.ui .sb{display:flex;justify-content:space-between;padding:3.4em 1.6em .4em;font-size:.82em;font-weight:700;flex:none}
+.ui .pad{padding:0 1.3em;display:flex;flex-direction:column;gap:.9em;flex:1;min-height:0}
+.ui h5{font:700 1.45em/1.15 var(--f-d)}
+.ui .mu{color:var(--u-mut);font-size:.88em}
+.ui .row{display:flex;gap:.6em;align-items:center}.ui .sp{justify-content:space-between}
+.ui .chip{padding:.4em .85em;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--u-ln);font-size:.85em;font-weight:600;white-space:nowrap}
+.ui .chip.on{background:var(--u-ink);color:#fff;box-shadow:none}
+.ui .meal{background:#fff;border-radius:1.2em;padding:.7em;display:flex;gap:.8em;align-items:center;box-shadow:0 .4em 1.2em -.8em rgba(27,21,48,.4)}
+.ui .meal svg.dish{width:4.6em;height:4.6em;flex:none;border-radius:1em}
+.ui .meal b{font-size:1em;display:block;line-height:1.2}
+.ui .add{width:2.5em;height:2.5em;border-radius:50%;background:var(--u-ac);color:#fff;display:grid;place-items:center;font-size:1.1em;font-weight:700;flex:none}
+.ui .badge{display:inline-block;background:var(--u-pist);color:#1d3a0c;border-radius:99px;font-size:.72em;font-weight:700;padding:.15em .6em;margin-top:.25em}
+.ui .tabbar{display:flex;justify-content:space-around;padding:.8em 0 1.3em;background:#fff;border-top:1px solid var(--u-ln);font-size:.72em;font-weight:600;color:var(--u-mut);flex:none}
+.ui .tabbar span.on{color:var(--u-ac)}
+.ui .tabbar i{display:block;width:1.6em;height:1.6em;border-radius:.5em;background:currentColor;opacity:.25;margin:0 auto .2em}.ui .tabbar .on i{opacity:1}
+.ui .cta{background:var(--u-ink);color:#fff;border-radius:99px;padding:.95em;text-align:center;font-weight:700;margin-top:auto}
+.ui .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
+.ui .stat3 div{background:#fff;border-radius:.9em;padding:.6em;text-align:center;font-size:.8em;color:var(--u-mut)}.ui .stat3 b{display:block;font:700 1.5em var(--f-d);color:var(--u-ink)}
+.ui .warn{background:#FFF0D5;color:#7A4300;border-radius:.9em;padding:.7em .9em;font-size:.8em;font-weight:600}
+.ui .bub{max-width:86%;padding:.7em .9em;border-radius:1.1em;font-size:.88em;line-height:1.35}
+.ui .bub.u{background:var(--u-ink);color:#fff;align-self:flex-end;border-bottom-right-radius:.3em}.ui .bub.a{background:#fff;align-self:flex-start;border-bottom-left-radius:.3em;box-shadow:inset 0 0 0 1px var(--u-ln)}
+.ui .ringw{display:grid;place-items:center;position:relative;margin:.2em auto}.ui .ringw svg{width:9em;height:9em;transform:rotate(-90deg)}.ui .ringw b{position:absolute;font:700 1.8em var(--f-d)}
+.hot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:700 13px var(--f-b);display:grid;place-items:center;z-index:6;box-shadow:0 0 0 0 var(--accent);animation:pulse 2s infinite;opacity:0;transition:opacity .3s}
+.hot.on{opacity:1}@keyframes pulse{70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* hero */
+.hero{background:radial-gradient(800px 560px at 78% 40%,#3A2B6B 0%,transparent 64%),radial-gradient(520px 360px at 6% 100%,rgba(255,122,85,.2),transparent 70%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/22px 22px,#1B1530;color:#F2EEFB;padding:clamp(24px,3.5vw,44px) 0 0;position:relative;overflow:hidden;--ink:#F2EEFB;--muted:#B5ADD0}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+.hero h1{font-size:clamp(36px,4.6vw,58px);letter-spacing:-.01em;margin:10px 0 10px}
+.hero .tag{font:500 clamp(15px,1.4vw,17px)/1.5 var(--f-b);color:#C8C0E4;max-width:32em}
+.hero .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero .who span{padding:.35em .85em;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:600 13px var(--f-b)}
+.hero-stage{height:clamp(380px,37vw,440px);position:relative;perspective:1200px}
+.tilt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) rotate(-3deg);transition:transform .25s ease-out}
+.tilt .phone{--pw:clamp(170px,15.5vw,200px)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:18px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:.3s}.dots i.on{background:#FF7A55;width:20px;border-radius:99px}
+.float{position:absolute;z-index:3;background:#fff;color:#1B1530;border-radius:18px;padding:12px 14px;box-shadow:0 26px 50px -20px rgba(0,0,0,.6);font:600 14px/1.25 var(--f-b);animation:bob 6s ease-in-out infinite}
+.float b{display:block;font:700 18px var(--f-d)}.float small{color:#6B6483;font-weight:500}
+@keyframes bob{50%{margin-top:-10px}}
+.f1{left:0;top:16%}.f2{right:0;bottom:12%;animation-delay:-2s}.f3{right:6%;top:8%;animation-delay:-4s}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.16);margin-top:clamp(16px,2.4vw,28px)}
+.facts div{padding:14px 16px 16px 0}.facts dt{font:600 13px var(--f-b);color:#B5ADD0}.facts dd{font:600 15px/1.35 var(--f-b);margin-top:2px}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.f1,.f3{display:none}}
+
+/* summary */
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sum article{padding:20px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.sum h3{font-size:17px;margin-bottom:10px;color:var(--accent)}
+@media(max-width:800px){.sum{grid-template-columns:minmax(0,1fr)}}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.role .card li{padding:10px 0;border-top:1px solid var(--line);font-size:16px}.role h4{font-size:22px;margin-bottom:8px}
+@media(max-width:700px){.role{grid-template-columns:minmax(0,1fr)}}
+
+/* problem */
+.ph{position:relative;padding-bottom:40px}.ph h2{font-size:clamp(23px,2.9vw,36px);max-width:26ch;position:relative;z-index:2}
+.noise{position:absolute;inset:0;overflow:hidden;z-index:1}
+.noise span{position:absolute;font:600 var(--s,26px) var(--f-d);color:var(--line);transform:translate(var(--tx,0),var(--ty,0)) rotate(var(--r,0));transition:transform .35s cubic-bezier(.2,.8,.2,1),color .3s;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 56px}.chips li{padding:.65em 1.1em;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font:600 16px var(--f-b)}
+.chips li:nth-child(3n+1){background:var(--ink);color:var(--inv)}
+.curve svg{width:100%;height:auto;overflow:visible}.curve .path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.curve .node{cursor:pointer;outline:none}.curve .node circle{transition:r .2s}.curve .node:hover circle,.curve .node:focus circle,.curve .node.on circle{r:17}
+.curve .cl{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font:600 clamp(11px,1.4vw,16px) var(--f-d);gap:4px}
+.curve .cap{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.curve-tip{min-height:3em;text-align:center;color:var(--muted);margin-top:10px}
+.pst{background:var(--band);color:#F2EEFB;border-radius:30px;padding:clamp(26px,4vw,52px);margin-top:36px;max-width:980px}
+.pst h3{font-size:17px;color:#FF9B7D;margin-bottom:14px}.pst p{font:600 clamp(17px,1.8vw,22px)/1.45 var(--f-d)}.pst .w{opacity:.28;transition:opacity .3s}.pst .w.on{opacity:1}
+.hmw{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}.hmw div{flex:1 1 260px;padding:16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font:600 16px/1.35 var(--f-d)}.hmw small{display:block;font:600 12.5px var(--f-b);color:var(--accent);margin-bottom:6px}
+
+/* research */
+.slab{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,5vw,64px);align-items:center}
+.stabs{display:grid;gap:8px}.stab{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;text-align:left;padding:10px 16px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);transition:.25s}
+.stab b{font:700 26px var(--f-d)}.stab.on{background:var(--accent);color:var(--on-accent);box-shadow:none}.stab span{font-size:14px}
+.vis{display:grid;gap:16px}.waffle{display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(3px,.5vw,6px)}
+.waffle i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.14);transition:background .25s}.waffle i.on{background:#FF7A55}
+.big{font:700 clamp(44px,6vw,72px)/.95 var(--f-d)}.ans{padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;gap:14px;align-items:center;animation:in .5s}
+.ans .k{font:700 12.5px var(--f-b);color:#FF9B7D}@keyframes in{from{opacity:.2;transform:translateY(8px)}}
+@media(max-width:820px){.slab{grid-template-columns:minmax(0,1fr)}}
+.qs .iq{padding:14px 16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}.qs b{font:700 13px var(--f-b);color:var(--accent)}.qs p{font:600 15.5px/1.4 var(--f-b);margin-top:4px}
+.qf{perspective:1100px;height:290px}.qf-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.8,.2,1)}.qf.on .qf-in{transform:rotateY(180deg)}
+.qface{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);overflow:auto}
+.qfront{background:var(--ink);color:var(--inv)}.qfront .t{font:600 clamp(18px,1.8vw,22px)/1.25 var(--f-d);margin-top:auto}.qfront .mk{font:700 60px/.6 var(--f-d);opacity:.5;height:28px}
+.qfront .go{font:600 13.5px var(--f-b);opacity:.75}.qback{background:var(--surface);transform:rotateY(180deg)}
+.qface>.tgl{position:absolute;inset:0;border-radius:24px}.qback .tgl{display:none}.qback h5{font:700 14px var(--f-b);color:var(--accent)}
+.qback .bk{font:600 13.5px var(--f-b);color:var(--muted);text-align:left}
+.mini{background:var(--bg);border-radius:14px;padding:14px;display:grid;gap:8px}.mini .tg{display:flex;flex-wrap:wrap;gap:6px}.mini .tg button{padding:.3em .75em;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);font:600 12.5px var(--f-b)}.mini .tg button.on{background:var(--ink);color:var(--inv);box-shadow:none}
+.flow{display:grid;gap:0}
+.fh,.th{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+.fh{padding-bottom:10px}.fh span{font:700 12.5px var(--f-b);color:var(--muted)}.fh span:last-child{color:var(--accent)}
+.th{--tc:var(--accent);padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.th[data-c="b"]{--tc:#6FA83A}.th[data-c="c"]{--tc:#8F7AE0}
+.cell{position:relative;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.cell small{display:none;font:700 12px var(--f-b);color:var(--muted)}
+.cell p{padding:10px 14px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-size:14.5px;line-height:1.3;border-left:4px solid var(--tc)}
+.cell:not(:last-child):after{content:"";position:absolute;right:-26px;top:50%;width:11px;height:11px;border-top:2px solid var(--tc);border-right:2px solid var(--tc);transform:translateY(-50%) rotate(45deg)}
+.cell:last-child p{background:color-mix(in srgb,var(--tc) 22%,var(--surface));font-weight:700}
+@media(max-width:860px){.fh{display:none}.th{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px;border-radius:16px;border:1.5px solid var(--line);margin-bottom:10px}.cell small{display:block}.cell:not(:last-child):after{display:none}}
+.pers{display:grid;grid-template-columns:260px 1fr;gap:20px}
+.ptabs{display:grid;gap:8px;align-content:start}.ptabs button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px 10px 10px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);transition:.2s}.ptabs button[aria-selected="true"]{background:var(--ink);color:var(--inv)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 17px var(--f-d);color:#1B1530;flex:none}
+.ptabs small{display:block;opacity:.75;font-size:12.5px}
+.pbody{display:grid;gap:16px}.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pgrid .card{padding:14px}.pgrid h4{font-size:19px;margin-bottom:6px;color:var(--accent)}.pgrid li{padding:6px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.jm svg{width:100%;height:auto;overflow:visible}.jm .cv{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}.jm .gl{stroke:var(--line);stroke-dasharray:4 6}
+.jm .nd{cursor:pointer;outline:none}.jm .nd circle{fill:var(--surface);stroke:var(--accent);stroke-width:4;transition:.25s}.jm .nd.on circle{fill:var(--accent);r:15}.jm text{font:600 14px var(--f-d);fill:var(--ink);text-anchor:middle}
+.jm .trav{fill:var(--accent);opacity:.9}.jm-d{border-top:1px dashed var(--line);margin-top:10px;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.jm-d p{font-size:16px}.jm-d li{padding:7px 0;border-top:1px solid var(--line);font-size:15px}.jm-d li:first-child{border-top:0;padding-top:0}
+@media(max-width:820px){.pers{grid-template-columns:minmax(0,1fr)}.ptabs{grid-template-columns:repeat(2,minmax(0,1fr))}.pgrid,.jm-d{grid-template-columns:minmax(0,1fr)}}
+
+/* strategy */
+.goal{font:700 clamp(26px,3.6vw,48px)/1.1 var(--f-d);max-width:22ch;margin-bottom:34px}
+.met{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.met article{padding:16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:8px;align-content:start}
+.met b{font:700 13px var(--f-b);color:var(--accent)}.met h4{font-size:17px}.met .tg{font:700 22px var(--f-d)}
+@media(max-width:900px){.met{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.met{grid-template-columns:minmax(0,1fr)}}
+.prin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.prin article{padding:18px;border-radius:18px;background:var(--band);color:#F2EEFB;min-height:150px;display:flex;flex-direction:column;gap:10px;transition:transform .3s}.prin article:hover{transform:translateY(-6px)}
+.prin h4{font-size:18px}.prin p{font-size:15px;color:#C8C0E4}.prin .l{margin-top:auto;font:600 12.5px var(--f-b);color:#FF9B7D}
+@media(max-width:900px){.prin{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.prin{grid-template-columns:minmax(0,1fr)}}
+
+/* leadership */
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:20px}
+.steps button{padding:12px 6px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font:600 13px var(--f-b);text-align:center;transition:.25s}.steps button small{display:block;color:var(--muted);font-weight:500}
+.steps button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}.steps button[aria-selected="true"] small{color:inherit}
+.stdet{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:16px}.stdet h4{font-size:28px}.stdet h5{font:700 13px var(--f-b);color:var(--accent);margin-bottom:6px}.stdet li{padding:7px 0;border-top:1px solid var(--line);font-size:15.5px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.stdet{grid-template-columns:minmax(0,1fr)}}
+.cad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cad article{padding:20px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}.cad b{font:700 13px var(--f-b);color:var(--accent)}.cad h4{font-size:20px;margin:4px 0 6px}.cad p{font-size:15px;color:var(--muted)}
+@media(max-width:900px){.cad{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.cad{grid-template-columns:minmax(0,1fr)}}
+.dec{display:grid;gap:10px}.dec details{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:0 24px}
+.dec summary{list-style:none;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:20px 0;cursor:pointer;font:700 clamp(18px,2vw,23px)/1.2 var(--f-d)}.dec summary::-webkit-details-marker{display:none}
+.dec summary:after{content:"+";font:500 28px var(--f-b);color:var(--accent);transition:transform .3s}.dec details[open] summary:after{transform:rotate(45deg)}
+.dec .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:0 0 24px}.dec h5{font:700 12.5px var(--f-b);color:var(--accent);margin-bottom:4px}.dec p{font-size:15.5px}
+@media(max-width:760px){.dec .cols{grid-template-columns:minmax(0,1fr)}}
+.stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mapq{position:relative;aspect-ratio:1.5;background:var(--surface);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.mapq:before,.mapq:after{content:"";position:absolute;background:var(--line)}.mapq:before{left:50%;top:0;bottom:0;width:1px}.mapq:after{top:50%;left:0;right:0;height:1px}
+.mapq .ax{position:absolute;font:600 12px var(--f-b);color:var(--muted)}.mapq .dot{position:absolute;transform:translate(-50%,-50%);padding:.35em .8em;border-radius:99px;background:var(--ink);color:var(--inv);font:600 13px var(--f-b);white-space:nowrap;transition:.3s;cursor:pointer}.mapq .dot.on{background:var(--accent);color:var(--on-accent);transform:translate(-50%,-50%) scale(1.1)}
+.stkd{padding:24px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);align-self:stretch}.stkd h4{font-size:24px;margin-bottom:8px}.stkd h5{font:700 12.5px var(--f-b);color:var(--accent);margin-top:12px}
+@media(max-width:760px){.stk{grid-template-columns:minmax(0,1fr)}}
+.eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.eg article{padding:20px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}.eg h4{font-size:19px;margin-bottom:8px}.eg li{padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+@media(max-width:800px){.eg{grid-template-columns:minmax(0,1fr)}}
+
+/* ideation */
+.ideas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.idea{padding:14px 16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);text-align:left;display:grid;gap:6px;align-content:start;transition:.25s}.idea h3{font-size:15.5px;line-height:1.3}.idea .ad{font:600 13px var(--f-b);color:var(--accent)}
+.idea[aria-pressed="true"]{background:var(--ink);color:var(--inv)}.idea[aria-pressed="true"] .ad{color:#FF9B7D}.idea svg{width:42px;height:27px;stroke:currentColor;fill:none;stroke-width:2.5}
+@media(max-width:900px){.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mix{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;margin-top:20px}.venn{position:relative;aspect-ratio:1;max-width:250px;margin-inline:auto;width:100%}
+.venn i{position:absolute;width:56%;height:56%;border-radius:50%;background:var(--lav);mix-blend-mode:multiply;opacity:.25;font:700 13px var(--f-b);font-style:normal;display:grid;place-items:center;transition:.6s;color:var(--ink)}
+.venn i.on{opacity:.9}.venn i:nth-child(1){left:22%;top:0}.venn i:nth-child(2){right:0;top:22%;background:var(--pist)}.venn i:nth-child(3){left:22%;bottom:0;background:#FFC9B8}.venn i:nth-child(4){left:0;top:22%;background:#BFE3F5}
+:root[data-theme="dark"] .venn i{mix-blend-mode:screen}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .venn i{mix-blend-mode:screen}}
+.venn b{position:absolute;inset:0;margin:auto;width:34%;height:34%;border-radius:50%;background:var(--ink);color:var(--inv);display:grid;place-items:center;font:700 clamp(14px,2vw,20px) var(--f-d);opacity:0;transform:scale(.4);transition:.5s .2s}.venn.full b{opacity:1;transform:none}
+@media(max-width:760px){.mix{grid-template-columns:minmax(0,1fr)}}
+.cmpw{overflow-x:auto;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);padding:10px}table.cmp{border-collapse:collapse;width:100%;min-width:700px}.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;transition:background .2s;font-size:14px}.cmp th:first-child,.cmp td:first-child{text-align:left;font-weight:600}
+.cmp th{font:700 14px var(--f-d)}.cmp .hl{background:var(--accent-soft)}.cmp .me{background:var(--accent-soft);font-weight:700}.cmp tr.hide{display:none}
+.cmp svg{width:18px;height:18px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.cmp .y{stroke:var(--ok)}.cmp .n{stroke:var(--muted);opacity:.5}
+.tog{display:inline-flex;align-items:center;gap:10px;font:600 14.5px var(--f-b);margin-bottom:14px}.tog i{width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;transition:.25s}.tog i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s}.tog[aria-pressed="true"] i{background:var(--accent)}.tog[aria-pressed="true"] i:after{left:21px}
+
+/* IA + flow */
+.ia{background:var(--surface);border-radius:26px;box-shadow:var(--shadow);padding:clamp(20px,3vw,36px)}.ia-root{display:inline-block;padding:.6em 1.3em;border-radius:99px;background:var(--ink);color:var(--inv);font:700 17px var(--f-d);margin-bottom:18px}
+.iap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.iap div{padding:16px;border-radius:16px;background:var(--bg);animation:in .4s both}.iap b{display:block;font:700 16px var(--f-d);margin-bottom:4px}.iap span{font-size:14px;color:var(--muted)}
+.fl{display:grid;grid-template-columns:1fr auto;gap:clamp(24px,5vw,64px);align-items:center}
+.fsteps{display:grid;gap:8px;margin:6px 0 16px}.fsteps button{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);transition:.25s}.fsteps button i{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:700 13px var(--f-b);font-style:normal;flex:none;transition:.25s}
+.fsteps button.on{background:var(--ink);color:var(--inv)}.fsteps button.on i{background:var(--accent);color:var(--on-accent)}.fsteps button.done i{background:var(--ok);color:#fff}
+.fnote{min-height:4.4em;padding:14px 18px;border-radius:16px;background:var(--accent-soft);margin-bottom:14px;font-size:15.5px}.fctl{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:820px){.fl{grid-template-columns:minmax(0,1fr)}.fl .phone{margin-inline:auto}}
+
+/* principles explorer */
+.px{display:grid;grid-template-columns:1fr auto;gap:clamp(24px,4vw,56px);align-items:start}
+.pl{display:grid;gap:8px}.pl button{text-align:left;padding:14px 18px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;transition:.25s}
+.pl button b{font:700 17px var(--f-d)}.pl button small{color:var(--muted);font-size:13.5px}.pl button .n{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--chip);color:var(--chip-ink);display:grid;place-items:center;font:700 13px var(--f-b)}
+.pl button[aria-selected="true"]{background:var(--ink);color:var(--inv)}.pl button[aria-selected="true"] small{color:inherit;opacity:.8}.pl button[aria-selected="true"] .n{background:var(--accent);color:var(--on-accent)}.pl button.hide{display:none}
+.pdt{padding:22px 24px;border-radius:20px;background:var(--accent-soft);margin-top:14px;display:grid;gap:10px;animation:in .4s}.pdt h5{font:700 12.5px var(--f-b);color:var(--accent);margin-bottom:2px}.pdt p{font-size:15.5px}
+.px .stickyp{position:sticky;top:30px}
+@media(max-width:860px){.px{grid-template-columns:minmax(0,1fr)}.px .stickyp{position:static;order:-1;margin-inline:auto}}
+
+/* design system */
+.logocard{border-radius:28px;background:var(--band);display:grid;place-items:center;padding:clamp(24px,4vw,48px);margin-bottom:20px;color:#fff;gap:12px;text-align:center}.logocard .wm{font:700 clamp(34px,4.6vw,56px) var(--f-d);display:flex;gap:14px;align-items:center}
+.sw{display:flex;gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);text-align:left;transition:transform .2s}.sw:hover{transform:translateY(-3px)}.sw i{width:56px;height:56px;border-radius:14px;flex:none}.sw b{display:block}.sw span{font-size:13px;color:var(--muted)}
+.swg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:22px}
+.type{display:grid;gap:4px}.type div{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}.type small{color:var(--muted);font-size:13px}
+.cx{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}.cxp{border-radius:22px;padding:30px;display:grid;gap:10px;box-shadow:var(--shadow)}.cxp .rt{font:700 32px var(--f-d)}
+.cxc{display:flex;gap:10px;flex-wrap:wrap}.cxc select,.cxc input{font:inherit}
+.sel{appearance:none;-webkit-appearance:none;padding:.6em .9em .6em 2.3em;border-radius:12px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);border:0;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat .8em center}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pg .card h4{font-size:18px;margin-bottom:12px}
+.vt{display:flex;align-items:center;justify-content:space-between;gap:14px;font:700 13.5px var(--f-b);margin-bottom:12px}.vt button{width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:.25s}.vt button:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s}.vt button[aria-pressed="true"]{background:var(--ok)}.vt button[aria-pressed="true"]:after{left:25px}
+.chs{display:flex;flex-wrap:wrap;gap:8px}.ch2{padding:.4em .85em;border-radius:99px;background:var(--chip);color:var(--chip-ink);font:600 13.5px var(--f-b);transition:.2s}.ch2.off{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);text-decoration:line-through}
+.stp{display:flex;align-items:center;gap:14px}.stp button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);font-size:22px}.stp button:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}.stp output{font:700 28px var(--f-d);min-width:1.5ch;text-align:center}
+.nutb{display:flex;gap:18px;margin-top:12px;font-size:14px;color:var(--muted)}.nutb b{display:block;font:700 24px var(--f-d);color:var(--ink)}
+.rng{width:100%;accent-color:var(--accent)}.mini-ring{display:flex;align-items:center;gap:18px}.mini-ring svg{width:90px;height:90px;transform:rotate(-90deg)}.mini-ring circle{fill:none;stroke-width:11}.mini-ring .bg{stroke:var(--line)}.mini-ring .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:326.7;transition:stroke-dashoffset .5s}
+@media(max-width:760px){.cx,.pg{grid-template-columns:minmax(0,1fr)}}
+.mot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.mot article{padding:18px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}.mot b{font:700 24px var(--f-d)}.mot small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}.mot .bar{height:6px;border-radius:99px;background:var(--line);margin-top:12px;position:relative;overflow:hidden}.mot .bar i{position:absolute;inset:0;width:30%;background:var(--accent);border-radius:99px;transform:translateX(-100%)}.mot article:hover .bar i{animation:slide var(--t) var(--e) infinite alternate}
+@keyframes slide{to{transform:translateX(240%)}}@media(max-width:860px){.mot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* solution scrolly */
+.fgrid{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 40px}.fgrid .pill{font-size:14.5px;padding:.55em 1em}
+.scrolly{display:grid;grid-template-columns:1fr auto;gap:clamp(30px,6vw,90px);align-items:start}
+.feat .k{font:700 13px var(--f-b);color:var(--accent)}.feat h3{font-size:clamp(21px,2.2vw,28px)}.feat p{color:var(--muted);max-width:30em}.feat .tags{display:flex;flex-wrap:wrap;gap:6px}
+.scrolly .stage{position:sticky;top:calc(50vh - 240px)}.scrolly .phone{--pw:clamp(210px,20vw,250px)}
+@media(max-width:860px){.scrolly{grid-template-columns:minmax(0,1fr)}.scrolly .stage{position:sticky;top:12px;z-index:5;order:-1;margin-inline:auto;background:var(--bg);padding:10px 0}.scrolly .phone{--pw:200px}.feat{margin-block:28px}}
+.sk{display:flex;gap:16px;overflow-x:auto;padding:10px 4px 24px;scroll-snap-type:x proximity;cursor:grab}.sk .it{flex:none;scroll-snap-align:start;text-align:center;font:600 13.5px var(--f-b);display:grid;gap:10px;justify-items:center}.sk .phone{--pw:170px}.sk button.it:hover .phone{transform:translateY(-6px)}.sk .phone{transition:transform .3s}
+
+/* demos */
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.demo{padding:24px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:14px;align-content:start}.demo header h3{font-size:18px;margin:6px 0 4px}.demo header p{font-size:15px;color:var(--muted)}
+.dstage{display:grid;gap:12px;background:var(--bg);border-radius:18px;padding:18px;min-height:240px;align-content:center}
+.rec .mc{background:var(--surface);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);width:100%;text-align:left}.rec .mc svg{width:64px;height:64px;border-radius:12px;flex:none}
+.rec-p{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s}.rec.open .rec-p{grid-template-rows:1fr}.rec-p>div{overflow:hidden}.rec-in{display:grid;gap:10px;padding-top:12px}
+.nut{display:flex;gap:10px}.nut span{flex:1;background:var(--surface);border-radius:12px;padding:8px;text-align:center;font-size:12.5px;color:var(--muted)}.nut b{display:block;font:700 20px var(--f-d);color:var(--ink)}
+.why{font-size:14.5px;background:var(--accent-soft);padding:10px 12px;border-radius:12px;display:none}.why.show{display:block;animation:in .3s}
+.pills{display:flex;gap:8px}.pills button{flex:1;padding:.6em;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);font:600 14px var(--f-b)}.pills button[aria-pressed="true"]{background:var(--ink);color:var(--inv);box-shadow:none}
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12.5px;color:var(--muted)}.vals b{display:block;font:700 22px var(--f-d);color:var(--ink)}
+.chat .b{padding:.7em .95em;border-radius:16px;font-size:14.5px;max-width:90%}.chat .u{background:var(--ink);color:var(--inv);justify-self:end}.chat .a{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}.caret:after{content:"▍";animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.chat .ex{display:none;gap:10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px;box-shadow:var(--shadow)}.chat .ex.show{display:flex;animation:in .4s}.chat .ex svg{width:52px;height:52px;border-radius:10px;flex:none}
+.cartbar{display:flex;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--inv);font:700 15px var(--f-b)}
+.it2{display:none;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}.it2.show{display:flex;animation:in .3s}
+.ring2{display:flex;align-items:center;gap:18px}.ring2 svg{width:96px;height:96px;transform:rotate(-90deg)}.ring2 circle{fill:none;stroke-width:11}.ring2 .bg{stroke:var(--line)}.ring2 .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:calc(326.7px*(100 - var(--v))/100);transition:stroke-dashoffset 1s cubic-bezier(.3,0,.2,1)}
+.days{display:flex;gap:6px}.days i{flex:1;aspect-ratio:1;max-width:40px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:700 13px var(--f-b);font-style:normal;transition:.3s}.days i.d{background:var(--ok);color:#fff}
+.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.15)}}
+.trk{display:grid;gap:8px}.trk li{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--muted);transition:.3s}.trk li:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--line);transition:.3s}.trk li.on{color:var(--ink);font-weight:700}.trk li.on:before{background:var(--ok)}
+.leaf{position:fixed;width:9px;height:14px;border-radius:2px 8px;z-index:99;pointer-events:none;background:var(--c);animation:fall 1.7s cubic-bezier(.2,.7,.4,1) forwards}@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+
+/* inclusive */
+.inc{display:grid;grid-template-columns:1fr auto;gap:clamp(24px,5vw,64px);align-items:center}.incs{display:grid;gap:12px;margin:16px 0}.incs label{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-weight:600;cursor:pointer}.incs input{width:20px;height:20px;accent-color:var(--accent)}
+.chk li{padding:9px 0 9px 30px;border-top:1px solid var(--line);position:relative;font-size:15.5px}.chk li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+.scr.big .ui{font-size:4.9cqw}.scr.hc .ui{--u-ink:#000;--u-mut:#222;--u-ln:#000;--u-bg:#fff}.scr.hc .ui .meal{box-shadow:inset 0 0 0 2px #000}
+@media(max-width:820px){.inc{grid-template-columns:minmax(0,1fr)}.inc .phone{margin-inline:auto}}
+
+/* validation, results */
+.vp{padding:24px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:10px;align-content:start;transition:transform .2s}.vp h4{font-size:18px}.vring{position:relative;width:110px;height:110px}.vring svg{width:100%;height:100%;transform:rotate(-90deg)}.vring circle{fill:none;stroke-width:11}.vring .bg{stroke:var(--line)}.vring .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1.6s cubic-bezier(.3,0,.2,1)}.in .vring .fg{stroke-dashoffset:calc(326.7px*(100 - var(--v))/100)}.vring b{position:absolute;inset:0;display:grid;place-items:center;font:700 26px var(--f-d)}
+.ba{position:relative;border-radius:26px;overflow:hidden;height:clamp(420px,46vw,500px);width:100%;--p:50%;box-shadow:var(--shadow);margin-top:40px}
+.ba .l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:20px;padding:30px;flex-wrap:wrap}.ba .before{background:#2a2540;color:#DAD2F5}.ba .after{background:var(--accent-soft);color:#1B1530;clip-path:inset(0 0 0 var(--p))}
+.ba .tg{position:absolute;top:14px;padding:.3em .8em;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font:600 12.5px var(--f-b)}.ba .before .tg{left:16px}.ba .after .tg{right:16px;background:#1B1530}
+.ba .fc{padding:.5em 1em;border-radius:99px;background:rgba(255,255,255,.1);font:600 15px var(--f-d)}.ba .fcs{display:flex;flex-wrap:wrap;gap:10px;max-width:420px;justify-content:center}.ba .phone,.phone.bare{--pw:150px;background:none;box-shadow:none;padding:0}.phone.bare{--pw:280px}.ba .phone:after,.phone.bare:after{display:none}.ba .phone .scr,.phone.bare .scr{border-radius:22px;box-shadow:0 18px 40px -18px rgba(27,21,48,.45)}@media(max-width:620px){.ba .phone+.phone{display:none}.ba .before .fcs{margin-top:30px}}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.ba .hd{position:absolute;top:0;bottom:0;left:var(--p);width:3px;background:#fff;pointer-events:none}.ba .hd:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#fff;color:#1B1530;display:grid;place-items:center;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ref{display:grid;grid-template-columns:200px 1fr;gap:20px}.ref .seg{flex-direction:column}.ref .seg button{text-align:left}.rf{display:grid;gap:12px}.rf .card h4{font-size:22px;margin-bottom:8px}.rf li{padding:9px 0;border-top:1px solid var(--line);font-size:16px}
+@media(max-width:760px){.ref{grid-template-columns:minmax(0,1fr)}.ref .seg{flex-direction:row}}
+.fut{padding:20px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);text-align:left;display:grid;gap:6px;transition:.25s}.fut:hover,.fut:focus-visible{background:var(--ink);color:var(--inv);transform:translateY(-4px)}.fut b{font:700 18px var(--f-d)}.fut span{font-size:14.5px;opacity:.8}
+.close{background:var(--band);color:#F2EEFB;text-align:center;--muted:#B5ADD0}.close h2{max-width:20ch;margin-inline:auto;font-size:clamp(34px,6vw,76px)}.close p{max-width:34em;margin:0 auto 32px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.mail{font:600 18px var(--f-b);padding:.8em 1.3em;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);user-select:all}
+.close .btn{--on-accent:#1B1530}
+footer{padding:28px 0;background:var(--band);color:#8F87AB;font-size:13.5px;text-align:center;border-top:1px solid rgba(255,255,255,.1)}
+
+/* accordion */
+#process{padding-top:0;padding-bottom:clamp(16px,3vw,40px)}.ap .sub{font-size:17px;max-width:44em;margin-bottom:28px}
+.acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.ai{border-radius:32px;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .3s,box-shadow .3s}
+.ai.open{grid-column:1/-1;background:var(--soft);box-shadow:none}
+.ah{width:100%;display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:start;text-align:left;padding:28px 36px 26px 44px;border-radius:32px}
+.ah .n{font:500 16px var(--f-b);color:var(--muted);padding-top:7px}
+.ah h3{font:600 clamp(18px,1.7vw,22px)/1.25 var(--f-d)}
+.ah .st{display:block;margin-top:6px;color:var(--muted);font-size:clamp(14px,1.3vw,16px);line-height:1.4}
+.ah .ic{font:300 36px/1 var(--f-b);color:var(--muted);transition:transform .3s}.ai.open .ic{transform:rotate(45deg)}
+.ap{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.ai.open .ap{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.ap>div{overflow:hidden;min-height:0}
+.ap-in{padding:10px 44px 44px 140px}.ap-in>:first-child{margin-top:0}.ap .h3s{margin-top:clamp(40px,5vw,64px)}
+@media(max-width:860px){.acc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.ah{grid-template-columns:40px minmax(0,1fr) auto;padding:26px 20px 24px 22px}.ap-in{padding:10px 20px 32px}}
+/* previous / next */
+#more{padding-block:clamp(40px,6vw,80px) clamp(56px,8vw,110px)}
+.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pn a{display:block;text-decoration:none;padding:clamp(24px,3vw,40px);border-radius:36px;box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .25s,transform .25s}
+.pn a:hover{box-shadow:inset 0 0 0 1.5px var(--accent);transform:translateY(-3px)}
+.pn .l{display:block;font:500 14px var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pn h3{font:700 clamp(21px,2.3vw,30px)/1.2 var(--f-d);margin:12px 0 10px}.pn .m{color:var(--muted);font-size:15px}.pn .nx{text-align:right}
+@media(max-width:700px){.pn{grid-template-columns:minmax(0,1fr)}}
+
+/* page grid, salad cursor */
+:root{--grid:rgba(27,21,48,.055)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--grid:rgba(255,255,255,.045)}}
+:root[data-theme="dark"]{--grid:rgba(255,255,255,.045)}
+.band{--grid:rgba(255,255,255,.05)}
+body,.soft,.band,.ai.open{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+@media(pointer:fine){
+:root{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke='%231B1530' stroke-width='1.2' stroke-linejoin='round'%3E%3Cellipse cx='10' cy='12' rx='5' ry='3.6' fill='%237BC043' transform='rotate(-25 10 12)'/%3E%3Cellipse cx='20' cy='11' rx='5.5' ry='3.8' fill='%23B7E08A' transform='rotate(20 20 11)'/%3E%3Ccircle cx='15' cy='9.5' r='3' fill='%23E53935'/%3E%3Ccircle cx='23.5' cy='14' r='2.2' fill='%23F2C94C'/%3E%3Ccircle cx='7' cy='14' r='2' fill='%23E53935'/%3E%3C/g%3E%3Cpath d='M3 15h26a13 13 0 0 1-26 0z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M3 15h26a13 13 0 0 1-26 0z' fill='%23FF7A55' stroke='%231B1530' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16,auto;--curp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke='%231B1530' stroke-width='1.2' stroke-linejoin='round'%3E%3Cellipse cx='10' cy='12' rx='5' ry='3.6' fill='%237BC043' transform='rotate(-25 10 12)'/%3E%3Cellipse cx='20' cy='11' rx='5.5' ry='3.8' fill='%23B7E08A' transform='rotate(20 20 11)'/%3E%3Ccircle cx='15' cy='9.5' r='3' fill='%23E53935'/%3E%3Ccircle cx='23.5' cy='14' r='2.2' fill='%23F2C94C'/%3E%3Ccircle cx='7' cy='14' r='2' fill='%23E53935'/%3E%3C/g%3E%3Cpath d='M3 15h26a13 13 0 0 1-26 0z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M3 15h26a13 13 0 0 1-26 0z' fill='%23FF7A55' stroke='%231B1530' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16,pointer}
+body{cursor:var(--cur)}
+a,button,summary,label,select,.node,.nd,[role=tab]{cursor:var(--curp)}
+.ba input{cursor:ew-resize}}
+/* interactive feature cards */
+.feat{position:relative;margin-block:clamp(36px,9vh,90px);padding:clamp(18px,2.2vw,26px);border-radius:24px;display:flex;flex-direction:column;gap:10px;opacity:.38;transition:opacity .4s,background .4s,box-shadow .4s,transform .4s}
+.feat:hover{opacity:.75}.feat.on{opacity:1;background:var(--surface);box-shadow:var(--shadow);transform:translateX(6px)}
+.feat:before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:4px;border-radius:4px;background:var(--accent);transform:scaleY(0);transition:transform .4s}.feat.on:before{transform:scaleY(1)}
+.wd{margin-top:6px;padding:14px;border-radius:16px;background:var(--soft);display:grid;gap:10px}
+.wd .opts{display:flex;flex-wrap:wrap;gap:6px}.wd .opts button{padding:.4em .9em;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);font:600 13px var(--f-b);transition:.2s}.wd .opts button.on{background:var(--ink);color:var(--inv);box-shadow:none}
+.wd .out{font-size:14px;color:var(--ink);min-height:2.7em;max-width:none;animation:in .3s}
+.wd .nums{display:flex;gap:22px}.wd .nums b{display:block;font:700 22px var(--f-d)}.wd .nums{font-size:13px;color:var(--muted)}
+.bar2{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.trk2{display:flex;gap:6px}.trk2 li{flex:1;padding:.45em .2em;border-radius:10px;text-align:center;font:600 11.5px var(--f-b);background:var(--line);color:var(--muted);transition:.3s}.trk2 li.on{background:var(--ok);color:#fff}
+.wd .btn{justify-self:start;padding:.55em 1.1em;font-size:13.5px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+</style>
+
+
+<div class="toast" id="toast" role="status"></div>
+<button class="totop" id="totop" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="pill" style="background:rgba(255,255,255,.1);color:#E4DDFA">Product design case study</span>
+      <h1 data-brand>Fennel</h1>
+      <p class="tag">A mobile companion that turns “what should I eat?” into one confident, personalised decision, built by a design team I led from first brief to prototype.</p>
+      <div class="who"><span>Design management</span><span>Product strategy</span><span>UX research</span><span>Design systems</span></div>
+    </div>
+    <div class="hero-stage" id="stage">
+      <div class="float f1"><small>Matches your plan</small><b>412 kcal</b><small>32 g protein</small></div>
+      <div class="float f3"><small>Why this meal?</small><b>Low GI</b></div>
+      <div class="tilt" id="tilt"><div class="phone"><div class="scr" id="cycs" data-deck="cycs"></div></div><div class="dots" id="cdots"></div></div>
+      <div class="float f2"><small>Daily goal</small><b>72%</b><small>12 day streak</small></div>
+    </div>
+  </div>
+  <dl class="facts">
+    <div><dt>Timeline</dt><dd>July 2026, one month</dd></div>
+    <div><dt>Team</dt><dd>Solo</dd></div>
+    <div><dt>Role</dt><dd>Product designer</dd></div>
+    <div><dt>Status</dt><dd>Not launched</dd></div>
+  </dl>
+</div></header>
+
+<main>
+<section id="summary"><div class="wrap">
+  <span class="kick">Summary</span>
+  <h2>Healthy eating is a decision problem, not a motivation problem.</h2>
+  <div class="sum">
+    <article><h3>The problem</h3><p>People who want to eat better face conflicting labels, generic diet advice and complicated trackers. Most give up before a habit forms.</p></article>
+    <article><h3>The approach</h3><p>One app that knows the person, explains every recommendation, and takes them from suggestion to order in a few taps.</p></article>
+    <article><h3>The outcome</h3><p>A research-backed concept, a tested design system and a high-fidelity prototype, with a measurement plan ready for the first release.</p></article>
+  </div>
+  </div></section>
+
+<section id="problem" class="soft"><div class="wrap">
+  <div class="ph" id="ph"><span class="kick">The problem</span>
+    <div class="noise" aria-hidden="true">
+      <span style="left:60%;top:4%;--s:32px;--r:-6deg">kcal?</span><span style="left:78%;top:30%;--s:22px;--r:5deg">Natural?</span><span style="left:50%;top:58%;--s:38px;--r:3deg">Low fat?</span>
+      <span style="left:80%;top:70%;--s:28px;--r:-4deg">Protein?</span><span style="left:4%;top:88%;--s:26px;--r:-3deg">Clean?</span><span style="left:34%;top:94%;--s:32px;--r:4deg">Is this right for me?</span></div>
+    <h2>“Why is eating well still so hard?”</h2></div>
+  <ul class="chips"><li>No personalised guidance</li><li>Little trust in “healthy” claims</li><li>Ingredients hidden</li><li>Calories are confusing</li><li>Hard to find fitting meals</li><li>Generic diet advice</li><li>Low confidence at the moment of choice</li></ul>
+  <h3>The current experience</h3><p class="hint">Hover or tap a dot</p>
+  <figure class="curve" id="curve"><div class="cap"><span>Easier</span><span>Harder</span></div>
+    <svg viewBox="0 0 1000 300" role="img" aria-label="Emotional curve falling from search to decision fatigue, then a weak recovery"><path class="path" d="M83 100 C165 100,165 82,250 82 S335 170,417 170 S500 225,583 225 S668 270,750 270 S835 205,917 205"/>
+      <g class="node" tabindex="0" data-t="Searching for something healthy. Neutral." ><circle cx="83" cy="100" r="11" fill="#8FBF5A"/></g>
+      <g class="node" tabindex="0" data-t="Comparing options and labels."><circle cx="250" cy="82" r="11" fill="#8FBF5A"/></g>
+      <g class="node" tabindex="0" data-t="Can I trust these claims?"><circle cx="417" cy="170" r="11" fill="#E6A93B"/></g>
+      <g class="node" tabindex="0" data-t="Calories, ingredients and conflicting advice."><circle cx="583" cy="225" r="11" fill="#E27A33"/></g>
+      <g class="node" tabindex="0" data-t="Too many choices, no clear answer."><circle cx="750" cy="270" r="13" fill="#C0392B"/></g>
+      <g class="node" tabindex="0" data-t="A choice is made, without confidence."><circle cx="917" cy="205" r="11" fill="#E6A93B"/></g></svg>
+    <figcaption class="cl"><span>Search</span><span>Compare</span><span>Doubt</span><span>Confusion</span><span>Fatigue</span><span>Uncertain</span></figcaption>
+    <p class="curve-tip" id="ctip" aria-live="polite">Select a point to read what people feel there.</p></figure>
+  <div class="pst" id="pstate"><h3>Problem statement</h3><p id="pst">Health-conscious people who want better eating habits cannot choose consistently, because they lack personalised nutrition guidance, trustworthy recommendations and convenient decision tools. Existing products offer generic advice or heavy tracking, which leads to confusion, low motivation and poor long-term adherence.</p></div>
+  <div class="hmw"><div><small>How might we</small>Replace confusing numbers with one clear, personal answer?</div><div><small>How might we</small>Show why a meal fits, so people trust it?</div><div><small>How might we</small>Shorten the path from decision to dinner?</div></div>
+</div></section>
+
+<section id="research" class="band"><div class="wrap">
+  <span class="kick">Research</span><h2>What the survey showed.</h2>
+  <p class="sub">Select one to see the design answer it led to.</p>
+  <div class="slab" id="slab">
+    <div class="stabs" id="stabs" role="tablist" aria-label="Survey findings">
+      <button class="stab on" role="tab" aria-selected="true" data-n="72" data-t="want personalised diet suggestions" data-a="AI diet guidance" data-d="A plan that fits the person, not the crowd."><b>72%</b><span>want personalised diet suggestions</span></button>
+      <button class="stab" role="tab" aria-selected="false" data-n="65" data-t="do not trust healthy labels" data-a="Reasoning on every pick" data-d="Show who made it and why it fits."><b>65%</b><span>do not trust healthy labels</span></button>
+      <button class="stab" role="tab" aria-selected="false" data-n="81" data-t="want ingredient transparency" data-a="Ingredient visibility" data-d="Every ingredient, in plain sight."><b>81%</b><span>want ingredient transparency</span></button>
+      <button class="stab" role="tab" aria-selected="false" data-n="58" data-t="are confused about calories" data-a="One health score" data-d="One clear signal instead of a pile of numbers."><b>58%</b><span>are confused about calories</span></button>
+    </div>
+    <div class="vis"><div class="waffle" id="waffle" aria-hidden="true"></div>
+      <div><span class="big" id="bigN">72</span><span class="big" style="font-size:.5em">%</span><p id="bigT" style="font-size:20px"></p></div>
+      <div class="ans" id="ans"><span class="k">Our answer</span><div><b id="ansT"></b><br><span class="small" id="ansD" style="color:#B5ADD0"></span></div></div></div>
+  </div>
+  <p class="small" style="margin-top:22px;color:#B5ADD0">Self-reported survey data from the discovery phase.</p>
+</div></section>
+
+<section id="research-2"><div class="wrap">
+  <h3>What I set out to learn</h3><div class="grid g2 qs" style="margin-top:12px">
+    <div class="iq"><b>Question 1</b><p>How do people decide a meal is healthy when they order from restaurants or apps?</p></div>
+    <div class="iq"><b>Question 2</b><p>How much do ingredients, nutrition and the cook matter before ordering, and why?</p></div>
+    <div class="iq"><b>Question 3</b><p>Would meal suggestions based on weight, goals or medical needs help, and what should they consider?</p></div>
+    <div class="iq"><b>Question 4</b><p>What would make someone trust, or distrust, an AI assistant for food advice?</p></div></div>
+
+  <h3 class="h3s">In their words</h3><p class="hint">Tap a card to see how the design answers it</p>
+  <div class="grid g3">
+    <div class="qf"><div class="qf-in"><div class="qface qfront"><div class="mk" aria-hidden="true">“</div><p class="t">I don’t trust healthy food claims.</p><span class="go">See our answer</span><button class="tgl" aria-label="Flip card: see the design answer"></button></div>
+      <div class="qface qback"><button class="bk">← Back to quote</button><h5>Show the reasoning</h5><div class="mini"><b>Grilled Lemon Salmon</b><span class="small">Protein focus · Low GI</span><button class="btn ghost" data-why type="button" style="padding:.5em 1em;font-size:13.5px">Why this works?</button><ul class="small" id="whyl" hidden><li>Omega-3s reduce inflammation</li><li>32 g protein steadies blood sugar</li></ul></div><div class="mini small">Profile check: some ingredients may not suit your health profile.</div></div></div></div>
+    <div class="qf"><div class="qf-in"><div class="qface qfront"><div class="mk" aria-hidden="true">“</div><p class="t">I want food that fits my weight and goals.</p><span class="go">See our answer</span><button class="tgl" aria-label="Flip card"></button></div>
+      <div class="qface qback"><button class="bk">← Back to quote</button><h5>Start with the person</h5><div class="mini"><span class="small">Pick what matters</span><div class="tg" data-multi><button class="on" type="button">Weight loss</button><button type="button">High protein</button><button type="button">Low sugar</button><button type="button">Vegetarian</button></div></div><div class="mini small">Age, height, weight and goals are asked once, then reused everywhere.</div></div></div></div>
+    <div class="qf"><div class="qf-in"><div class="qface qfront"><div class="mk" aria-hidden="true">“</div><p class="t">I want to see every ingredient.</p><span class="go">See our answer</span><button class="tgl" aria-label="Flip card"></button></div>
+      <div class="qface qback"><button class="bk">← Back to quote</button><h5>Show every ingredient</h5><div class="mini"><b>Berry Yogurt Bowl</b><div class="tg" data-multi id="ingr"><button class="on" type="button">Greek yogurt</button><button class="on" type="button">Strawberries</button><button class="on" type="button">Blueberries</button><button class="on" type="button">Raspberries</button><button type="button">Granola</button></div><span class="small" id="ingc">4 of 5 in your bowl</span></div></div></div></div>
+  </div>
+
+  <h3 class="h3s">From quotes to design opportunities</h3>
+  <div class="flow"><div class="fh" aria-hidden="true"><span>Observation</span><span>Pattern</span><span>Theme</span><span>Design opportunity</span></div>
+<div class="th" data-c="a"><div class="cell"><small>Observation</small><p>Users lack trust</p></div><div class="cell"><small>Pattern</small><p>Trust gap</p></div><div class="cell"><small>Theme</small><p>Trust building</p></div><div class="cell"><small>Design opportunity</small><p>Reasoning on every pick</p><p>Health score</p></div></div>
+<div class="th" data-c="b"><div class="cell"><small>Observation</small><p>Users want personalisation</p></div><div class="cell"><small>Pattern</small><p>Personalisation demand</p></div><div class="cell"><small>Theme</small><p>Guided decisions</p></div><div class="cell"><small>Design opportunity</small><p>AI diet guidance</p></div></div>
+<div class="th" data-c="c"><div class="cell"><small>Observation</small><p>Users want transparency</p></div><div class="cell"><small>Pattern</small><p>Information need</p></div><div class="cell"><small>Theme</small><p>Transparency</p></div><div class="cell"><small>Design opportunity</small><p>Ingredient visibility</p></div></div></div>
+</div></section>
+
+
+
+
+<section id="process"><div class="wrap"><h2>Research and process</h2><div class="acc">
+<div class="ai" data-k="personas"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-personas" id="ah-personas"><span class="n">01</span><span><h3>Who we designed for</h3><span class="st">Four people, how they think and where the journey breaks.</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-personas" role="region" aria-labelledby="ah-personas"><div><div class="ap-in"><h3 class="h3s">Who we designed for</h3><p class="hint">Pick a person to see how they think and where the journey breaks</p>
+  <div class="pers"><div class="ptabs" id="ptabs" role="tablist"></div><div class="pbody"><div class="card"><div id="pstory"></div></div><div class="pgrid" id="pemp"></div>
+    <div class="card jm"><svg viewBox="0 0 1000 250" id="jsvg" role="img" aria-label="Emotional journey"></svg><div class="jm-d" id="jd"></div><div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" id="jplay" type="button">Play the journey</button><span class="small">Or tap a phase to jump there.</span></div></div></div></div></div></div></div></div>
+<div class="ai" data-k="strategy"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-strategy" id="ah-strategy"><span class="n">02</span><span><h3>Strategy</h3><span class="st">Success metrics and four design principles.</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-strategy" role="region" aria-labelledby="ah-strategy"><div><div class="ap-in"><h3>How we would know it works</h3>
+  <p class="sub" style="margin:8px 0 22px">Targets set with product before design started, grouped by the HEART framework. These are goals to measure after release, not results.</p>
+  <div class="met">
+    <article><b>Happiness</b><h4>Trust in the pick</h4><span class="tg">≥ 4 / 5</span><p class="small">“I understand why this was recommended”, post-order survey</p></article>
+    <article><b>Task success</b><h4>Time to a fitting meal</h4><span class="tg">&lt; 60 s</span><p class="small">From app open to meal added, in moderated tests</p></article>
+    <article><b>Adoption</b><h4>Onboarding completion</h4><span class="tg">≥ 70%</span><p class="small">Profile finished, including the optional health step</p></article>
+    <article><b>Retention</b><h4>Habit formation</h4><span class="tg">3 days / wk</span><p class="small">Share of users logging a goal on three days a week by week 4</p></article></div>
+  <h3 class="h3s" style="margin-bottom:12px">Four design principles</h3>
+  <div class="prin">
+    <article><h4>Decide for me, show me why</h4><p>Lead with one recommendation. Keep the reasoning one tap away.</p><span class="l">Hick’s law · Progressive disclosure</span></article>
+    <article><h4>Numbers before commitment</h4><p>Calories, protein and rating appear before the user has to choose.</p><span class="l">Recognition over recall</span></article>
+    <article><h4>Safe by default</h4><p>Health profile checks run before add-to-cart, never after.</p><span class="l">Error prevention</span></article>
+    <article><h4>Small wins, visible</h4><p>Progress, streaks and a clear finish keep the habit alive.</p><span class="l">Peak-end · Goal gradient</span></article></div></div></div></div></div>
+<div class="ai" data-k="ideation"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-ideation" id="ah-ideation"><span class="n">03</span><span><h3>Ideation</h3><span class="st">Four directions, and how the market compares.</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-ideation" role="region" aria-labelledby="ah-ideation"><div><div class="ap-in"><p class="sub">Each direction solves part of the journey. Add them and see what emerges.</p>
+  <div class="ideas" id="ideas">
+    <button class="idea" type="button" aria-pressed="false" data-p="1"><svg viewBox="0 0 60 36"><rect x="2" y="3" width="36" height="30" rx="5"/><rect x="42" y="12" width="16" height="14" rx="3" stroke-dasharray="3 3"/></svg><h3>Healthy mode inside delivery platforms</h3><span class="ad">Adds food access</span></button>
+    <button class="idea" type="button" aria-pressed="false" data-p="3"><svg viewBox="0 0 60 36"><circle cx="22" cy="18" r="15"/><circle cx="38" cy="18" r="15"/></svg><h3>Food and grocery combined</h3><span class="ad">Adds action</span></button>
+    <button class="idea" type="button" aria-pressed="false" data-p="2"><svg viewBox="0 0 60 36"><rect x="20" y="2" width="20" height="32" rx="5"/></svg><h3>Dedicated healthy food app</h3><span class="ad">Adds personalisation</span></button>
+    <button class="idea" type="button" aria-pressed="false" data-p="0"><svg viewBox="0 0 60 36" stroke-linecap="round"><circle cx="30" cy="15" r="8"/><path d="M30 25v6M24 33h12"/></svg><h3>Healthy eating awareness platform</h3><span class="ad">Adds guidance</span></button></div>
+  <div class="mix"><div><h3 style="margin-bottom:16px">Existing products each solve one part of the journey.</h3><button class="btn" id="combine" type="button">Combine them all</button><p class="small" id="mixn" style="margin-top:14px">0 of 4 directions added</p></div>
+    <div class="venn" id="venn" role="img" aria-label="Four overlapping circles, guidance, food access, personalisation and action, meeting at Fennel"><i>Guidance</i><i>Food access</i><i>Personalisation</i><i>Action</i><b data-brand>Fennel</b></div></div>
+  <h3 class="h3s">How the market compares</h3>
+  <button class="tog" id="gaps" aria-pressed="false" type="button"><i></i>Show only market gaps</button>
+  <div class="cmpw"><table class="cmp" id="cmp"></table></div>
+  <p class="small" style="margin-top:10px">Market gaps are capabilities none of the four product categories offer today. Based on our own desk research.</p></div></div></div></div>
+<div class="ai" data-k="ux"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-ux" id="ah-ux"><span class="n">04</span><span><h3>UX principles in practice</h3><span class="st">Nine principles, pinned to the screens.</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-ux" role="region" aria-labelledby="ah-ux"><div><div class="ap-in"><p class="sub">Filter by theme, then select a principle. The numbered marker shows exactly where it lives in the interface.</p>
+  <div class="seg" id="pxf" role="group" aria-label="Filter principles"></div>
+  <div class="px"><div><div class="pl" id="pl"></div><div class="pdt" id="pdt" aria-live="polite"></div></div>
+    <div class="stickyp"><div class="phone" style="--pw:290px"><div class="scr" data-deck="pxscr"></div></div></div></div></div></div></div></div>
+<div class="ai" data-k="system"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-system" id="ah-system"><span class="n">05</span><span><h3>Design system</h3><span class="st">Colour, type, components and motion.</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-system" role="region" aria-labelledby="ah-system"><div><div class="ap-in"><div class="logocard"><div class="wm"><span data-logo="84"></span><span data-brand>Fennel</span></div><span style="color:#B5ADD0">Fresh, clear, a little bit warm.</span></div>
+  <h3 style="margin-bottom:12px">Colour</h3><p class="hint">Tap a swatch to copy its value</p>
+  <div class="swg" id="swg"></div>
+  <h3 class="h3s" style="margin-bottom:6px">Contrast checker</h3><p class="hint">Pick any two brand colours. Ratings follow WCAG 2.2</p>
+  <div class="cx"><div class="cxp" id="cxp"><span class="rt" id="cxr">—</span><span id="cxs">Sample text on this background</span><span class="small" id="cxv" style="color:inherit"></span></div>
+    <div class="cxc"><label class="small">Text<br><select class="sel" id="cxt"></select></label><label class="small">Background<br><select class="sel" id="cxb"></select></label></div></div>
+  <h3 class="h3s" style="margin-bottom:6px">Type</h3>
+  <div class="type"><div><small>Display 56</small><span class="d" style="font-size:clamp(32px,6vw,56px)">Choose with confidence</span></div><div><small>Heading 28</small><span class="d" style="font-size:28px">A plan that fits your week</span></div><div><small>Body 17</small><span>Calories, protein and ingredients are visible before you decide.</span></div><div><small>Caption 13</small><span class="small">Based on your health profile</span></div></div>
+  <h3 class="h3s" style="margin-bottom:12px">Components</h3><p class="hint">Live components built from the same tokens</p>
+  <div class="pg"><div class="card"><h4>Toggle and tags</h4><div class="vt"><span>Veg mode</span><button id="veg" aria-pressed="true" aria-label="Veg mode"></button></div><div class="chs" id="chs"><button class="ch2">Low GI</button><button class="ch2">High fibre</button><button class="ch2">Lean protein</button><button class="ch2 off">Sugar</button></div></div>
+    <div class="card"><h4>Stepper and nutrition</h4><div class="stp"><button id="sm" aria-label="Less">−</button><output id="sv">1</output><button id="sp" aria-label="More">+</button></div><div class="nutb"><div><b id="skc">120</b>kcal</div><div><b id="spr">9</b>g protein</div></div></div>
+    <div class="card" style="grid-column:1/-1"><h4>Progress ring</h4><div class="mini-ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="mr" cx="60" cy="60" r="52"/></svg><b id="mv" style="font:700 26px var(--f-d)">65%</b><input class="rng" id="mrg" type="range" min="0" max="100" value="65" aria-label="Progress"></div></div></div>
+  <h3 class="h3s" style="margin-bottom:6px">Motion tokens</h3><p class="hint">Hover a card to preview the timing</p>
+  <div class="mot"><article style="--t:.15s;--e:ease-out"><b>150 ms</b><small>Press, toggle, chip. Ease-out</small><div class="bar"><i></i></div></article><article style="--t:.3s;--e:cubic-bezier(.2,.8,.2,1)"><b>300 ms</b><small>Expand, reveal, tab change</small><div class="bar"><i></i></div></article><article style="--t:.6s;--e:cubic-bezier(.3,.8,.2,1)"><b>600 ms</b><small>Cards flipping, ring filling</small><div class="bar"><i></i></div></article><article style="--t:1.2s;--e:ease-in-out"><b>1.2 s</b><small>Celebration only. Never blocks input</small><div class="bar"><i></i></div></article></div>
+  <h3 class="h3s" style="margin-bottom:12px">Governance</h3>
+  <div class="eg"><article><h4>Tokens first</h4><ul><li>Colour, type, space, motion as tokens</li><li>Themes switch by token swap</li></ul></article><article><h4>Contribution model</h4><ul><li>Any designer can propose</li><li>Weekly review decides add, adapt or reject</li></ul></article><article><h4>Adoption</h4><ul><li>Designers and engineers share one library</li><li>New components ship with usage notes</li></ul></article></div></div></div></div></div>
+<div class="ai" data-k="validation"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-validation" id="ah-validation"><span class="n">06</span><span><h3>Validation and results</h3><span class="st">Did we solve the right problem?</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-validation" role="region" aria-labelledby="ah-validation"><div><div class="ap-in"><p class="sub">The research shows the need is real. Prototype testing against the targets above is the next step.</p>
+  <div class="grid g4" id="vpil">
+    <article class="vp"><h4>Personalisation</h4><div class="vring" style="--v:72"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><b>72%</b></div><p>Does personal guidance reduce confusion?</p><span class="small">want personalised suggestions</span></article>
+    <article class="vp"><h4>Transparency</h4><div class="vring" style="--v:81"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><b>81%</b></div><p>Can users understand ingredients and nutrition fast?</p><span class="small">want ingredient transparency</span></article>
+    <article class="vp"><h4>Trust</h4><div class="vring" style="--v:65"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><b>65%</b></div><p>Does showing why increase confidence?</p><span class="small">do not trust generic labels</span></article>
+    <article class="vp"><h4>Actionability</h4><p>Can users go from recommendation to order without friction?</p><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill">Recommend</span><span class="pill">Customise</span><span class="pill">Order</span></div><span class="small">Next: moderated tests of the prototype.</span></article></div>
+  <h3 class="h3s">Before and after</h3><p class="hint">Drag to compare the experience</p>
+  <div class="ba" id="ba"><div class="l before"><span class="tg">Before</span><div class="fcs"><span class="fc">kcal?</span><span class="fc">100% natural?</span><span class="fc">Is this right for me?</span><span class="fc">Doubt</span><span class="fc">Too many options</span></div></div>
+    <div class="l after"><span class="tg">After</span><div class="phone" data-phone="diet"><div class="scr" data-static="diet"></div></div><div class="phone" data-phone="home"><div class="scr" data-static="home"></div></div></div>
+    <div class="hd"></div><input type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after"></div></div></div></div></div>
+<div class="ai" data-k="reflection"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-reflection" id="ah-reflection"><span class="n">07</span><span><h3>Reflection</h3><span class="st">What worked and what I would change.</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-reflection" role="region" aria-labelledby="ah-reflection"><div><div class="ap-in"><div class="ref"><div class="seg" id="rtabs" role="tablist"></div><div class="rf" id="rf"></div></div></div></div></div></div>
+<div class="ai" data-k="next"><button class="ah" type="button" aria-expanded="false" aria-controls="ap-next" id="ah-next"><span class="n">08</span><span><h3>What comes next</h3><span class="st">Where the product could grow.</span></span><span class="ic" aria-hidden="true">+</span></button><div class="ap" id="ap-next" role="region" aria-labelledby="ah-next"><div><div class="ap-in"><p class="sub">Directions we would explore after release. None of them exist today.</p>
+  <div class="grid g4" id="fut"></div></div></div></div></div>
+</div></div></section>
+<section id="structure"><div class="wrap">
+  <span class="kick">Structure</span><h2 style="max-width:none">Information architecture<br>and flows.</h2>
+  <h3 style="margin-bottom:6px">Information architecture</h3><p class="hint">Pick a branch to open it</p>
+  <div class="ia"><div class="seg" id="iatabs" role="tablist"></div><div class="iap" id="iap"></div></div>
+  <h3 class="h3s">User flows</h3><p class="hint">Choose a journey, then play it or tap any step</p>
+  <div class="seg" id="ftabs" role="tablist"></div>
+  <div class="fl"><div><div class="fsteps" id="fsteps"></div><div class="fnote" id="fnote"></div>
+    <div class="fctl"><button class="btn" id="fplay" type="button">Play this flow</button><button class="btn ghost" id="fprev" type="button" aria-label="Previous step">←</button><button class="btn ghost" id="fnext" type="button" aria-label="Next step">→</button></div></div>
+    <div class="phone" id="fphone"><div class="scr" data-deck="fscr"></div></div></div>
+</div></section>
+
+
+
+<section id="solution" class="soft"><div class="wrap">
+  <span class="kick">The solution</span><h2>Meet <span data-brand>Fennel</span>.</h2>
+  <p class="sub">One product that moves people from confusion to consistency.</p>
+  <div class="fgrid"><span class="pill">Smart calorie detection</span><span class="pill">Personalised diet plan</span><span class="pill">AI meal recommendations</span><span class="pill">Nutrition insights</span><span class="pill">Water tracking</span><span class="pill">Health condition support</span><span class="pill">Smart reminders</span><span class="pill">AI assistant</span></div>
+  <div class="scrolly" id="scrolly"><div id="feats">
+<article class="feat" data-s="onboard" tabindex="0"><span class="k">Feature 1</span><h3>Personalised onboarding</h3><p>The app learns the person first, so everything after it can be personal. Health data is used only to calculate nutrition.</p><div class="wd" data-w="goal"><span class="small">Pick a goal to see what changes</span><div class="opts"><button type="button" class="on">Weight loss</button><button type="button">High protein</button><button type="button">Low sugar</button></div><p class="out" aria-live="polite">A calorie target with a steady, realistic deficit.</p></div></article>
+<article class="feat" data-s="home" tabindex="0"><span class="k">Feature 2</span><h3>Recommendations with numbers</h3><p>Calories, protein and a rating are visible before the user chooses. One tap adds a meal.</p><div class="wd" data-w="veg"><button class="tog" type="button" aria-pressed="true"><i></i>Veg mode</button><p class="out" aria-live="polite">Veg mode on: vegetarian meals only, ranked by your plan.</p></div></article>
+<article class="feat" data-s="meal" tabindex="0"><span class="k">Feature 3</span><h3>Customise with live feedback</h3><p>Change portion size and see nutrition update. A profile warning appears before the user adds anything unsuitable.</p><div class="wd" data-w="portion"><span class="small">Portion size · illustrative values</span><div class="opts"><button type="button" class="on" data-m="1">Regular</button><button type="button" data-m="1.5">Large</button><button type="button" data-m="2">Extra</button></div><div class="nums"><div><b data-n="kc">412</b>kcal</div><div><b data-n="pr">32</b>g protein</div></div></div></article>
+<article class="feat" data-s="chat" tabindex="0"><span class="k">Feature 4</span><h3>AI guidance with reasoning</h3><p>Ask in your own words and get an answer, a meal and the reason. It does not diagnose or prescribe.</p><div class="wd" data-w="ask"><span class="small">Try a question</span><div class="opts"><button type="button" class="on">Dinner for PCOS</button><button type="button">Light lunch</button><button type="button">After a workout</button></div><p class="out" aria-live="polite">Grilled Lemon Salmon. Low GI, with protein that steadies blood sugar.</p></div></article>
+<article class="feat" data-s="diet" tabindex="0"><span class="k">Feature 5</span><h3>Diet plan and progress</h3><p>Daily progress, what to eat and avoid, and a schedule with add-to-cart on every meal.</p><div class="wd" data-w="log"><div class="bar2"><i style="width:72%"></i></div><div><b data-n="pct" style="font:700 22px var(--f-d)">72</b>% of today’s plan</div><button class="btn ghost" type="button">Log a meal</button></div></article>
+<article class="feat" data-s="cart" tabindex="0"><span class="k">Feature 6</span><h3>Checkout and tracking</h3><p>A clear total, a confirmation, and honest status updates until the meal arrives.</p><div class="wd" data-w="track"><ol class="trk2"><li class="on">Confirmed</li><li>Preparing</li><li>On the way</li><li>Delivered</li></ol><button class="btn ghost" type="button">Advance order</button></div></article></div>
+    <div class="stage"><div class="phone"><div class="scr" data-deck="scr"></div></div></div></div>
+  <h3 class="h3s">Every screen</h3><p class="hint">Drag the strip, select a screen to open it</p><div class="sk" id="film"></div>
+</div></section>
+
+<section id="prototype"><div class="wrap">
+  <span class="kick">Prototype and interactions</span><h2>Try the micro-interactions.</h2>
+  <p class="sub">Each one pairs a user need with a principle. Values are illustrative.</p>
+  <div class="demos">
+    <article class="demo"><header><span class="pill">Progressive disclosure</span><h3>Personalised recommendation</h3><p>Expand a card, read the numbers, ask “Why this meal?”.</p></header><div class="dstage rec" id="rec"><button class="mc" id="recBtn" aria-expanded="false" aria-controls="recp"><span data-dish="0"></span><span><b>Berry Yogurt Bowl</b><br><span class="small">Tap to expand</span></span></button><div class="rec-p" id="recp"><div><div class="rec-in"><div class="nut"><span><b>280</b>kcal</span><span><b>14 g</b>protein</span><span><b>4.8</b>rating</span></div><button class="btn ghost" id="whyBtn" type="button">Why this meal?</button><p class="why" id="whyT">Matches your Vegetarian and High protein preferences.</p></div></div></div></div></article>
+    <article class="demo"><header><span class="pill">Immediate feedback</span><h3>Meal customisation</h3><p>Change the portion and the values respond.</p></header><div class="dstage"><div class="small">Portion size</div><div class="pills" id="pills"><button aria-pressed="true" data-m="1">Regular</button><button aria-pressed="false" data-m="1.5">Large</button><button aria-pressed="false" data-m="2">Extra</button></div><div class="vals"><div><b id="kc">120</b>kcal</div><div><b id="cb">65</b>g carbs</div><div><b id="pr">27</b>g protein</div><div><b id="ft">9</b>g fat</div></div></div></article>
+    <article class="demo"><header><span class="pill">Explainability</span><h3>AI assistant</h3><p>Ask, get an answer, then a relevant meal.</p></header><div class="dstage chat"><div class="b u" id="cu"></div><div class="b a" id="ca" hidden></div><div class="ex" id="ce"><span data-dish="2"></span><span><b>Grilled Lemon Salmon</b><br><span class="small">Low GI · 32 g protein</span></span></div><p class="small">AI nutrition guidance. Not medical advice.</p><button class="btn" id="replay" type="button" style="justify-self:start">Replay</button></div></article>
+    <article class="demo"><header><span class="pill">Recognition over recall</span><h3>Ingredient shopping</h3><p>Recipe selected, ingredients grouped, add to cart.</p></header><div class="dstage"><button class="btn ghost" id="pickR" type="button">Choose recipe: Grilled Salmon Plate</button><div id="ing"><div class="it2"><span><b>Atlantic salmon</b><br><span class="small">250 g · Omega-3</span></span><b>₹450</b></div><div class="it2"><span><b>Fresh organic veggies</b><br><span class="small">500 g · High fibre</span></span><b>₹120</b></div></div><div class="cartbar"><span>Cart <span id="bd">0</span></span><span id="tot">₹0</span></div><button class="btn" id="addAll" type="button" disabled>Add all to cart</button></div></article>
+    <article class="demo"><header><span class="pill">Goal gradient · Peak-end</span><h3>Progress</h3><p>Complete the goal and the ring and streak respond.</p></header><div class="dstage"><div class="ring2"><svg viewBox="0 0 120 120" id="pring" style="--v:70"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><div><b id="pv" style="font:700 30px var(--f-d)">70%</b><div class="small" id="stk">12 day streak</div></div></div><div class="days" id="days"><i class="d">✓</i><i class="d">✓</i><i class="d">✓</i><i>T</i><i>F</i><i>S</i><i>S</i></div><div style="display:flex;gap:8px"><button class="btn" id="done" type="button">Complete today’s goal</button><button class="btn ghost" id="rst" type="button" hidden>Reset</button></div></div></article>
+    <article class="demo"><header><span class="pill">System status</span><h3>Checkout</h3><p>Confirm, then watch the order move.</p></header><div class="dstage"><div id="co"><div class="it2 show"><span>Zucchini and lime soup × 1</span><b>₹120</b></div><button class="btn" id="place" type="button" style="margin-top:10px">Place order</button></div><div id="okc" hidden><b style="font:700 20px var(--f-d)">Order confirmed</b><ul class="trk" id="trk" style="margin-top:10px"><li class="on">Order confirmed</li><li>Preparing</li><li>On the way</li><li>Delivered</li></ul></div><button class="btn ghost" id="again" type="button" hidden style="justify-self:start">Try again</button></div></article>
+  </div>
+</div></section>
+
+
+
+
+
+<section id="more"><div class="wrap"><nav class="pn" aria-label="More case studies">
+  <a href="#" class="pv"><span class="l">← Previous case study</span><h3>Vudio onboarding</h3><span class="m">B2B SaaS · onboarding</span></a>
+  <a href="#" class="nx"><span class="l">Next case study →</span><h3>The footer nobody designed</h3><span class="m">Footer games · self-initiated</span></a>
+</nav></div></section>
+</main>
+<div class="lb" id="lb"></div>
+<style>
+.lb{position:fixed;inset:0;background:rgba(10,7,20,.86);z-index:100;display:none;place-items:center;padding:20px}.lb.on{display:grid}
+.lb .x,.lb .n{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:22px}.lb .x{top:calc(18px + env(safe-area-inset-top,0px));right:18px}.lb .n.p{left:16px;top:50%}.lb .n.nx{right:16px;top:50%}
+.lb .cap{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#E4DDFA;font:600 14px var(--f-b)}.lb .phone{--pw:min(340px,62vh)}
+.rm *{animation:none!important;transition:none!important}
+</style>
+<script>
+(function(){
+const CONFIG={brand:'Fennel',owner:'Sakshi S.',email:'your.email@example.com',year:new Date().getFullYear()};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1700)};
+const mod=(n,f)=>{try{f()}catch(e){console.error('mod '+n,e)}};
+const ns='http://www.w3.org/2000/svg';
+
+/* brand */
+const SAL=`<g stroke="#1B1530" stroke-width="1.2" stroke-linejoin="round"><ellipse cx="10" cy="12" rx="5" ry="3.6" fill="#7BC043" transform="rotate(-25 10 12)"/><ellipse cx="20" cy="11" rx="5.5" ry="3.8" fill="#B7E08A" transform="rotate(20 20 11)"/><circle cx="15" cy="9.5" r="3" fill="#E53935"/><circle cx="23.5" cy="14" r="2.2" fill="#F2C94C"/><circle cx="7" cy="14" r="2" fill="#E53935"/></g><path d="M3 15h26a13 13 0 0 1-26 0z" fill="#fff" stroke="#1B1530" stroke-width="1.6" stroke-linejoin="round"/>`;
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#FF7A55"/><g transform="translate(4 4.5) scale(.75)">${SAL}</g></svg>`;
+$$('[data-brand]').forEach(e=>e.textContent=CONFIG.brand);
+$$('[data-logo]').forEach(e=>e.innerHTML=logo(+e.dataset.logo));
+
+document.title=CONFIG.brand+' Case Study';
+
+/* dishes */
+const DP=[['#FBE1E8','#C2315C','#6A5BC2','#F29BB5'],['#E5F3D0','#4E9A2E','#9BD06A','#F2C94C'],['#FFE5D3','#F2703C','#F7A97A','#6BB33F'],['#ECE6FA','#8C6BD9','#C9B8F5','#F2C94C']];
+const dish=i=>{const p=DP[i%4];return `<svg class="dish" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${p[0]}"/><circle cx="50" cy="54" r="36" fill="#fff"/><circle cx="50" cy="54" r="30" fill="${p[3]}" opacity=".35"/><circle cx="40" cy="48" r="9" fill="${p[1]}"/><circle cx="58" cy="44" r="8" fill="${p[2]}"/><circle cx="52" cy="62" r="10" fill="${p[1]}" opacity=".9"/><circle cx="36" cy="62" r="6" fill="${p[3]}"/><circle cx="64" cy="58" r="5" fill="${p[3]}"/><circle cx="48" cy="40" r="3" fill="#fff" opacity=".8"/></svg>`};
+$$('[data-dish]').forEach(e=>e.innerHTML=dish(+e.dataset.dish));
+
+/* screens */
+const MEALS=[['Berry Yogurt Bowl','280 kcal · 14 g protein',0],['Grilled Lemon Salmon','412 kcal · 32 g protein',2],['Zucchini & Lime Soup','120 kcal · 9 g protein',1]];
+const sb='<div class="sb"><span>9:41</span><span>●●● 100%</span></div>';
+const tabs=a=>`<div class="tabbar">${['Home','Plan','Assistant','Orders','Profile'].map((t,i)=>`<span class="${i===a?'on':''}"><i></i>${t}</span>`).join('')}</div>`;
+const meal=(m,b)=>`<div class="meal">${dish(m[2])}<div style="flex:1;min-width:0"><b>${m[0]}</b><span class="mu">${m[1]}</span>${b?'<span class="badge">Fits your plan</span>':''}</div><span class="add">+</span></div>`;
+const RING=(v,r=48)=>`<div class="ringw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#E7E2F2" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="#D93A17" stroke-width="12" stroke-linecap="round" stroke-dasharray="${2*Math.PI*r}" stroke-dashoffset="${2*Math.PI*r*(1-v/100)}"/></svg><b>${v}%</b></div>`;
+const UI={
+splash:()=>`<div class="ui" style="background:#1B1530;color:#fff;align-items:center;justify-content:center;gap:1em"><div style="width:5em">${logo('100%')}</div><h5 style="font-size:2.4em">${CONFIG.brand}</h5><span class="mu" style="color:#B5ADD0">Eat well. Decide once.</span></div>`,
+onboard:()=>`<div class="ui">${sb}<div class="pad"><div class="row"><i style="flex:1;height:.3em;border-radius:9px;background:#D93A17"></i><i style="flex:1;height:.3em;border-radius:9px;background:#D93A17"></i><i style="flex:1;height:.3em;border-radius:9px;background:#E7E2F2"></i></div><h5>Tell us about you</h5><span class="mu">Used only to calculate your nutrition.</span>
+<div class="stat3"><div>Age<b>34</b></div><div>Height<b>165</b></div><div>Weight<b>62</b></div></div><span class="mu" style="font-weight:700;color:#1B1530">Your goal</span><div class="row" style="flex-wrap:wrap"><span class="chip on">Weight loss</span><span class="chip">High protein</span><span class="chip">Low sugar</span></div>
+<span class="mu" style="font-weight:700;color:#1B1530">Health conditions (optional)</span><div class="row" style="flex-wrap:wrap"><span class="chip">Diabetes</span><span class="chip on">PCOS</span><span class="chip">None</span></div><div class="cta">Continue</div><div style="height:1.2em"></div></div></div>`,
+home:()=>`<div class="ui">${sb}<div class="pad"><div><span class="mu">Good morning, Neha</span><h5>What shall we eat?</h5></div><div class="chip" style="padding:.8em 1em;font-weight:500;color:#6B6483;border-radius:1em">Search meals or ingredients</div>
+<div class="row" data-pt="chips" style="overflow:hidden"><span class="chip on">Veg</span><span class="chip">High protein</span><span class="chip">Low GI</span><span class="chip">Under 400</span></div>${meal(MEALS[1],1)}${meal(MEALS[0])}${meal(MEALS[2])}</div>${tabs(0)}</div>`,
+meal:()=>`<div class="ui">${sb}<div class="pad" style="padding-top:0;gap:.7em"><div style="border-radius:1.2em;overflow:hidden;height:30%;flex:none">${dish(2).replace('class="dish"','style="width:100%;height:100%" preserveAspectRatio="xMidYMid slice"')}</div><div class="row sp"><h5>Grilled Lemon Salmon</h5><span class="mu">★ 4.8</span></div><div class="row"><span class="chip">Low GI</span><span class="chip">Omega-3</span></div>
+<div class="stat3"><div>kcal<b>412</b></div><div>protein<b>32 g</b></div><div>carbs<b>18 g</b></div></div><div class="row"><span class="chip on">Regular</span><span class="chip">Large</span><span class="chip">Extra</span></div>
+<div class="meal" style="padding:.6em .8em"><span style="flex:1;font-weight:700">Why this meal?</span><span class="mu">⌄</span></div><div class="warn">Some ingredients may not suit your health profile.</div><div class="cta">Add to cart · ₹320</div><div style="height:.6em"></div></div></div>`,
+chat:()=>`<div class="ui">${sb}<div class="pad"><h5>Ask ${CONFIG.brand}</h5><div class="bub u">What’s a high-protein dinner for PCOS that won’t spike my insulin?</div><div class="bub a">Low-glycemic protein and healthy fats help manage insulin resistance. Here is a pick for you:</div>${meal(MEALS[1])}<span class="mu" style="font-size:.75em">AI guidance. Not medical advice.</span><div class="chip" style="margin-top:auto;padding:.8em 1em;border-radius:1em;color:#6B6483;font-weight:500">Ask about food or nutrition…</div><div style="height:.4em"></div></div>${tabs(2)}</div>`,
+diet:()=>`<div class="ui">${sb}<div class="pad"><h5>Today’s plan</h5>${RING(72)}<div class="row sp"><span class="chip on">12 day streak</span><span class="mu">1,240 of 1,700 kcal</span></div><span class="mu" style="font-weight:700;color:#1B1530">Next meals</span>${meal(MEALS[0])}${meal(MEALS[2])}</div>${tabs(1)}</div>`,
+cart:()=>`<div class="ui">${sb}<div class="pad"><h5>Your order</h5>${meal(MEALS[1])}<div class="row sp"><span class="mu">Total</span><b>₹320</b></div><div class="cta" style="margin-top:.4em">Place order</div><span class="mu" data-pt="status" style="font-weight:700;color:#1B1530">Order status</span>
+${['Confirmed','Preparing','On the way'].map((t,i)=>`<div class="row"><i style="width:1.1em;height:1.1em;border-radius:50%;background:${i<2?'#1F7A4D':'#E7E2F2'}"></i><span style="${i<2?'font-weight:700':'color:#6B6483'}">${t}</span></div>`).join('')}</div>${tabs(3)}</div>`};
+const KEYS=Object.keys(UI),SN={splash:'Splash',onboard:'Onboarding',home:'Home',meal:'Meal detail',chat:'Assistant',diet:'Diet plan',cart:'Checkout'};
+
+/* decks */
+const decks={};
+$$('[data-deck]').forEach(el=>{
+  const L={};KEYS.forEach(k=>{const d=document.createElement('div');d.className='sl';d.innerHTML=UI[k]();el.appendChild(d);L[k]=d});
+  const o={cur:null,show(k){this.cur=k;KEYS.forEach(x=>L[x].classList.toggle('on',x===k))},el};o.show('home');decks[el.dataset.deck]=o});
+$$('[data-static]').forEach(el=>el.innerHTML=UI[el.dataset.static]());
+
+$('#totop').onclick=()=>scrollTo({top:0});
+const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}}),{threshold:.3});
+$$('#vpil').forEach(e=>rvIO.observe(e));
+
+/* hero */
+mod('hero',()=>{
+  const CY=['splash','onboard','home','meal','chat','diet'],d=decks.cycs,dots=$('#cdots');let ci=2;
+  CY.forEach((k,i)=>{const x=document.createElement('i');dots.appendChild(x)});const dd=$$('i',dots);
+  const go=n=>{ci=n;d.show(CY[n]);dd.forEach((x,i)=>x.classList.toggle('on',i===n))};go(2);
+  if(!reduce)setInterval(()=>{if(!document.hidden)go((ci+1)%CY.length)},3000);
+  const st=$('#stage'),t=$('#tilt');
+  st.addEventListener('pointermove',e=>{if(reduce||e.pointerType==='touch')return;const r=st.getBoundingClientRect();t.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*16+'deg');t.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*12+'deg')});
+  st.addEventListener('pointerleave',()=>{t.style.setProperty('--ry','0deg');t.style.setProperty('--rx','0deg')});
+});
+
+/* problem */
+mod('problem',()=>{
+  const ph=$('#ph'),nz=$$('.noise span',ph);
+  ph.addEventListener('pointermove',e=>{if(reduce)return;nz.forEach(n=>{const r=n.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,d=Math.hypot(dx,dy)||1;if(d<220){const f=(220-d)/220*46;n.style.setProperty('--tx',dx/d*f+'px');n.style.setProperty('--ty',dy/d*f+'px');n.style.color='var(--accent)'}else{n.style.setProperty('--tx','0px');n.style.setProperty('--ty','0px');n.style.color=''}})});
+  ph.addEventListener('pointerleave',()=>nz.forEach(n=>{n.style.setProperty('--tx','0px');n.style.setProperty('--ty','0px');n.style.color=''}));
+  $$('#curve .node').forEach(n=>{const f=()=>{$$('#curve .node').forEach(x=>x.classList.toggle('on',x===n));$('#ctip').textContent=n.dataset.t};n.addEventListener('mouseenter',f);n.addEventListener('focus',f);n.addEventListener('click',f)});
+  const p=$('#pst');p.innerHTML=p.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');const ws=$$('.w',p),box=$('#pstate');
+  const upd=()=>{const r=box.getBoundingClientRect(),t=clamp((innerHeight*.85-r.top)/(r.height+innerHeight*.3),0,1),n=Math.round(t*ws.length*1.05);ws.forEach((w,i)=>w.classList.toggle('on',i<n))};
+  addEventListener('scroll',upd,{passive:true});upd();
+});
+
+/* research stats */
+mod('stats',()=>{
+  const W=$('#waffle');for(let i=0;i<100;i++)W.appendChild(document.createElement('i'));const dots=[...W.children],tb=$$('#stabs .stab');let cur=-1,auto=null;
+  const tween=(el,to)=>{const from=+el.textContent;if(reduce){el.textContent=to;return}const t0=performance.now();(function f(t){const p=clamp((t-t0)/450,0,1);el.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0)};
+  const set=(i,user)=>{if(i===cur)return;cur=i;tb.forEach((t,x)=>{t.classList.toggle('on',x===i);t.setAttribute('aria-selected',x===i)});const t=tb[i],n=+t.dataset.n;
+    dots.forEach((d,k)=>{d.style.transitionDelay=(k<n&&!reduce?k*7:0)+'ms';d.classList.toggle('on',k<n)});tween($('#bigN'),n);$('#bigT').textContent=t.dataset.t;$('#ansT').textContent=t.dataset.a;$('#ansD').textContent=t.dataset.d;
+    const a=$('#ans');a.style.animation='none';void a.offsetWidth;a.style.animation='';if(user&&auto){clearInterval(auto);auto=null}};
+  tb.forEach((t,i)=>{t.onclick=()=>set(i,true);t.onkeydown=e=>{const k=e.key;if(k==='ArrowDown'||k==='ArrowRight'){e.preventDefault();tb[(i+1)%4].focus();set((i+1)%4,true)}if(k==='ArrowUp'||k==='ArrowLeft'){e.preventDefault();tb[(i+3)%4].focus();set((i+3)%4,true)}}});
+  set(0);new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){if(!reduce)auto=setInterval(()=>set((cur+1)%4),5000);o.disconnect()}},{threshold:.4}).observe($('#slab'));
+});
+mod('quotes',()=>{
+  $$('.qf').forEach(q=>{const f=()=>q.classList.toggle('on');$('.tgl',q).onclick=f;$('.bk',q).onclick=f});
+  $('[data-why]').onclick=()=>{const l=$('#whyl');l.hidden=!l.hidden};
+  $$('[data-multi]').forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{b.classList.toggle('on');if(g.id==='ingr')$('#ingc').textContent=$$('.on',g).length+' of 5 in your bowl'}));
+});
+/* personas */
+mod('personas',()=>{
+  const P=[
+  {k:'neha',n:'Neha Verma',m:'42 · Working professional with diabetes · Mumbai',c:'#D9D0F7',s:'Wants to order dinner but is unsure whether it hides sugar or high carbs.',say:['“I need to avoid sugar.”','“I don’t know what’s safe.”'],think:['“Will this spike my sugar?”','“Apps should guide me.”'],does:['Checks ingredients sometimes','Searches diet tips online'],feel:['Worried','Confused','Trying to stay disciplined'],
+   h:'Neha wants dinner she can trust, but nothing tells her what is safe.',ph:[['Awareness','Neutral','Decides to order dinner and stay within her limits.',['Opens a delivery app','Searches “low sugar”']],['Consideration','Confused','Results are not filtered for her condition.',['Scrolls long lists','Reads labels that are missing']],['Decision','Uncertain','Cannot tell which meals are safe.',['Shortlists three meals','Googles each ingredient']],['Implementation','Frustrated','Orders late, or skips the order.',['Cooks something simple instead','Feels guilty either way']],['Outcome','Hopeful','Wants a guide that already knows her health.',['Looks for a diet-aware app','Wants safe meals in one tap']]]},
+  {k:'arjun',n:'Arjun Singh',m:'37 · Fitness enthusiast · Ajmer',c:'#B7E08A',s:'Wants a 500-calorie, high-protein meal but cannot trust restaurant nutrition data.',say:['“I need exact calories.”','“Most apps show fake numbers.”'],think:['“Am I hitting my macros?”','“I need reliable data.”'],does:['Tracks calories daily','Orders, then verifies'],feel:['Determined','Frustrated by wrong data','Disciplined'],
+   h:'Arjun tracks everything, but cannot trust the numbers he is given.',ph:[['Awareness','Neutral','Needs accurate intake to reach his goal.',['Learns macro targets','Searches high-protein food']],['Consideration','Confused','Labels are unclear or inconsistent.',['Browses delivery apps','Compares labels by hand']],['Decision','Uncertain','Hesitates over calorie accuracy.',['Shortlists “high protein” meals','Questions the data']],['Implementation','Frustrated','Orders with doubt, results are inconsistent.',['Orders occasionally','Diet progress stalls']],['Outcome','Hopeful','Wants verified, goal-based meals.',['Looks for accurate tracking','Wants verified nutrition']]]},
+  {k:'anjali',n:'Anjali Sharma',m:'25 · Post-treatment patient · Mumbai',c:'#FFC9B8',s:'Needs low-salt, high-protein meals after surgery but cannot find trusted options.',say:['“I need safe food for recovery.”','“I can’t risk outside food.”'],think:['“Will this affect my health?”','“I wish I had trusted meals.”'],does:['Avoids ordering','Relies on family meals'],feel:['Anxious','Dependent','Cautious'],
+   h:'Anjali needs recovery meals but trusts only home cooking.',ph:[['Awareness','Neutral','Receives dietary restrictions from her doctor.',['Reads the diet sheet','Searches online']],['Consideration','Confused','Little clarity on what is safe.',['Compares apps','Finds limited ingredient detail']],['Decision','Uncertain','Hesitates over safety and quality.',['Shortlists a few meals','Avoids ordering']],['Implementation','Frustrated','Depends on family, struggles to stay consistent.',['Relies on home cooking','Misses nutrition targets']],['Outcome','Hopeful','Wants doctor-aligned meals she can trust.',['Looks for certified platforms','Wants transparency']]]},
+  {k:'rajesh',n:'Rajesh Mehta',m:'32 · Restaurant owner · New Delhi',c:'#BFE3F5',s:'Wants healthy menu items but cannot prove to customers they are healthy.',say:['“Customers don’t trust us.”','“How do I prove it’s healthy?”'],think:['“Healthy can grow my business.”','“I lack nutrition knowledge.”'],does:['Experiments with the menu','Focuses on taste and presentation'],feel:['Confused','Pressured','Motivated'],
+   h:'Rajesh sees demand for healthy food but has no way to prove quality.',ph:[['Awareness','Neutral','Notices customers asking for healthy dishes.',['Reads food trends','Talks to regulars']],['Consideration','Confused','Lacks structure and nutrition knowledge.',['Reads guidelines','Unsure what “healthy” means']],['Decision','Uncertain','Adds items without standards.',['Edits the menu','Struggles to define recipes']],['Implementation','Frustrated','Customers question his claims.',['No way to show ingredients','Trust stays low']],['Outcome','Hopeful','Wants a platform that certifies and explains.',['Seeks nutrition tools','Wants customer trust']]]}];
+  const tb=$('#ptabs');tb.innerHTML=P.map((p,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}"><span class="av" style="background:${p.c}">${p.n[0]}</span><span>${p.n.split(' ')[0]}<small>${p.m.split(' · ')[1]}</small></span></button>`).join('');
+  let cur=0,ph=0,timer=null;const X=[100,300,500,700,900],Y=[110,150,185,215,120];
+  const draw=()=>{const p=P[cur];
+    $('#pstory').innerHTML=`<h4 style="font-size:24px;margin-bottom:6px">${p.n}</h4><p class="small" style="margin-bottom:10px">${p.m}</p><p style="font-size:18px">${p.s}</p>`;
+    $('#pemp').innerHTML=[['Says',p.say],['Thinks',p.think],['Does',p.does],['Feels',p.feel]].map(([t,a])=>`<div class="card"><h4>${t}</h4><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+    const s=$('#jsvg');s.innerHTML=`<line class="gl" x1="40" x2="960" y1="125" y2="125"/><path class="cv" d="M${X[0]} ${Y[0]} C200 ${Y[0]},200 ${Y[1]},${X[1]} ${Y[1]} S400 ${Y[2]},${X[2]} ${Y[2]} S600 ${Y[3]},${X[3]} ${Y[3]} S800 ${Y[4]},${X[4]} ${Y[4]}"/>`+p.ph.map((q,i)=>`<g class="nd${i===ph?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${q[0]}"><circle cx="${X[i]}" cy="${Y[i]}" r="11"/><text x="${X[i]}" y="${Y[i]+(i===3?-24:34)}">${q[0]}</text></g>`).join('');
+    $$('.nd',s).forEach(n=>{n.onclick=()=>{stop();ph=+n.dataset.i;mark()};n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.onclick()}}});mark()};
+  const mark=()=>{const p=P[cur],q=p.ph[ph];$$('#jsvg .nd').forEach((n,i)=>n.classList.toggle('on',i===ph));$('#jd').innerHTML=`<div><span class="pill" style="margin-bottom:10px">${q[0]} · ${q[1]}</span><p>${q[2]}</p></div><ul>${q[3].map(x=>`<li>${x}</li>`).join('')}</ul>`};
+  const stop=()=>{clearInterval(timer);timer=null;$('#jplay').textContent='Play the journey'};
+  $$('button',tb).forEach(b=>b.onclick=()=>{$$('button',tb).forEach(x=>x.setAttribute('aria-selected',x===b));cur=+b.dataset.i;ph=0;stop();draw()});
+  $('#jplay').onclick=()=>{if(timer){stop();return}ph=0;mark();$('#jplay').textContent='Pause';timer=setInterval(()=>{if(ph>=4){stop();return}ph++;mark()},1800)};
+  draw();
+});
+
+/* ideation */
+mod('ideation',()=>{
+  const vn=$$('#venn i'),ideas=$$('#ideas .idea');const sync=()=>{let n=0;ideas.forEach(b=>{const on=b.getAttribute('aria-pressed')==='true';vn[+b.dataset.p].classList.toggle('on',on);if(on)n++});$('#mixn').textContent=n+' of 4 directions added';$('#venn').classList.toggle('full',n===4)};
+  ideas.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');sync()});
+  $('#combine').onclick=()=>{ideas.forEach((b,i)=>setTimeout(()=>{b.setAttribute('aria-pressed','true');sync()},reduce?0:i*300))};
+  const CMP=[['Food ordering',[1,1,0,0,1]],['Ingredient purchase',[0,1,0,0,1]],['AI personalisation',[0,0,1,1,1]],['Condition-aware suggestions',[0,0,0,0,1]],['Recovery nutrition support',[0,0,0,0,1]],['Progress tracking',[0,0,1,1,1]],['AI health guidance',[0,0,0,1,1]],['Decision intelligence',[0,0,0,0,1]],['Integrated ecosystem',[0,0,0,0,1]]];
+  const ck=y=>y?'<svg class="y" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>':'<svg class="n" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  $('#cmp').innerHTML=`<thead><tr><th>Capability</th>${['Food delivery','Grocery delivery','Calorie tracker','Fitness app',CONFIG.brand].map((n,i)=>`<th data-c="${i}" class="${i===4?'me':''}">${n}</th>`).join('')}</tr></thead><tbody>${CMP.map(r=>`<tr data-all="${r[1].slice(0,4).some(v=>v)?0:1}"><td>${r[0]}</td>${r[1].map((v,i)=>`<td data-c="${i}" class="${i===4?'me':''}">${ck(v)}<span class="sr" style="position:absolute;left:-9999px">${v?'Yes':'No'}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
+  $$('#cmp td,#cmp th').forEach(c=>{c.onmouseenter=()=>{const ci=c.dataset.c;if(ci!==undefined)$$(`#cmp [data-c="${ci}"]`).forEach(x=>x.classList.add('hl'));const tr=c.closest('tr');if(tr&&tr.parentElement.tagName==='TBODY')$$('td',tr).forEach(x=>x.classList.add('hl'))};c.onmouseleave=()=>$$('#cmp .hl').forEach(x=>x.classList.remove('hl'))});
+  $('#gaps').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$('#cmp tbody tr').forEach(tr=>tr.classList.toggle('hide',on&&tr.dataset.all!=='1'))};
+});
+
+/* IA + flow */
+mod('ia',()=>{
+  const IA={Home:[['Search','Meals, ingredients'],['Filters','Veg, protein, GI'],['Recommendations','Cards with numbers'],['Meal detail','Portion, why, warning']],Plan:[['Daily progress','Ring and streak'],['Eat and avoid','From profile'],['Schedule','Add to cart']],Assistant:[['Ask','Free text'],['Answer','With reasoning'],['Suggested meal','One tap add']],Orders:[['Cart','Total and edit'],['Checkout','Payment'],['Tracking','Live status'],['Reorder','Past meals']],Profile:[['Health profile','Age, goals, conditions'],['Preferences','Diet, allergens'],['Progress','Calories, water, sleep']]};
+  const t=$('#iatabs');t.innerHTML=Object.keys(IA).map((k,i)=>`<button role="tab" aria-selected="${i===0}">${k}</button>`).join('');
+  const show=k=>{$$('button',t).forEach(b=>b.setAttribute('aria-selected',b.textContent===k));$('#iap').innerHTML=IA[k].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')};
+  $$('button',t).forEach(b=>b.onclick=()=>show(b.textContent));show('Home');
+  const F={'First order':[['splash','Open the app','Brand moment, under two seconds.'],['onboard','Tell the app about you','Three numbers and a goal. Health step is optional.'],['home','See recommendations','Calories and protein are visible on every card.'],['meal','Check and customise','Portion changes update nutrition. A profile warning shows before adding.'],['cart','Place the order','Clear total, then honest status updates.']],
+  'Ask the assistant':[['home','Start on home','The assistant tab is one tap away.'],['chat','Ask in your own words','The answer comes with reasoning and a meal.'],['meal','Open the suggested meal','Same detail screen, so nothing new to learn.'],['cart','Order it','Add to cart and check out.']],
+  'Daily check-in':[['diet','See today’s plan','Ring, streak and next meals at a glance.'],['home','Find a fitting meal','Filters reflect what the plan still needs.'],['meal','Add to the day','Progress updates the moment it is added.'],['diet','Watch the ring move','Small win, clearly shown.']]};
+  const ft=$('#ftabs');let fk='First order',fi=0,tm=null;ft.innerHTML=Object.keys(F).map((k,i)=>`<button role="tab" aria-selected="${i===0}">${k}</button>`).join('');
+  const render=()=>{const s=F[fk];$('#fsteps').innerHTML=s.map((x,i)=>`<button class="${i===fi?'on':i<fi?'done':''}" data-i="${i}"><i>${i<fi?'✓':i+1}</i>${x[1]}</button>`).join('');$('#fnote').textContent=s[fi][2];decks.fscr.show(s[fi][0]);$$('#fsteps button').forEach(b=>b.onclick=()=>{stop();fi=+b.dataset.i;render()})};
+  const stop=()=>{clearInterval(tm);tm=null;$('#fplay').textContent='Play this flow'};
+  $$('button',ft).forEach(b=>b.onclick=()=>{$$('button',ft).forEach(x=>x.setAttribute('aria-selected',x===b));fk=b.textContent;fi=0;stop();render()});
+  $('#fplay').onclick=()=>{if(tm){stop();return}fi=0;render();$('#fplay').textContent='Pause';tm=setInterval(()=>{if(fi>=F[fk].length-1){stop();return}fi++;render()},2000)};
+  $('#fprev').onclick=()=>{stop();fi=Math.max(0,fi-1);render()};$('#fnext').onclick=()=>{stop();fi=Math.min(F[fk].length-1,fi+1);render()};render();
+});
+
+/* principles explorer */
+mod('principles',()=>{
+  const PR=[
+  ['Hick’s law','Cognitive load','home','[data-pt=chips]',0,'Four filter chips instead of a long taxonomy.','Choice time grows with the number of options. Four filters cover most needs.','Power users want more filters, so advanced filters sit in search.'],
+  ['Fitts’s law','Efficiency','home','.add',0,'The add button is a large circle on the right edge, in thumb reach.','Larger, closer targets are faster and safer to tap, which matters one-handed.','The button takes space from the meal name, so names truncate on small phones.'],
+  ['Jakob’s law','Familiarity','home','.tabbar',0,'Bottom tab bar and card list match apps people already use.','People prefer products to work like the ones they know. We spent novelty on the explanation layer instead.','Less room for a signature navigation pattern.'],
+  ['Von Restorff effect','Cognitive load','home','.badge',0,'Only the best match carries the green “Fits your plan” badge.','The item that differs is remembered. One highlight guides the eye to the pick.','If every card is highlighted the effect disappears, so the badge is rationed.'],
+  ['Chunking','Cognitive load','meal','.stat3',0,'Nutrition is three numbers, not a table.','Short chunks are easier to hold in working memory. Detail lives one level deeper.','Fewer details up front for users who track macros closely.'],
+  ['Progressive disclosure','Cognitive load','meal','.meal',0,'“Why this meal?” stays collapsed until asked.','Showing the reasoning only on demand keeps the screen calm and builds trust for those who want it.','Some users never open it. We measure open rate.'],
+  ['Error prevention','Trust and safety','meal','.warn',0,'A profile warning appears before the meal is added.','It is cheaper to prevent a harmful choice than to recover from it, especially for health.','An extra message can feel cautious, so wording stays neutral and specific.'],
+  ['Visibility of status','Trust and safety','cart','[data-pt=status]',0,'The order shows a live status with completed steps marked.','People stay calm when the system tells them what is happening.','Status needs reliable data from partners.'],
+  ['Peak-end rule','Motivation','diet','.ringw',0,'Completing the day fills the ring and extends the streak.','People remember the peak and the end. The finish is worth designing carefully.','Celebration is short and never blocks input.']];
+  const cats=['All',...new Set(PR.map(p=>p[1]))];let cat='All',cur=0;
+  const f=$('#pxf');f.innerHTML=cats.map(c=>`<button aria-pressed="${c==='All'}" data-c="${c}">${c}</button>`).join('');
+  const pl=$('#pl');pl.innerHTML=PR.map((p,i)=>`<button data-i="${i}" data-c="${p[1]}" aria-selected="${i===0}"><span class="n">${i+1}</span><b>${p[0]}</b><small>${p[5]}</small></button>`).join('');
+  const sc=decks.pxscr.el,hot=document.createElement('span');hot.className='hot';sc.appendChild(hot);
+  const sel=i=>{cur=i;const p=PR[i];$$('button',pl).forEach((b,x)=>b.setAttribute('aria-selected',x===i));decks.pxscr.show(p[2]);hot.classList.remove('on');hot.textContent=i+1;setTimeout(()=>{const t=$(p[3],sc.querySelector('.sl.on')),a=sc.getBoundingClientRect();if(!t)return;const r=t.getBoundingClientRect(),tx=p[3]==='.add'||p[3]==='.badge'||p[3]==='[data-pt=chips]'?r.right-14:r.left+r.width/2;hot.style.left=(tx-a.left)+'px';hot.style.top=(r.top+r.height/2-a.top)+'px';hot.classList.add('on')},80);
+    $('#pdt').innerHTML=`<div><h5>Principle</h5><p><b>${p[0]}</b> · ${p[1]}</p></div><div><h5>Why it matters</h5><p>${p[6]}</p></div><div><h5>Trade-off</h5><p>${p[7]}</p></div>`};
+  $$('button',pl).forEach(b=>b.onclick=()=>sel(+b.dataset.i));
+  $$('button',f).forEach(b=>b.onclick=()=>{cat=b.dataset.c;$$('button',f).forEach(x=>x.setAttribute('aria-pressed',x===b));$$('button',pl).forEach(x=>x.classList.toggle('hide',cat!=='All'&&x.dataset.c!==cat));const first=$$('button',pl).find(x=>!x.classList.contains('hide'));if(first)sel(+first.dataset.i)});
+  sel(0);document.addEventListener('acc-open',e=>{if(e.detail==='ux')setTimeout(()=>sel(cur),500)});
+});
+
+/* design system */
+mod('system',()=>{
+  const C=[['Ink','#1B1530','Text, dark surfaces'],['Persimmon','#D93A17','Primary action, light theme'],['Coral','#FF7A55','Primary action, dark surfaces'],['Pistachio','#B7E08A','Positive, fits your plan'],['Lavender','#D9D0F7','Soft emphasis'],['Cloud','#EAE6F4','Section surfaces'],['Mist','#F4F2F8','App background'],['White','#FFFFFF','Cards']];
+  $('#swg').innerHTML=C.map(c=>`<button class="sw" data-hex="${c[1]}"><i style="background:${c[1]};box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></i><div><b>${c[0]}</b><span>${c[1]}<br>${c[2]}</span></div></button>`).join('');
+  $$('.sw').forEach(s=>s.onclick=()=>{const h=s.dataset.hex;(navigator.clipboard?navigator.clipboard.writeText(h):Promise.reject()).then(()=>toast(h+' copied'),()=>toast(h))});
+  const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+  const T=$('#cxt'),B=$('#cxb');[T,B].forEach(s=>s.innerHTML=C.map(c=>`<option value="${c[1]}">${c[0]} ${c[1]}</option>`).join(''));T.value='#1B1530';B.value='#B7E08A';
+  const upd=()=>{const a=lum(T.value),b=lum(B.value),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const p=$('#cxp');p.style.background=B.value;p.style.color=T.value;$('#cxr').textContent=r.toFixed(2)+':1';
+    $('#cxv').textContent=`${r>=7?'AAA':r>=4.5?'AA':r>=3?'AA for large text and controls only':'Fails'} · ${r>=4.5?'safe for body text':r>=3?'not for body text':'do not use for text'}`};
+  T.onchange=B.onchange=upd;upd();
+  const veg=$('#veg');veg.onclick=()=>veg.setAttribute('aria-pressed',veg.getAttribute('aria-pressed')!=='true');
+  $$('#chs .ch2').forEach(c=>c.onclick=()=>c.classList.toggle('off'));
+  let q=1;const sset=n=>{q=clamp(n,1,6);$('#sv').textContent=q;$('#skc').textContent=120*q;$('#spr').textContent=9*q};$('#sm').onclick=()=>sset(q-1);$('#sp').onclick=()=>sset(q+1);
+  const mset=v=>{$('#mr').style.strokeDashoffset=326.7*(100-v)/100;$('#mv').textContent=v+'%'};$('#mrg').oninput=e=>mset(+e.target.value);mset(65);
+});
+
+/* solution scrolly + film + lightbox */
+mod('solution',()=>{
+  const feats=$$('.feat');let cur=null;
+  feats.forEach(f=>{f.addEventListener('click',e=>{if(e.target.closest('.wd'))return;f.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})});f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===f)f.click()})});
+  const upd=()=>{$('#totop').classList.toggle('on',scrollY>innerHeight);
+    const mid=innerHeight*.5;let act=feats[0],best=1e9;feats.forEach(f=>{const r=f.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mid);if(d<best){best=d;act=f}});
+    if(act!==cur){cur=act;feats.forEach(f=>f.classList.toggle('on',f===act));decks.scr.show(act.dataset.s)}};
+  let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{upd();tick=false})}},{passive:true});addEventListener('resize',upd);upd();
+  const film=$('#film');film.innerHTML=KEYS.map((k,i)=>`<button class="it" data-i="${i}" aria-label="Open ${SN[k]}"><div class="phone"><div class="scr">${UI[k]()}</div></div>${SN[k]}</button>`).join('');
+  const lb=$('#lb');let li=0;
+  const open=i=>{li=(i+KEYS.length)%KEYS.length;lb.innerHTML=`<button class="x" aria-label="Close">✕</button><button class="n p" aria-label="Previous">‹</button><button class="n nx" aria-label="Next">›</button><div class="phone"><div class="scr">${UI[KEYS[li]]()}</div></div><div class="cap">${SN[KEYS[li]]} · ${li+1} of ${KEYS.length}</div>`;lb.classList.add('on');document.body.style.overflow='hidden';
+    $('.x',lb).onclick=close;$('.p',lb).onclick=()=>open(li-1);$('.nx',lb).onclick=()=>open(li+1);$('.x',lb).focus()};
+  const close=()=>{lb.classList.remove('on');document.body.style.overflow='';lb.innerHTML=''};
+  lb.addEventListener('click',e=>{if(e.target===lb)close()});
+  addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')open(li+1);if(e.key==='ArrowLeft')open(li-1)});
+  let dn=false,sx=0,ss=0,mv=0;film.addEventListener('pointerdown',e=>{dn=true;sx=e.clientX;ss=film.scrollLeft;mv=0});
+  addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx;mv=Math.max(mv,Math.abs(dx));if(e.pointerType==='mouse')film.scrollLeft=ss-dx});addEventListener('pointerup',()=>dn=false);
+  film.addEventListener('click',e=>{const b=e.target.closest('.it');if(b&&mv<6)open(+b.dataset.i)});
+});
+
+
+/* feature widgets */
+mod('widgets',()=>{
+  const out=(w,t)=>{const o=$('.out',w);o.textContent=t;o.style.animation='none';void o.offsetWidth;o.style.animation=''};
+  const grp=(w,fn)=>{const bs=$$('.opts button',w);bs.forEach((b,i)=>b.onclick=e=>{e.stopPropagation();bs.forEach(x=>x.classList.toggle('on',x===b));fn(b,i)})};
+  const tw=(el,to)=>{const from=+el.textContent;if(reduce){el.textContent=to;return}const t0=performance.now();(function f(t){const p=clamp((t-t0)/450,0,1);el.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0)};
+  const gw=$('[data-w=goal]');const G=['A calorie target with a steady, realistic deficit.','Protein is raised and shown on every meal card.','Added sugar is flagged before you add a meal.'];grp(gw,(b,i)=>out(gw,G[i]));
+  const vw=$('[data-w=veg]');const vb=$('.tog',vw);vb.onclick=e=>{e.stopPropagation();const on=vb.getAttribute('aria-pressed')!=='true';vb.setAttribute('aria-pressed',on);out(vw,on?'Veg mode on: vegetarian meals only, ranked by your plan.':'Veg mode off: all meals, still ranked by your plan.')};
+  {const pw=$('[data-w=portion]');grp(pw,b=>{const m=+b.dataset.m;tw($('[data-n=kc]',pw),Math.round(412*m));tw($('[data-n=pr]',pw),Math.round(32*m))})}
+  const aw=$('[data-w=ask]');const Q=['Grilled Lemon Salmon. Low GI, with protein that steadies blood sugar.','Zucchini and Lime Soup. Light, low sugar, 120 kcal.','Berry Yogurt Bowl. 14 g of protein and no added sugar.'];grp(aw,(b,i)=>out(aw,Q[i]));
+  const lw=$('[data-w=log]');let pct=72;const lb=$('.btn',lw);lb.onclick=e=>{e.stopPropagation();if(pct>=100){pct=72;lb.textContent='Log a meal'}else{pct=Math.min(100,pct+14);if(pct>=100){lb.textContent='Goal complete. Reset';burst(lb,24)}}$('.bar2 i',lw).style.width=pct+'%';tw($('[data-n=pct]',lw),pct)};
+  const tr=$('[data-w=track]');const st=$$('.trk2 li',tr),ab=$('.btn',tr);let si=0;ab.onclick=e=>{e.stopPropagation();si=(si+1)%st.length;st.forEach((x,i)=>x.classList.toggle('on',i<=si));ab.textContent=si===st.length-1?'Start over':'Advance order'};
+});
+/* demos */
+mod('demos',()=>{
+  const rec=$('#rec'),rb=$('#recBtn');rb.onclick=()=>{const o=rec.classList.toggle('open');rb.setAttribute('aria-expanded',o)};$('#whyBtn').onclick=()=>$('#whyT').classList.toggle('show');
+  const base={kc:120,cb:65,pr:27,ft:9};const tw=(el,to)=>{const from=+el.textContent;if(reduce){el.textContent=to;return}const t0=performance.now();(function f(t){const p=clamp((t-t0)/450,0,1);el.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0)};
+  $$('#pills button').forEach(b=>b.onclick=()=>{$$('#pills button').forEach(x=>x.setAttribute('aria-pressed',x===b));Object.entries(base).forEach(([k,v])=>tw($('#'+k),Math.round(v*+b.dataset.m)))});
+  const U='What’s a high-protein dinner for PCOS that won’t spike my insulin?',A='Low-glycemic protein and healthy fats help with insulin resistance. Here is a pick for you:';let run=0;
+  const type=(el,t,cb,id)=>{el.classList.add('caret');if(reduce){el.textContent=t;el.classList.remove('caret');cb&&cb();return}let i=0;(function s(){if(id!==run)return;el.textContent=t.slice(0,++i);if(i<t.length)setTimeout(s,16);else{el.classList.remove('caret');cb&&cb()}})()};
+  const play=()=>{const id=++run,cu=$('#cu'),ca=$('#ca'),ce=$('#ce');cu.textContent='';ca.textContent='';ca.hidden=true;ce.classList.remove('show');type(cu,U,()=>setTimeout(()=>{if(id!==run)return;ca.hidden=false;type(ca,A,()=>{if(id===run)ce.classList.add('show')},id)},350),id)};
+  $('#replay').onclick=play;new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){play();o.disconnect()}},{threshold:.4}).observe($('#cu'));
+  $('#pickR').onclick=()=>{$$('#ing .it2').forEach(x=>x.classList.add('show'));$('#addAll').disabled=false;$('#bd').textContent='0';$('#tot').textContent='₹0'};
+  $('#addAll').onclick=()=>{$('#bd').textContent='2';$('#tot').textContent='₹570';$('#addAll').disabled=true};
+  const pr=$('#pring'),stk=$('#stk'),days=$$('#days i');
+  $('#done').onclick=()=>{pr.style.setProperty('--v',100);$('#pv').textContent='100%';stk.textContent='13 day streak';stk.classList.remove('bump');void stk.offsetWidth;stk.classList.add('bump');days[3].className='d';days[3].textContent='✓';$('#done').hidden=true;$('#rst').hidden=false;burst($('#done'))};
+  $('#rst').onclick=()=>{pr.style.setProperty('--v',70);$('#pv').textContent='70%';stk.textContent='12 day streak';days[3].className='';days[3].textContent='T';$('#done').hidden=false;$('#rst').hidden=true};
+  $('#place').onclick=()=>{$('#co').hidden=true;$('#okc').hidden=false;$('#again').hidden=false;const it=$$('#trk li');if(!reduce)it.forEach((li,i)=>{if(i>0)setTimeout(()=>{it.forEach(x=>x.classList.remove('on'));it.slice(0,i+1).forEach(x=>x.classList.add('on'))},i*1100)});else it.forEach(x=>x.classList.add('on'))};
+  $('#again').onclick=()=>{$('#co').hidden=false;$('#okc').hidden=true;$('#again').hidden=true;$$('#trk li').forEach((l,i)=>l.classList.toggle('on',i===0))};
+});
+
+/* before/after */
+$('#ba input').addEventListener('input',e=>$('#ba').style.setProperty('--p',e.target.value+'%'));
+
+/* reflection */
+mod('reflect',()=>{
+  const R={'What worked':['Fixing the success metrics in week 2 gave the team a shared definition of done.','Putting engineering in the week 4 review removed late rework.','A weekly critique with a fixed format made feedback useful and less personal.','Testing the explanation layer early shaped the whole interface.'],
+  'What I would change':['Run prototype tests a week earlier, so findings could change the design rather than confirm it.','Bring a clinical reviewer in during ideation instead of week 6.','Document decisions as they are made, not at the end.','Plan accessibility testing with real assistive technology users.'],
+  'How the team grew':['Each designer owned one flow end to end, with a senior pairing partner.','Junior designers presented in the stakeholder sync from week 3.','Design principles became the language of critique, replacing taste arguments.','The component library and contribution model outlived the sprint.']};
+  const t=$('#rtabs');t.innerHTML=Object.keys(R).map((k,i)=>`<button role="tab" aria-selected="${i===0}">${k}</button>`).join('');
+  const show=k=>{$$('button',t).forEach(b=>b.setAttribute('aria-selected',b.textContent===k));$('#rf').innerHTML=`<div class="card"><h4>${k}</h4><ul>${R[k].map(x=>`<li>${x}</li>`).join('')}</ul></div>`};
+  $$('button',t).forEach(b=>b.onclick=()=>show(b.textContent));show('What worked');
+  const F=[['Wearable integration','Live activity and sleep data feed the plan.'],['Voice interaction','Ask, log and order hands-free.'],['Predictive nutrition','Suggests the next meal before you ask.'],['Grocery automation','Ingredients restock from your plan.'],['Healthcare partnerships','Plans built alongside care providers.'],['Nutritionist access','Human experts beside the AI.'],['Deeper personalisation','Learns habits and context over time.'],['Family plans','One household, several profiles.']];
+  $('#fut').innerHTML=F.map(f=>`<button class="fut" type="button"><b>${f[0]}</b><span>${f[1]}</span></button>`).join('');
+});
+
+/* accordion */
+mod('acc',()=>{$$('.ai').forEach(it=>{const b=$('.ah',it);b.onclick=()=>{const o=it.classList.toggle('open');b.setAttribute('aria-expanded',o);if(o)document.dispatchEvent(new CustomEvent('acc-open',{detail:it.dataset.k}))}});$$('.pn a').forEach(a=>a.onclick=e=>e.preventDefault())});
+/* confetti */
+function burst(el,n=30){if(reduce)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=['#FF7A55','#B7E08A','#D9D0F7','#F2C94C'];for(let i=0;i<n;i++){const l=document.createElement('i');l.className='leaf';const a=Math.random()*Math.PI*2,d=80+Math.random()*170;l.style.cssText=`left:${cx}px;top:${cy}px;--c:${cols[i%4]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+110}px;--rot:${Math.random()*720-360}deg`;document.body.appendChild(l);setTimeout(()=>l.remove(),1800)}}
+})();
+</script>
+
+</body></html>

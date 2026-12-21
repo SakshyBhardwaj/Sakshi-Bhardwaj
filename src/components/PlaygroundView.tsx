@@ -1,0 +1,203 @@
+import { ArrowRight, Lock, Plane } from 'lucide-react';
+import { CASE_STUDIES, CaseStudy } from '../data/portfolioData';
+import { FallingWidgetsPreview } from './FallingWidgetsPreview';
+
+interface PlaygroundViewProps {
+  onOpenCaseStudy: (study: CaseStudy) => void;
+}
+
+export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
+  const featuredStudy = CASE_STUDIES.find((c) => c.id === 'fennel') ?? CASE_STUDIES[0];
+  const gridStudies = CASE_STUDIES.filter((c) => c.id !== featuredStudy.id);
+
+  return (
+    <div className="space-y-8">
+      {/* Page Title */}
+      <header className="animate-card-enter">
+        <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
+          My Work
+        </h1>
+        <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
+          A selection of my most recent case studies
+        </p>
+      </header>
+
+      {/* Top Fennel Banner Card (Peach — no Featured tag) */}
+      <article
+        onClick={() => onOpenCaseStudy(featuredStudy)}
+        data-cursor="Open"
+        style={{
+          animationDelay: '50ms',
+          backgroundColor: featuredStudy.surfaceBg,
+          borderColor: featuredStudy.surfaceBorder ?? 'transparent',
+        }}
+        className="animate-card-enter group relative rounded-[26px] border p-5 sm:p-6 shadow-[0_14px_34px_rgba(26,26,24,0.08)] cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(26,26,24,0.14)]"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left Animation Stage */}
+          <div className="lg:col-span-6">
+            <FallingWidgetsPreview id={featuredStudy.id} size="featured" />
+          </div>
+
+          {/* Right Narrative & CTA */}
+          <div className="lg:col-span-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div
+                className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider"
+                style={{ color: featuredStudy.mutedTextColor }}
+              >
+                <span>{featuredStudy.domain}</span>
+                <span>&middot;</span>
+                <span>{featuredStudy.role}</span>
+              </div>
+              <h2
+                className="mt-1.5 font-serif text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight"
+                style={{ color: featuredStudy.textColor }}
+              >
+                {featuredStudy.title}
+              </h2>
+              <p
+                className="mt-2 text-[14px] leading-relaxed line-clamp-2"
+                style={{ color: featuredStudy.mutedTextColor }}
+              >
+                {featuredStudy.cardBlurb}
+              </p>
+
+              {/* Tags */}
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {featuredStudy.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-[#261F1C]/12 bg-[#261F1C]/8 px-2.5 py-1 text-[11px] font-medium text-[#3F312B]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenCaseStudy(featuredStudy);
+              }}
+              data-cursor="Open"
+              style={{ backgroundColor: featuredStudy.buttonBg }}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[13.5px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.99]"
+            >
+              <span>Peek inside {featuredStudy.title}</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+            </button>
+          </div>
+        </div>
+      </article>
+
+      {/* All Projects 3-Column Grid */}
+      <section aria-label="All Projects" className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
+            All Projects
+          </h2>
+          <span className="text-[12.5px] text-[#757168] inline-flex items-center gap-1.5">
+            <Plane className="h-3.5 w-3.5 text-[#2F5BFF]" />
+            <span>Opens full interactive case study</span>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+          {gridStudies.map((study, idx) => (
+            <article
+              key={study.id}
+              onClick={() => onOpenCaseStudy(study)}
+              data-cursor={study.isLocked ? 'Request' : 'Open'}
+              style={{
+                animationDelay: `${110 + idx * 70}ms`,
+                backgroundColor: study.surfaceBg,
+                borderColor: study.surfaceBorder ?? 'transparent',
+              }}
+              className="animate-card-enter group rounded-[22px] border p-3.5 flex flex-col justify-between shadow-xs transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_36px_rgba(26,26,24,0.14)] cursor-pointer"
+            >
+              <div>
+                <FallingWidgetsPreview id={study.id} size="card" />
+
+                <div className="px-1.5 pt-4 pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3
+                      className="font-serif text-[20px] font-semibold tracking-tight"
+                      style={{ color: study.textColor }}
+                    >
+                      {study.title}
+                    </h3>
+                    {study.isLocked ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-[#162030] px-2 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-wider text-[#F5D799] shrink-0">
+                        <Lock className="h-2.5 w-2.5" />
+                        <span>NDA · Locked</span>
+                      </span>
+                    ) : (
+                      <span className="rounded bg-black/8 px-2 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-wider text-[#1A1A18]/75 shrink-0">
+                        Case Study
+                      </span>
+                    )}
+                  </div>
+
+                  <p
+                    className="mt-1.5 text-[13px] leading-snug line-clamp-2"
+                    style={{ color: study.mutedTextColor }}
+                  >
+                    {study.cardBlurb}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {study.tags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-black/8 px-2.5 py-0.5 text-[10.5px] font-medium"
+                        style={{ color: study.textColor }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                    {study.tags.length > 3 && (
+                      <span
+                        className="px-1 py-0.5 text-[10.5px] font-medium"
+                        style={{ color: study.mutedTextColor }}
+                      >
+                        +{study.tags.length - 3}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenCaseStudy(study);
+                  }}
+                  data-cursor={study.isLocked ? 'Request' : 'Open'}
+                  style={{ backgroundColor: study.buttonBg }}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.98]"
+                >
+                  {study.isLocked ? (
+                    <>
+                      <Lock className="h-3.5 w-3.5 text-[#F5D799]" />
+                      <span>Request Access</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Peek inside {study.shortTitle ?? study.title}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

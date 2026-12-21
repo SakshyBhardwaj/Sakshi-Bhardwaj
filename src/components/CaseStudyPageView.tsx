@@ -287,13 +287,15 @@ export function CaseStudyPageView({
       .then((html) => {
         if (cancelled) return;
         let patched = html;
+        const origin = window.location.origin;
         for (const [rel, abs] of Object.entries(RYANAIR_IMAGE_MAP)) {
-          patched = patched.split(rel).join(abs);
+          patched = patched.split(rel).join(`${origin}${abs}`);
         }
-        const baseTag = `<base href="${window.location.origin}/">`;
         // Keep .hdr (#theme) and .prog (#prog) in DOM so the page script initializes cleanly;
         // RYANAIR_CLEAN_OVERRIDE hides them visually without throwing null-reference errors.
-        patched = patched.replace(/<\/head>/i, `${baseTag}${RYANAIR_CLEAN_OVERRIDE}</head>`);
+        // Inject delegated hash-link smooth scroll so #mockups and #audit stay inside the iframe.
+        const anchorScript = `<script>document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1);if(!id)return;var t=document.getElementById(id);if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}},true);</script>`;
+        patched = patched.replace(/<\/head>/i, `${RYANAIR_CLEAN_OVERRIDE}${anchorScript}</head>`);
         setRyanairSrcDoc(patched);
       })
       .catch(() => {

@@ -208,6 +208,9 @@ const RYANAIR_CLEAN_OVERRIDE = `
   section:has(.pn) {
     display: none !important;
   }
+  html {
+    scroll-padding-top: 20px !important;
+  }
   body {
     background-color: #FAF8F4 !important;
   }
@@ -247,6 +250,7 @@ export function CaseStudyPageView({
   // Patched iframe sources
   const [fennelSrcDoc, setFennelSrcDoc] = useState<string | null>(null);
   const [ryanairSrcDoc, setRyanairSrcDoc] = useState<string | null>(null);
+  const [ryanairError, setRyanairError] = useState<string | null>(null);
 
   useEffect(() => {
     if (study.id !== 'fennel') return;
@@ -277,24 +281,26 @@ export function CaseStudyPageView({
   useEffect(() => {
     if (study.id !== 'ryanair') return;
     let cancelled = false;
+    setRyanairError(null);
     fetch('/assets/aistudio/ryanair_bfa0d95f.html')
-      .then((res) => (res.ok ? res.text() : Promise.reject(new Error('Failed to load'))))
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((html) => {
         if (cancelled) return;
         let patched = html;
         for (const [rel, abs] of Object.entries(RYANAIR_IMAGE_MAP)) {
           patched = patched.split(rel).join(abs);
         }
-        patched = patched
-          .replace(/<header class="hdr">[\s\S]*?<\/header>/i, '')
-          .replace(/<div class="prog"[\s\S]*?<\/div>/i, '')
-          .replace(/<!-- PREVIOUS \/ NEXT -->[\s\S]*?<\/section>/i, '')
-          .replace(/<footer class="ftr">[\s\S]*?<\/footer>/i, '')
-          .replace(/<\/head>/i, `${RYANAIR_CLEAN_OVERRIDE}</head>`);
+        const baseTag = `<base href="${window.location.origin}/">`;
+        // Keep .hdr (#theme) and .prog (#prog) in DOM so the page script initializes cleanly;
+        // RYANAIR_CLEAN_OVERRIDE hides them visually without throwing null-reference errors.
+        patched = patched.replace(/<\/head>/i, `${baseTag}${RYANAIR_CLEAN_OVERRIDE}</head>`);
         setRyanairSrcDoc(patched);
       })
       .catch(() => {
-        if (!cancelled) setRyanairSrcDoc(null);
+        if (!cancelled) {
+          setRyanairSrcDoc(null);
+          setRyanairError('Unable to load the Ryanair UX case study right now. Please refresh and try again.');
+        }
       });
     return () => {
       cancelled = true;
@@ -443,8 +449,8 @@ export function CaseStudyPageView({
             className="w-full h-[calc(100vh-108px)] lg:h-[calc(100vh-52px)] border-0 block bg-[#FAF8F4]"
           />
         ) : (
-          <div className="flex h-[calc(100vh-108px)] lg:h-[calc(100vh-52px)] items-center justify-center text-[14px] text-[#6B675E]">
-            Loading Ryanair UX Case Study…
+          <div className="flex h-[calc(100vh-108px)] lg:h-[calc(100vh-52px)] items-center justify-center px-6 text-center text-[14px] text-[#6B675E]">
+            {ryanairError ?? 'Loading Ryanair UX Case Study…'}
           </div>
         ))}
 

@@ -26,6 +26,17 @@ interface ShowcaseApp {
 
 const SHOWCASE_APPS: ShowcaseApp[] = [
   {
+    id: 'designday',
+    tabLabel: 'DesignDay Tools',
+    title: 'DesignDay Tools',
+    category: 'Resources',
+    url: 'https://designdaytools.netlify.app/',
+    displayUrl: 'designdaytools.netlify.app',
+    howItWorks:
+      'Browse a neatly shelved directory of AI tools, icons, fonts, color, and UX resources — filterable by free, freemium, or paid.',
+    ctaLabel: 'Check out DesignDay Tools',
+  },
+  {
     id: 'hakuna',
     tabLabel: 'Hakuna',
     title: 'Hakuna — Health Companion',
@@ -46,17 +57,6 @@ const SHOWCASE_APPS: ShowcaseApp[] = [
     howItWorks:
       'Track recurring monthly bills, household expenses, and upcoming due dates together in one calm, organized ledger.',
     ctaLabel: 'Check out Khaata',
-  },
-  {
-    id: 'designday',
-    tabLabel: 'DesignDay Tools',
-    title: 'DesignDay Tools',
-    category: 'Resources',
-    url: 'https://designdaytools.netlify.app/',
-    displayUrl: 'designdaytools.netlify.app',
-    howItWorks:
-      'Browse a neatly shelved directory of AI tools, icons, fonts, color, and UX resources — filterable by free, freemium, or paid.',
-    ctaLabel: 'Check out DesignDay Tools',
   },
 ];
 
@@ -139,7 +139,7 @@ function AppSnippetVisual({ id }: { id: AppTabId }) {
 export function DesignExperimentsCanvas({
   onNavigate,
 }: DesignExperimentsCanvasProps) {
-  const [activeTab, setActiveTab] = useState<AppTabId>('hakuna');
+  const [activeTab, setActiveTab] = useState<AppTabId>('designday');
   const activeApp = SHOWCASE_APPS.find((a) => a.id === activeTab) ?? SHOWCASE_APPS[0];
 
   const Icon =

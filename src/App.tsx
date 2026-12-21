@@ -37,6 +37,59 @@ const SECTION_LABELS: Record<NavSectionId, string> = {
   contact: 'Contact',
 };
 
+const SECTION_SEO: Record<NavSectionId, { title: string; description: string }> = {
+  home: {
+    title: 'Sakshi Bhardwaj — Product Design Leader & UX Portfolio',
+    description:
+      'Product Design Leader with 13+ years in SaaS, AI workflows, and design systems. Explore UX case studies, leadership impact, and live prototypes.',
+  },
+  playground: {
+    title: 'UX Case Studies — Sakshi Bhardwaj | Product Design Leader',
+    description:
+      'Deep-dive UX case studies spanning AI health guidance (Fennel), enterprise portals (Neo), travel redesign (Ryanair UX), and AI Design Ops.',
+  },
+  about: {
+    title: 'About Sakshi Bhardwaj — Product Design Leader & Mentor',
+    description:
+      'Meet Sakshi Bhardwaj: 13+ years shaping calm SaaS, consumer products, and design teams. Principles, music, travel notes, and life beyond pixels.',
+  },
+  experience: {
+    title: 'Experience & Resume — Sakshi Bhardwaj | Design Leadership',
+    description:
+      'Career timeline, leadership impact metrics, and resume of Sakshi Bhardwaj — mentoring 20 designers and scaling design systems across US enterprise SaaS.',
+  },
+  lab: {
+    title: 'AI Playground & Live Apps — Sakshi Bhardwaj',
+    description:
+      'Explore live AI apps (Hakuna, Khaata, DesignDay Tools) and interactive UI micro-prototypes built by Product Design Leader Sakshi Bhardwaj.',
+  },
+  contact: {
+    title: 'Contact Sakshi Bhardwaj — Product Design & Mentorship',
+    description:
+      'Connect with Sakshi Bhardwaj for product design leadership roles, design systems consulting, portfolio critiques, or UX mentorship.',
+  },
+};
+
+function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
+  let tag = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attr, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+function setCanonicalLink(url: string) {
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', url);
+}
+
 function parseRouteFromHash(): { section: NavSectionId; study: CaseStudy | null } {
   if (typeof window === 'undefined') return { section: 'home', study: null };
   const hash = window.location.hash.trim();
@@ -117,6 +170,28 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
+  useEffect(() => {
+    const seo = selectedStudy
+      ? {
+          title: `${selectedStudy.title} Case Study — Sakshi Bhardwaj`,
+          description: `${selectedStudy.tagline}. ${selectedStudy.cardBlurb}`,
+        }
+      : SECTION_SEO[activeSection];
+
+    document.title = seo.title;
+    setMetaTag('name', 'description', seo.description);
+    setMetaTag('property', 'og:title', seo.title);
+    setMetaTag('property', 'og:description', seo.description);
+    setMetaTag('name', 'twitter:title', seo.title);
+    setMetaTag('name', 'twitter:description', seo.description);
+
+    const canonicalBase = `${window.location.origin}${window.location.pathname}`;
+    const hash = selectedStudy ? `#work/${selectedStudy.id}` : SECTION_TO_HASH[activeSection];
+    const fullUrl = `${canonicalBase}${hash === '#home' ? '' : hash}`;
+    setCanonicalLink(fullUrl);
+    setMetaTag('property', 'og:url', fullUrl);
+  }, [activeSection, selectedStudy]);
+
   const getCurrentShareUrl = () => {
     if (typeof window === 'undefined') return 'https://sakshi.design';
     const base = window.location.href.split('#')[0];
@@ -171,7 +246,6 @@ export default function App() {
         onSelectSection={handleNavigate}
         onOpenChangelog={() => setChangelogOpen(true)}
         onOpenShare={() => setShareOpen(true)}
-        onOpenCommandPalette={() => setPaletteOpen(true)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
@@ -320,7 +394,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <Share2 className="h-4 w-4 text-[#2F5BFF]" />
                 <h2 className="font-serif text-[22px] font-semibold text-[#1A1A18]">
-                  Share Sakshi&apos;s Portfolio
+                  Share my portfolio
                 </h2>
               </div>
               <button
@@ -332,10 +406,6 @@ export default function App() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-
-            <p className="mt-2 text-[13.5px] text-[#5D5A52]">
-              Send a direct link to the <span className="font-semibold text-[#1A1A18]">{currentShareLabel}</span> to a teammate, hiring manager, or design friend.
-            </p>
 
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#DFD9CC] bg-white p-2">
               <span className="flex-1 truncate px-2 font-mono text-[12px] text-[#4F4D46]">

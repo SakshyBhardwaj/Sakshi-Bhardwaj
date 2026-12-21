@@ -121,6 +121,21 @@ export function CommandPalette({
 
     const apps: PaletteItem[] = [
       {
+        id: 'app-designday',
+        group: 'Live Apps',
+        label: 'DesignDay Tools',
+        hint: 'designdaytools.netlify.app',
+        icon: ArrowUpRight,
+        keywords: 'resources directory icons fonts color live app',
+        action: () => {
+          const link = document.createElement('a');
+          link.href = 'https://designdaytools.netlify.app/';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.click();
+        },
+      },
+      {
         id: 'app-hakuna',
         group: 'Live Apps',
         label: 'Hakuna — Health Companion',
@@ -145,21 +160,6 @@ export function CommandPalette({
         action: () => {
           const link = document.createElement('a');
           link.href = 'https://mothlykhaata.ai.studio/';
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.click();
-        },
-      },
-      {
-        id: 'app-designday',
-        group: 'Live Apps',
-        label: 'DesignDay Tools',
-        hint: 'designdaytools.netlify.app',
-        icon: ArrowUpRight,
-        keywords: 'resources directory icons fonts color live app',
-        action: () => {
-          const link = document.createElement('a');
-          link.href = 'https://designdaytools.netlify.app/';
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           link.click();

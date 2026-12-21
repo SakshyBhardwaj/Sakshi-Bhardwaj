@@ -3,7 +3,6 @@ import {
   Briefcase,
   Home,
   Mail,
-  Search,
   Share2,
   Sparkles,
   User,
@@ -17,7 +16,6 @@ interface SidebarProps {
   onSelectSection: (section: NavSectionId) => void;
   onOpenChangelog: () => void;
   onOpenShare: () => void;
-  onOpenCommandPalette: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -39,7 +37,6 @@ export function Sidebar({
   onSelectSection,
   onOpenChangelog,
   onOpenShare,
-  onOpenCommandPalette,
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
@@ -79,25 +76,6 @@ export function Sidebar({
             <X className="h-5 w-5" />
           </button>
         </div>
-
-        {/* Subtle Quick Jump trigger */}
-        <button
-          type="button"
-          onClick={() => {
-            onOpenCommandPalette();
-            onCloseMobile();
-          }}
-          data-cursor="Search"
-          className="mb-4 w-full flex items-center justify-between gap-2 rounded-xl border border-[#E5E0D5] bg-[#FAF8F3] px-3 py-2 text-[12.5px] text-[#757168] hover:border-[#CBC3B3] hover:bg-white hover:text-[#1A1A18] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
-        >
-          <span className="inline-flex items-center gap-2 min-w-0">
-            <Search className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">Quick jump…</span>
-          </span>
-          <kbd className="hidden [@media(hover:hover)]:inline-flex items-center rounded border border-[#E0DACD] bg-[#F4F1EA] px-1.5 py-0.5 font-mono text-[9.5px] text-[#6B675E] shrink-0">
-            ⌘K
-          </kbd>
-        </button>
 
         {/* Primary navigation */}
         <nav aria-label="Primary" className="space-y-1">

@@ -47,6 +47,13 @@ export interface PrototypeMeta {
 
 export const PLAYGROUND_PROTOTYPES: PrototypeMeta[] = [
   {
+    id: 'designday',
+    title: 'DesignDay Tools',
+    subtitle: 'My curated hub of daily design resources & utilities',
+    category: 'Resources & Tools',
+    externalUrl: 'https://designdaytools.netlify.app/',
+  },
+  {
     id: 'hakuna',
     title: 'Hakuna',
     subtitle: 'Health companion for symptoms, lab decoding & doctor prep',
@@ -59,13 +66,6 @@ export const PLAYGROUND_PROTOTYPES: PrototypeMeta[] = [
     subtitle: 'Monthly household bill & expense ledger in one calm view',
     category: 'Finance App',
     externalUrl: 'https://mothlykhaata.ai.studio/',
-  },
-  {
-    id: 'designday',
-    title: 'DesignDay Tools',
-    subtitle: 'My curated hub of daily design resources & utilities',
-    category: 'Resources & Tools',
-    externalUrl: 'https://designdaytools.netlify.app/',
   },
   {
     id: 'voice',

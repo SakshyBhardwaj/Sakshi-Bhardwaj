@@ -188,8 +188,11 @@ export default function App() {
     const canonicalBase = `${window.location.origin}${window.location.pathname}`;
     const hash = selectedStudy ? `#work/${selectedStudy.id}` : SECTION_TO_HASH[activeSection];
     const fullUrl = `${canonicalBase}${hash === '#home' ? '' : hash}`;
+    const ogImageUrl = `${window.location.origin}/og-image.jpg`;
     setCanonicalLink(fullUrl);
     setMetaTag('property', 'og:url', fullUrl);
+    setMetaTag('property', 'og:image', ogImageUrl);
+    setMetaTag('name', 'twitter:image', ogImageUrl);
   }, [activeSection, selectedStudy]);
 
   const getCurrentShareUrl = () => {

@@ -1,4 +1,5 @@
 import { ArrowRight, Lock, Plane } from 'lucide-react';
+import { useState } from 'react';
 import { CASE_STUDIES, CaseStudy } from '../data/portfolioData';
 import { FallingWidgetsPreview } from './FallingWidgetsPreview';
 
@@ -6,98 +7,163 @@ interface PlaygroundViewProps {
   onOpenCaseStudy: (study: CaseStudy) => void;
 }
 
+type FilterId = 'all' | 'strategy' | 'systems' | 'research' | 'nda';
+
+const FILTERS: { id: FilterId; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'strategy', label: 'Strategy' },
+  { id: 'systems', label: 'Systems' },
+  { id: 'research', label: 'Research' },
+  { id: 'nda', label: 'NDA' },
+];
+
+function matchesFilter(study: CaseStudy, filter: FilterId): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'nda') return Boolean(study.isLocked);
+  const haystack = `${study.domain} ${study.role} ${study.tags.join(' ')}`.toLowerCase();
+  if (filter === 'strategy') {
+    return haystack.includes('strategy') || haystack.includes('management') || haystack.includes('workflow');
+  }
+  if (filter === 'systems') {
+    return haystack.includes('system') || haystack.includes('governance') || haystack.includes('architecture');
+  }
+  if (filter === 'research') {
+    return haystack.includes('research') || haystack.includes('audit') || haystack.includes('journey');
+  }
+  return true;
+}
+
 export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
+  const [activeFilter, setActiveFilter] = useState<FilterId>('all');
+
   const featuredStudy = CASE_STUDIES.find((c) => c.id === 'fennel') ?? CASE_STUDIES[0];
-  const gridStudies = CASE_STUDIES.filter((c) => c.id !== featuredStudy.id);
+  const filteredStudies = CASE_STUDIES.filter((c) => matchesFilter(c, activeFilter));
+  const gridStudies =
+    activeFilter === 'all'
+      ? CASE_STUDIES.filter((c) => c.id !== featuredStudy.id)
+      : filteredStudies;
 
   return (
     <div className="space-y-8">
-      {/* Page Title */}
-      <header className="animate-card-enter">
-        <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
-          My Work
-        </h1>
-        <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
-          A selection of my most recent case studies
-        </p>
+      {/* Page Title + Discipline Filter Chips */}
+      <header className="animate-card-enter flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
+            My Work
+          </h1>
+          <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
+            A selection of my most recent case studies
+          </p>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Filter case studies by discipline"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {FILTERS.map((f) => {
+            const isActive = activeFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveFilter(f.id)}
+                data-cursor="Filter"
+                className={`rounded-xl px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF] ${
+                  isActive
+                    ? 'bg-[#0B1F16] text-[#FAF8F4]'
+                    : 'border border-[#E3DDD0] bg-[#FAF8F4] text-[#4F4D46] hover:bg-white hover:border-[#CBC3B3]'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
-      {/* Top Fennel Banner Card (Peach — no Featured tag) */}
-      <article
-        onClick={() => onOpenCaseStudy(featuredStudy)}
-        data-cursor="Open"
-        style={{
-          animationDelay: '50ms',
-          backgroundColor: featuredStudy.surfaceBg,
-          borderColor: featuredStudy.surfaceBorder ?? 'transparent',
-        }}
-        className="animate-card-enter group relative rounded-[26px] border p-5 sm:p-6 shadow-[0_14px_34px_rgba(26,26,24,0.08)] cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(26,26,24,0.14)]"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Left Animation Stage */}
-          <div className="lg:col-span-6">
-            <FallingWidgetsPreview id={featuredStudy.id} size="featured" />
-          </div>
-
-          {/* Right Narrative & CTA */}
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-4">
-            <div>
-              <div
-                className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider"
-                style={{ color: featuredStudy.mutedTextColor }}
-              >
-                <span>{featuredStudy.domain}</span>
-                <span>&middot;</span>
-                <span>{featuredStudy.role}</span>
-              </div>
-              <h2
-                className="mt-1.5 font-serif text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight"
-                style={{ color: featuredStudy.textColor }}
-              >
-                {featuredStudy.title}
-              </h2>
-              <p
-                className="mt-2 text-[14px] leading-relaxed line-clamp-2"
-                style={{ color: featuredStudy.mutedTextColor }}
-              >
-                {featuredStudy.cardBlurb}
-              </p>
-
-              {/* Tags */}
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {featuredStudy.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-[#261F1C]/12 bg-[#261F1C]/8 px-2.5 py-1 text-[11px] font-medium text-[#3F312B]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+      {/* Top Fennel Banner Card (shown in All view — Peach, no Featured tag) */}
+      {activeFilter === 'all' && (
+        <article
+          onClick={() => onOpenCaseStudy(featuredStudy)}
+          data-cursor="Open"
+          style={{
+            animationDelay: '50ms',
+            backgroundColor: featuredStudy.surfaceBg,
+            borderColor: featuredStudy.surfaceBorder ?? 'transparent',
+          }}
+          className="animate-card-enter group relative rounded-[26px] border p-5 sm:p-6 shadow-[0_14px_34px_rgba(26,26,24,0.08)] cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(26,26,24,0.14)]"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Left Animation Stage */}
+            <div className="lg:col-span-6">
+              <FallingWidgetsPreview id={featuredStudy.id} size="featured" />
             </div>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenCaseStudy(featuredStudy);
-              }}
-              data-cursor="Open"
-              style={{ backgroundColor: featuredStudy.buttonBg }}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[13.5px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.99]"
-            >
-              <span>Peek inside {featuredStudy.title}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
-            </button>
-          </div>
-        </div>
-      </article>
+            {/* Right Narrative & CTA */}
+            <div className="lg:col-span-6 flex flex-col justify-between space-y-4">
+              <div>
+                <div
+                  className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider"
+                  style={{ color: featuredStudy.mutedTextColor }}
+                >
+                  <span>{featuredStudy.domain}</span>
+                  <span>&middot;</span>
+                  <span>{featuredStudy.role}</span>
+                </div>
+                <h2
+                  className="mt-1.5 font-serif text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight"
+                  style={{ color: featuredStudy.textColor }}
+                >
+                  {featuredStudy.title}
+                </h2>
+                <p
+                  className="mt-2 text-[14px] leading-relaxed line-clamp-2"
+                  style={{ color: featuredStudy.mutedTextColor }}
+                >
+                  {featuredStudy.cardBlurb}
+                </p>
 
-      {/* All Projects 3-Column Grid */}
+                {/* Tags */}
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {featuredStudy.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-[#261F1C]/12 bg-[#261F1C]/8 px-2.5 py-1 text-[11px] font-medium text-[#3F312B]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenCaseStudy(featuredStudy);
+                }}
+                data-cursor="Open"
+                style={{ backgroundColor: featuredStudy.buttonBg }}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[13.5px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.99]"
+              >
+                <span>Peek inside {featuredStudy.title}</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+              </button>
+            </div>
+          </div>
+        </article>
+      )}
+
+      {/* Projects Grid */}
       <section aria-label="All Projects" className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
-            All Projects
+            {activeFilter === 'all'
+              ? 'All Projects'
+              : `${FILTERS.find((f) => f.id === activeFilter)?.label ?? 'Filtered'} Projects (${gridStudies.length})`}
           </h2>
           <span className="text-[12.5px] text-[#757168] inline-flex items-center gap-1.5">
             <Plane className="h-3.5 w-3.5 text-[#2F5BFF]" />

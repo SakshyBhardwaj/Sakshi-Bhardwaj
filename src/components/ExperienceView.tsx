@@ -4,7 +4,6 @@ import {
   Copy,
   Download,
   FileText,
-  Globe,
   Linkedin,
   Mail,
   X,
@@ -74,7 +73,7 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
 <body>
   <h1>Sakshi Bhardwaj</h1>
   <div class="sub">Lead UI/UX Designer &amp; UX Leadership</div>
-  <div class="meta">work.sakshibhardwaj@gmail.com &nbsp;&middot;&nbsp; sakshibhardwaj.com &nbsp;&middot;&nbsp; linkedin.com/in/sakshi-bhardwaj</div>
+  <div class="meta">work.sakshibhardwaj@gmail.com &nbsp;&middot;&nbsp; linkedin.com/in/sakshi-bhardwaj</div>
   <h2>About</h2>
   <p>Product Design Leader and Design Manager with 13+ years across SaaS, enterprise, and consumer platforms. I lead end-to-end UX, build scalable design systems, and mentor teams to ship work that measurably moves the needle. Currently leading design at Gemini Solutions for US enterprise clients.</p>
   <h2>Experience</h2>
@@ -359,10 +358,6 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
                     <span className="inline-flex items-center gap-1">
                       <Mail className="h-3 w-3 text-[#8A857A]" />
                       work.sakshibhardwaj@gmail.com
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Globe className="h-3 w-3 text-[#8A857A]" />
-                      sakshibhardwaj.com
                     </span>
                     <a
                       href="https://www.linkedin.com/in/sakshi-bhardwaj/"

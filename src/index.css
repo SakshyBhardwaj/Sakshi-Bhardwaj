@@ -1,9 +1,14 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --os-accent: #2F5BFF;
 }
 
 @layer base {
@@ -23,7 +28,9 @@
   /* Custom cursor active state on desktop pointer devices */
   @media (pointer: fine) {
     body.custom-cursor-enabled,
-    body.custom-cursor-enabled * {
+    body.custom-cursor-enabled *,
+    body.multiplayer-cursor-enabled,
+    body.multiplayer-cursor-enabled * {
       cursor: none !important;
     }
   }

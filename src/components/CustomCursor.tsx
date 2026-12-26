@@ -24,13 +24,12 @@ const PETAL_COLORS = [
 
 interface CustomCursorProps {
   trailEnabled?: boolean;
+  paused?: boolean;
 }
 
-export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
+export function CustomCursor({ trailEnabled = true, paused = false }: CustomCursorProps) {
   const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [cursorLabel, setCursorLabel] = useState<string>('');
   const [isPointerHover, setIsPointerHover] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -39,7 +38,7 @@ export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
   useEffect(() => {
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!finePointer || reducedMotion) {
+    if (!finePointer || reducedMotion || paused) {
       setIsEnabled(false);
       document.body.classList.remove('custom-cursor-enabled');
       return;
@@ -67,8 +66,6 @@ export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
 
     let mouseX = -100;
     let mouseY = -100;
-    let ringX = -100;
-    let ringY = -100;
     let lastTrailX = -100;
     let lastTrailY = -100;
     let rafId = 0;
@@ -95,6 +92,7 @@ export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
     };
 
     const spawnRipple = (x: number, y: number) => {
+      if (!trailEnabled) return;
       particles.push({
         x,
         y,
@@ -131,23 +129,9 @@ export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
 
       const target = e.target as HTMLElement | null;
       if (target) {
-        const cursorEl = target.closest('[data-cursor]') as HTMLElement | null;
         const interactiveEl = target.closest('a, button, input, textarea, select, [role="button"]');
         const isTextInput = target.closest('input[type="text"], input[type="email"], textarea');
-
-        if (isTextInput) {
-          setCursorLabel('');
-          setIsPointerHover(false);
-        } else if (cursorEl) {
-          setCursorLabel(cursorEl.getAttribute('data-cursor') || '');
-          setIsPointerHover(true);
-        } else if (interactiveEl) {
-          setCursorLabel('');
-          setIsPointerHover(true);
-        } else {
-          setCursorLabel('');
-          setIsPointerHover(false);
-        }
+        setIsPointerHover(Boolean(interactiveEl && !isTextInput));
       }
     };
 
@@ -168,13 +152,6 @@ export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
     };
 
     const animate = () => {
-      ringX += (mouseX - ringX) * 0.19;
-      ringY += (mouseY - ringY) * 0.19;
-
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      }
-
       if (ctx && canvas) {
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
@@ -241,11 +218,9 @@ export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
       document.removeEventListener('mouseleave', handleMouseLeave);
       cancelAnimationFrame(rafId);
     };
-  }, [trailEnabled]);
+  }, [trailEnabled, paused]);
 
   if (!isEnabled) return null;
-
-  const hasLabel = Boolean(cursorLabel);
 
   return (
     <>
@@ -254,46 +229,31 @@ export function CustomCursor({ trailEnabled = true }: CustomCursorProps) {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[9990]"
       />
-      {/* Spring-lagged outer ring or contextual label */}
-      <div
-        ref={ringRef}
-        aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-[9991] -translate-x-1/2 -translate-y-1/2 transition-[opacity] duration-150 ${
-          isVisible ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        <div
-          className={`flex items-center justify-center rounded-full transition-all duration-150 ease-out ${
-            hasLabel
-              ? 'h-9 px-3.5 bg-[#11251B] text-white shadow-lg border border-white/15'
-              : isPointerHover
-                ? 'h-10 w-10 border border-[#2F5BFF]/65 bg-[#2F5BFF]/10 backdrop-blur-[1px]'
-                : 'h-8 w-8 border border-[#1A1A18]/30 bg-[#FAF8F4]/10'
-          } ${isPressed ? 'scale-90' : 'scale-100'}`}
-        >
-          {hasLabel && (
-            <span className="text-[11px] font-medium tracking-wide whitespace-nowrap">
-              {cursorLabel}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Crisp inner dot */}
+      {/* Crisp macOS-style arrow cursor matching the video */}
       <div
         ref={dotRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-[9992] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150 ${
-          isVisible && !hasLabel ? 'opacity-100' : 'opacity-0'
+        className={`pointer-events-none fixed top-0 left-0 z-[9992] transition-opacity duration-100 ${
+          isVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div
-          className={`rounded-full transition-transform duration-150 ${
-            isPointerHover
-              ? 'h-1.5 w-1.5 bg-[#2F5BFF] scale-125'
-              : 'h-2 w-2 bg-[#11251B]'
-          } ${isPressed ? 'scale-75' : ''}`}
-        />
+        <svg
+          width="20"
+          height="22"
+          viewBox="0 0 20 22"
+          fill="none"
+          className={`block -ml-[2px] -mt-[2px] origin-[2px_2px] drop-shadow-[0_1.5px_2.5px_rgba(0,0,0,0.32)] transition-transform duration-100 ${
+            isPressed ? 'scale-90' : isPointerHover ? 'scale-[1.06]' : 'scale-100'
+          }`}
+        >
+          <path
+            d="M2.5 2L16.2 11.4L9.7 12.2L12.7 18.6L10.3 19.7L7.4 13.3L2.5 17.6V2Z"
+            fill="#111110"
+            stroke="#FFFFFF"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+        </svg>
       </div>
     </>
   );

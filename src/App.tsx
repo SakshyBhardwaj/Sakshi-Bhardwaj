@@ -1,16 +1,20 @@
-import { Check, Copy, Menu, Share2, Terminal, X } from 'lucide-react';
+import { Check, Copy, Share2, Terminal, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AboutView } from './components/AboutView';
-import { AnimatedLogo } from './components/AnimatedLogo';
 import { CaseStudyPageView } from './components/CaseStudyPageView';
 import { CommandPalette } from './components/CommandPalette';
 import { ContactView } from './components/ContactView';
 import { CreativeLabView } from './components/CreativeLabView';
 import { CustomCursor } from './components/CustomCursor';
+import { DesktopHomeView } from './components/DesktopHomeView';
+import { DockMenu } from './components/DockMenu';
 import { ExperienceView } from './components/ExperienceView';
-import { HomeView } from './components/HomeView';
+import { MenuBar } from './components/MenuBar';
+import { OsProvider, useOs } from './components/os/OsContext';
+import { OsOverlays } from './components/os/OsOverlays';
+import { OsWindows } from './components/os/OsWindows';
+import { getWallpaperStyle } from './components/os/wallpapers';
 import { PlaygroundView } from './components/PlaygroundView';
-import { Sidebar } from './components/Sidebar';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import {
   CASE_STUDIES,
@@ -118,6 +122,29 @@ function parseRouteFromHash(): { section: NavSectionId; study: CaseStudy | null 
 }
 
 export default function App() {
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const timer = window.setTimeout(() => setToastMsg(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toastMsg]);
+
+  return (
+    <OsProvider onNotify={setToastMsg}>
+      <AppShell toastMsg={toastMsg} showToast={setToastMsg} />
+    </OsProvider>
+  );
+}
+
+function AppShell({
+  toastMsg,
+  showToast,
+}: {
+  toastMsg: string | null;
+  showToast: (msg: string) => void;
+}) {
+  const { prefs, minimizeWindow, openWindow } = useOs();
   const [activeSection, setActiveSection] = useState<NavSectionId>(
     () => parseRouteFromHash().section,
   );
@@ -127,38 +154,47 @@ export default function App() {
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [trailEnabled, setTrailEnabled] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-  };
-
-  useEffect(() => {
-    if (!toastMsg) return;
-    const timer = window.setTimeout(() => setToastMsg(null), 2600);
-    return () => window.clearTimeout(timer);
-  }, [toastMsg]);
+  const [replayIntroToken, setReplayIntroToken] = useState(0);
+  const [splashActive, setSplashActive] = useState(false);
 
   useEffect(() => {
     const handleKeys = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setPaletteOpen((prev) => !prev);
-        return;
+      if (e.metaKey || e.ctrlKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'k') {
+          e.preventDefault();
+          setPaletteOpen((prev) => !prev);
+          return;
+        }
+        if (key === 'm') {
+          e.preventDefault();
+          minimizeWindow();
+          return;
+        }
+        if (key === 'o') {
+          e.preventDefault();
+          setSelectedStudy(null);
+          setActiveSection('playground');
+          window.location.hash = SECTION_TO_HASH.playground;
+          return;
+        }
+        if (key === 'n') {
+          e.preventDefault();
+          openWindow('mail');
+          return;
+        }
       }
       if (e.key === 'Escape') {
         setChangelogOpen(false);
         setShareOpen(false);
         setPaletteOpen(false);
-        setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeys);
     return () => window.removeEventListener('keydown', handleKeys);
-  }, []);
+  }, [minimizeWindow, openWindow]);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -235,90 +271,93 @@ export default function App() {
     }
   };
 
+  const wallpaperInfo = getWallpaperStyle(prefs.wallpaper, prefs.customWallpaper);
+
   return (
-    <div className="min-h-screen site-dot-canvas text-[#1A1A18]">
-      {/* Brief editorial landing welcome animation */}
-      <WelcomeSplash />
-
-      {/* Creative spring-physics cursor & petal trail */}
-      <CustomCursor trailEnabled={trailEnabled} />
-
-      {/* Left Fixed Sidebar (Desktop) & Drawer (Mobile) — consistent on every page */}
-      <Sidebar
-        activeSection={selectedStudy ? 'playground' : activeSection}
-        onSelectSection={handleNavigate}
-        onOpenChangelog={() => setChangelogOpen(true)}
-        onOpenShare={() => setShareOpen(true)}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
+    <div
+      style={wallpaperInfo.style}
+      className="min-h-screen w-full text-[#1A1A18] dark:text-[#F4F3EE] bg-fixed bg-cover bg-center transition-[background-color] duration-300"
+    >
+      {/* Figma-to-OS intro choreography (plays once per session or on Replay Intro) */}
+      <WelcomeSplash
+        replayToken={replayIntroToken}
+        onActiveChange={setSplashActive}
       />
 
-      {/* Mobile Compact Header with Brand Logo */}
-      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#E8E3D8] bg-[#F7F5EF]/95 backdrop-blur-md px-4 py-3">
-        <button
-          type="button"
-          onClick={() => handleNavigate('home')}
-          className="group flex items-center gap-2.5 text-left"
-        >
-          <AnimatedLogo size="sm" />
-          <span className="font-serif text-[20px] font-semibold text-[#1A1A18]">
-            Sakshi Bhardwaj
-          </span>
-        </button>
+      {/* Creative spring-physics cursor & petal trail (paused during intro or multiplayer cursor mode) */}
+      <CustomCursor
+        trailEnabled={trailEnabled}
+        paused={splashActive || prefs.multiplayerCursor}
+      />
 
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          aria-label="Open navigation menu"
-          className="rounded-xl border border-[#E3DDD0] bg-[#FAF8F4] p-2 text-[#1A1A18]"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-      </div>
+      {/* OS Overlays: Layout Grid, Night Shift, Multiplayer Cursor & Lock Screen */}
+      <OsOverlays />
+
+      {/* macOS-style Top Menu Bar */}
+      <MenuBar
+        onSelectSection={handleNavigate}
+        onOpenCaseStudy={openStudyPage}
+        onOpenPalette={() => setPaletteOpen(true)}
+        onReplayIntro={() => setReplayIntroToken((t) => t + 1)}
+      />
 
       {/* Main Content Canvas */}
-      <main className="lg:pl-[248px]">
+      <main className="pt-9">
         {selectedStudy ? (
-          <CaseStudyPageView
-            study={selectedStudy}
-            onBackToCaseStudies={() => handleNavigate('playground')}
-            onSelectStudy={(study) => openStudyPage(study)}
-            onNotify={showToast}
+          <div className="bg-[#FAF8F4] text-[#1A1A18] min-h-[calc(100vh-36px)]">
+            <CaseStudyPageView
+              study={selectedStudy}
+              onBackToCaseStudies={() => handleNavigate('playground')}
+              onSelectStudy={(study) => openStudyPage(study)}
+              onNotify={showToast}
+            />
+          </div>
+        ) : activeSection === 'home' ? (
+          <DesktopHomeView
+            isDarkWallpaper={wallpaperInfo.isDark}
+            onOpenCaseStudy={(study) => openStudyPage(study)}
+            onNavigate={handleNavigate}
           />
-        ) : (
-          <div className="mx-auto max-w-[1160px] px-5 sm:px-8 lg:px-9 pt-5 sm:pt-7 pb-8">
-            {activeSection === 'home' && (
-              <HomeView
-                onOpenCaseStudy={(study) => openStudyPage(study)}
-                onNavigate={handleNavigate}
-              />
-            )}
-            {activeSection === 'playground' && (
-              <PlaygroundView
-                onOpenCaseStudy={(study) => openStudyPage(study)}
-              />
-            )}
-            {activeSection === 'about' && (
+        ) : activeSection === 'about' ? (
+          <div className="bg-[#FAF8F4]/92 backdrop-blur-sm text-[#1A1A18] overflow-hidden">
+            <div className="mx-auto w-full max-w-[1260px] px-4 sm:px-7 pt-5 sm:pt-6 pb-20 sm:pb-[78px]">
               <AboutView onNavigate={handleNavigate} />
-            )}
-            {activeSection === 'experience' && (
-              <ExperienceView
-                onNotify={showToast}
-                onNavigateContact={() => handleNavigate('contact')}
-              />
-            )}
-            {activeSection === 'lab' && (
-              <CreativeLabView
-                trailEnabled={trailEnabled}
-                onToggleTrail={() => setTrailEnabled((t) => !t)}
-              />
-            )}
-            {activeSection === 'contact' && (
-              <ContactView onNotify={showToast} />
-            )}
+            </div>
+          </div>
+        ) : (
+          <div className="min-h-[calc(100vh-36px)] bg-[#FAF8F4]/92 backdrop-blur-sm text-[#1A1A18]">
+            <div className="mx-auto max-w-[1160px] px-5 sm:px-8 lg:px-9 pt-6 sm:pt-8 pb-28 sm:pb-32">
+              {activeSection === 'playground' && (
+                <PlaygroundView
+                  onOpenCaseStudy={(study) => openStudyPage(study)}
+                />
+              )}
+              {activeSection === 'experience' && (
+                <ExperienceView
+                  onNotify={showToast}
+                  onNavigateContact={() => handleNavigate('contact')}
+                />
+              )}
+              {activeSection === 'lab' && (
+                <CreativeLabView
+                  trailEnabled={trailEnabled}
+                  onToggleTrail={() => setTrailEnabled((t) => !t)}
+                />
+              )}
+              {activeSection === 'contact' && (
+                <ContactView onNotify={showToast} />
+              )}
+            </div>
           </div>
         )}
       </main>
+
+      {/* Floating Interactive macOS Windows */}
+      <OsWindows
+        onOpenCaseStudy={openStudyPage}
+        onNavigate={handleNavigate}
+        onNotify={showToast}
+      />
 
       {/* Portfolio Git Tag Changelog Modal */}
       {changelogOpen && (
@@ -447,11 +486,27 @@ export default function App() {
         onNotify={showToast}
       />
 
+      {/* macOS-style Floating Bottom Dock Navigation */}
+      <DockMenu
+        activeSection={selectedStudy ? 'playground' : activeSection}
+        onSelectSection={handleNavigate}
+        onOpenMusic={() => {
+          handleNavigate('about');
+          window.setTimeout(() => {
+            document.getElementById('on-rotation')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 120);
+        }}
+        onOpenChangelog={() => setChangelogOpen(true)}
+        onOpenShare={() => setShareOpen(true)}
+        onOpenPalette={() => setPaletteOpen(true)}
+        onReplayIntro={() => setReplayIntroToken((t) => t + 1)}
+      />
+
       {/* Subtle Toast Notification */}
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-20 right-6 z-50 rounded-xl bg-[#11251B] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg border border-white/10"
+          className="fixed bottom-24 right-5 sm:right-6 z-50 rounded-xl bg-[#11251B] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg border border-white/10"
         >
           {toastMsg}
         </div>

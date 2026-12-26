@@ -449,37 +449,34 @@ export function AboutView({ onNavigate }: AboutViewProps) {
   const activeTrack = ROTATION_TRACKS.find((t) => t.id === playingTrackId) ?? null;
 
   return (
-    <div className="space-y-5">
-      {/* Offscreen YouTube IFrame API mount (200x200 ensures reliable browser playback) */}
+    <div className="space-y-5 overflow-x-clip">
+      {/* Offscreen YouTube IFrame API mount (kept at top-left so it never adds bottom scroll space) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -bottom-64 -right-64 h-[200px] w-[200px] opacity-[0.01] overflow-hidden"
+        className="pointer-events-none fixed top-0 left-0 -z-10 h-[200px] w-[200px] opacity-[0.001] overflow-hidden"
       >
         <div id="yt-rotation-player" />
       </div>
 
       {/* Header */}
       <header>
-        <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
+        <h1 className="font-serif text-[30px] sm:text-[34px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
           About Me
         </h1>
-        <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
-          The person behind the pixels
-        </p>
       </header>
 
-      {/* Row 1: Intro Dark Card + Working with me (True 3D Flip Cards on Hover) */}
+      {/* Row 1: Hey, I'm Sakshi + Working with me */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left Dark Bio Card */}
-        <section className="relative lg:col-span-5 rounded-[24px] bg-[#081C13] p-6 sm:p-7 text-white flex flex-col justify-between shadow-[0_12px_32px_rgba(8,28,19,0.12)] overflow-hidden">
+        <section className="relative lg:col-span-6 min-w-0 rounded-[24px] bg-[#081C13] p-6 sm:p-7 text-white flex flex-col justify-between shadow-[0_12px_32px_rgba(8,28,19,0.12)] overflow-hidden">
           <div className="flow-root">
-            {/* Pinned Animated GIF — floated right so heading and bio text wrap around it */}
-            <div className="float-right ml-4 mb-2 mt-1 relative z-10 rotate-[2.5deg] hover:rotate-0 transition-transform duration-300">
+            {/* Pinned Animated GIF */}
+            <div className="float-right ml-4 mb-2 mt-0.5 relative z-10 rotate-[2.5deg] hover:rotate-0 transition-transform duration-300">
               <span
                 aria-hidden="true"
                 className="absolute -top-2 left-1/2 -translate-x-1/2 z-10 h-3 w-3 rounded-full bg-[#DF5B4E] shadow-[0_2px_4px_rgba(0,0,0,0.45)] ring-1 ring-white/40"
               />
-              <div className="w-[92px] sm:w-[104px] rounded-[6px] border border-[#FAF8F3]/85 overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.38)] bg-[#081C13]">
+              <div className="w-[92px] sm:w-[108px] rounded-[6px] border border-[#FAF8F3]/85 overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.38)] bg-[#081C13]">
                 <img
                   src="/assets/about/sakshi_polaroid.gif"
                   alt="Animated moments from Sakshi's travels and work"
@@ -488,12 +485,12 @@ export function AboutView({ onNavigate }: AboutViewProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 min-w-0 pt-1">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="shrink-0">
                 <AnimatedLogo size="md" />
               </div>
               <div className="min-w-0">
-                <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-white leading-tight">
+                <h2 className="font-serif text-[23px] sm:text-[26px] font-semibold tracking-tight text-white leading-tight">
                   Hey, I&apos;m Sakshi
                 </h2>
                 <div className="text-[10.5px] font-medium tracking-[0.14em] uppercase text-white/60">
@@ -502,14 +499,14 @@ export function AboutView({ onNavigate }: AboutViewProps) {
               </div>
             </div>
 
-            <div className="mt-4 space-y-3.5 text-[13.5px] leading-relaxed text-white/85">
+            <div className="mt-4 space-y-3.5 text-[13.5px] sm:text-[14px] leading-relaxed text-white/85">
               <p>
-                A product design leader with 13+ years of experience across SaaS, architecture, and consumer platforms. I believe design is not just about how things look — it&apos;s about how they work and how they make people feel.
+                13+ years across SaaS, architecture, and consumer platforms. Design is not just how things look — it&apos;s how they work and make people feel.
               </p>
               <p>
-                I care deeply about my craft, my time, and who I work with. In these changing times, I&apos;m more focused than ever on how I contribute to the design world. AI hasn&apos;t scared me — it&apos;s fueled me to sharpen my skills, embrace powerful new tools, and build more than ever.
+                I care deeply about craft, clarity, and people. AI hasn&apos;t scared me — it&apos;s fueled me to sharpen my skills, embrace new tools, and build more than ever.
               </p>
-              <p className="text-white/75 pt-1">
+              <p className="text-white/75 pt-0.5">
                 Thanks for being here <span aria-hidden="true">💚</span>
               </p>
             </div>
@@ -521,7 +518,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="LinkedIn"
-              className="inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-[13px] font-medium text-white hover:bg-white/12 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/6 px-4 py-2.5 text-[13px] font-medium text-white hover:bg-white/14 transition-colors whitespace-nowrap"
             >
               <Linkedin className="h-4 w-4 text-[#A8CBE4]" />
               <span>Connect on LinkedIn</span>
@@ -529,13 +526,13 @@ export function AboutView({ onNavigate }: AboutViewProps) {
           </div>
         </section>
 
-        {/* Right: Working with me — 3D Flip on Hover */}
-        <section className="lg:col-span-7 rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-6">
-          <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
+        {/* Right: Working with me — 3D Flip Cards */}
+        <section className="lg:col-span-6 min-w-0 rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-6 flex flex-col">
+          <h2 className="font-serif text-[23px] sm:text-[26px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
             Working with me
           </h2>
 
-          <div className="mt-4 space-y-2.5">
+          <div className="mt-4 flex flex-col gap-2.5 flex-1">
             {WORKING_WITH_ME.map((item) => {
               const Icon = item.icon;
               const isFlipped = Boolean(flippedWorkIds[item.id]);
@@ -558,7 +555,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                   role="button"
                   tabIndex={0}
                   data-cursor="Flip"
-                  className={`flip-perspective flip-card-x h-[72px] w-full cursor-pointer focus:outline-none ${
+                  className={`flip-perspective flip-card-x min-h-[54px] flex-1 w-full cursor-pointer focus:outline-none ${
                     isFlipped ? 'is-flipped' : ''
                   }`}
                 >
@@ -575,8 +572,8 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                         </span>
                       </div>
                       <span className="rounded-lg border border-[#E5E0D5] bg-white px-2.5 py-1 text-[11px] font-medium text-[#7A756B] whitespace-nowrap shrink-0">
-                        <span className="hidden [@media(hover:hover)]:inline">Hover me</span>
-                        <span className="inline [@media(hover:hover)]:hidden">Tap me</span>
+                        <span className="hidden [@media(hover:hover)]:inline">Hover</span>
+                        <span className="inline [@media(hover:hover)]:hidden">Tap</span>
                       </span>
                     </div>
 
@@ -594,9 +591,12 @@ export function AboutView({ onNavigate }: AboutViewProps) {
         </section>
       </div>
 
-      {/* Row 2: On Rotation (YouTube API Player + Rolling Cassettes + +5px Fixed Height Buffer) */}
-      <section className="rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] px-6 pt-6 pb-[34px]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[47px]">
+      {/* Row 2: On Rotation (Full-Width Single Row) */}
+      <section
+        id="on-rotation"
+        className="scroll-mt-14 rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-6"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           <div>
             <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
               On Rotation
@@ -621,7 +621,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-6">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-5">
           {ROTATION_TRACKS.map((track) => {
             const isSelected = playingTrackId === track.id;
             const isRolling = isSelected && (ytStatus === 'playing' || ytStatus === 'loading');
@@ -658,7 +658,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
               >
                 {/* Rolling Cassette / Reel Disc */}
                 <div
-                  className={`relative h-24 w-24 sm:h-28 sm:w-28 rounded-full shadow-md border-4 border-[#1A1A18]/90 flex items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105 ${
+                  className={`relative h-24 w-24 sm:h-[104px] sm:w-[104px] rounded-full shadow-md border-4 border-[#1A1A18]/90 flex items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105 ${
                     isRolling ? 'animate-vinyl-spin ring-4 ring-[#2F5BFF]/25' : ''
                   }`}
                   style={{ background: track.bg }}
@@ -669,11 +669,8 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                     referrerPolicy="no-referrer"
                     className="absolute inset-0 h-full w-full object-cover opacity-90"
                   />
-                  {/* Cassette / vinyl reel rings */}
                   <div className="absolute inset-2 rounded-full border border-white/25 pointer-events-none" />
                   <div className="absolute inset-5 rounded-full border border-white/20 pointer-events-none" />
-
-                  {/* Center Cassette Hub with visible rolling teeth */}
                   <div
                     className="relative z-10 h-8 w-8 rounded-full border-2 border-[#1A1A18] flex items-center justify-center shadow-inner"
                     style={{ backgroundColor: track.accent }}
@@ -687,7 +684,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                   </div>
                 </div>
 
-                {/* Fixed-height title row so card never expands when equalizer appears */}
+                {/* Fixed-height title row */}
                 <div className="mt-3 h-[20px] flex items-center justify-center gap-1.5 w-full">
                   <span
                     className={`inline-flex items-end gap-0.5 h-3 w-3 shrink-0 transition-opacity duration-150 ${
@@ -715,7 +712,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
       {/* Row 3: Random Facts + When I'm Not Designing */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
         {/* Left Dark Card: Some Random facts about me */}
-        <section className="rounded-[24px] bg-[#081C13] p-6 sm:p-7 text-white flex flex-col justify-between min-h-[280px] shadow-[0_12px_32px_rgba(8,28,19,0.12)]">
+        <section className="rounded-[24px] bg-[#081C13] p-6 sm:p-7 text-white flex flex-col justify-between min-h-[264px] shadow-[0_12px_32px_rgba(8,28,19,0.12)]">
           <div>
             <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-white leading-tight">
               Some Random facts about me
@@ -807,7 +804,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                     onClick={() => setLightboxIdx(realIndex)}
                     data-cursor="Expand"
                     aria-label={`View photo: ${shifted.alt}`}
-                    className="relative h-[196px] w-[142px] shrink-0 overflow-hidden rounded-2xl border border-[#DFD9CC] bg-[#EAE5DA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+                    className="relative h-[188px] w-[138px] shrink-0 overflow-hidden rounded-2xl border border-[#DFD9CC] bg-[#EAE5DA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
                   >
                     <img
                       src={shifted.src}
@@ -823,7 +820,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
         </section>
       </div>
 
-      {/* Row 4: My World Tour */}
+      {/* Row 4: My World Tour (Full-Width Final Section) */}
       <section className="rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -869,7 +866,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
         <div
           ref={worldTourRef}
           onScroll={handleTourScroll}
-          className="relative mt-4 flex gap-4 overflow-x-auto pb-2 scroll-smooth snap-x snap-mandatory"
+          className="relative mt-4 flex gap-4 overflow-x-auto pb-1 scroll-smooth snap-x snap-mandatory"
         >
           {WORLD_TOUR_PASSES.map((pass, idx) => {
             const isFlipped = Boolean(flippedPasses[idx]);
@@ -896,7 +893,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                   }
                 }}
                 data-cursor={isFlipped ? 'Ticket' : 'Postcard'}
-                className={`flip-perspective flip-card-y w-[236px] h-[252px] shrink-0 snap-start cursor-pointer focus:outline-none ${
+                className={`flip-perspective flip-card-y w-[236px] h-[248px] shrink-0 snap-start cursor-pointer focus:outline-none ${
                   isFlipped ? 'is-flipped' : ''
                 }`}
               >

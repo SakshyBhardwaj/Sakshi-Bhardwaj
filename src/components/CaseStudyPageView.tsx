@@ -396,11 +396,11 @@ export function CaseStudyPageView({
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col">
+    <div className="min-h-screen w-full flex flex-col pb-24 sm:pb-28">
       {/* Compact Back & Next Case Study Navigation Bar */}
       <nav
         aria-label="Case study navigation"
-        className="sticky top-[56px] lg:top-0 z-20 flex h-[52px] items-center justify-between gap-3 border-b border-[#E8E3D8] bg-[#F7F5EF]/95 backdrop-blur-md px-4 sm:px-6"
+        className="sticky top-[36px] z-20 flex h-[52px] items-center justify-between gap-3 border-b border-[#E8E3D8] bg-[#F7F5EF]/95 backdrop-blur-md px-4 sm:px-6"
       >
         <button
           type="button"

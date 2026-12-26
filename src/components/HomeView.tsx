@@ -109,9 +109,12 @@ export function HomeView({
 
       {/* Editorial Showcase Frame */}
       <section
-        aria-label="Case studies"
-        className="animate-card-enter rounded-[24px] border border-[#E2DDD0] bg-[#EFECE4]/90 backdrop-blur-[2px] p-4 shadow-[0_12px_32px_rgba(26,26,24,0.06)]"
+        aria-label="Latest Work"
+        className="animate-card-enter rounded-[24px] border border-[#E2DDD0] bg-[#EFECE4]/90 backdrop-blur-[2px] p-4 sm:p-5 shadow-[0_12px_32px_rgba(26,26,24,0.06)]"
       >
+        <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-[#1A1A18] leading-tight mb-3.5">
+          Latest Work
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
           {HOME_CASE_STUDIES.map((study, idx) => (
             <article
@@ -145,21 +148,6 @@ export function HomeView({
                 >
                   {study.cardBlurb}
                 </p>
-
-                {study.outcomes[0] && (
-                  <div
-                    className="mt-2.5 pt-2 border-t flex items-baseline gap-1.5 text-[11.5px]"
-                    style={{ borderColor: 'rgba(26,26,24,0.10)', color: study.mutedTextColor }}
-                  >
-                    <span
-                      className="font-mono font-semibold tabular-nums"
-                      style={{ color: study.textColor }}
-                    >
-                      {study.outcomes[0].value}
-                    </span>
-                    <span className="truncate">{study.outcomes[0].label}</span>
-                  </div>
-                )}
               </div>
 
               <div className="mt-3.5">

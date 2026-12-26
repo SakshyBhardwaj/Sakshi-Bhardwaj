@@ -518,7 +518,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
           { id: 'playground', label: 'Playground', icon: Sparkles, bg: '#F97316' },
         ];
 
-        const grouped = ['Classic', 'Hills', 'Landscapes', 'Design Stories'] as const;
+        const grouped = ['Classic', 'Hills', 'Paintings', 'Design Stories'] as const;
 
         return (
           <div className="flex flex-col sm:flex-row min-h-[440px]">

@@ -8,8 +8,11 @@ export type WallpaperId =
   | 'hills'
   | 'golden-hour'
   | 'meadow'
-  | 'dusk'
-  | 'sunset'
+  | 'cliff-path'
+  | 'open-sea'
+  | 'main-street'
+  | 'river-valley'
+  | 'coastal-cove'
   | 'canvas'
   | 'swatches'
   | 'specimen'
@@ -21,7 +24,7 @@ export interface WallpaperOption {
   id: WallpaperId;
   name: string;
   subtitle?: string;
-  category: 'Classic' | 'Hills' | 'Landscapes' | 'Design Stories';
+  category: 'Classic' | 'Hills' | 'Paintings' | 'Design Stories';
   isDark?: boolean;
   style: CSSProperties;
 }
@@ -102,24 +105,60 @@ export const WALLPAPERS: WallpaperOption[] = [
     },
   },
 
-  // Landscapes
+  // Paintings
   {
-    id: 'dusk',
-    name: 'Dusk',
-    category: 'Landscapes',
-    isDark: true,
+    id: 'cliff-path',
+    name: 'Cliff path',
+    category: 'Paintings',
     style: {
-      backgroundImage:
-        'radial-gradient(110% 58% at 25% 102%, #2A1940 0%, #1D1030 42%, transparent 43%), radial-gradient(120% 62% at 82% 105%, #3E2154 0%, #2B153D 44%, transparent 45%), linear-gradient(180deg, #1E173B 0%, #603875 45%, #D67A7D 84%, #F2B588 100%)',
+      backgroundImage: 'url("/assets/aistudio/birmingham-museums-trust-wKlHsooRVbg-unsplash_785b3b56.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
     },
   },
   {
-    id: 'sunset',
-    name: 'Sunset',
-    category: 'Landscapes',
+    id: 'open-sea',
+    name: 'Open sea',
+    category: 'Paintings',
     style: {
-      backgroundImage:
-        'radial-gradient(115% 60% at 24% 102%, #47251D 0%, #2E1712 40%, transparent 41%), radial-gradient(115% 64% at 80% 105%, #6B3120 0%, #4A2014 42%, transparent 43%), linear-gradient(180deg, #52396B 0%, #C85E51 42%, #F69A52 72%, #FDE29B 100%)',
+      backgroundImage: 'url("/assets/aistudio/birmingham-museums-trust-B5evCyxk9Uo-unsplash_b8f15455.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+  },
+  {
+    id: 'main-street',
+    name: 'Main street',
+    category: 'Paintings',
+    style: {
+      backgroundImage: 'url("/assets/aistudio/boston-public-library-4yPHCb1SPR4-unsplash_2b592c11.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+  },
+  {
+    id: 'river-valley',
+    name: 'River valley',
+    category: 'Paintings',
+    style: {
+      backgroundImage: 'url("/assets/aistudio/the-metropolitan-museum-of-art-9XpO8WsYNdI-unsplash_88f8d949.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+  },
+  {
+    id: 'coastal-cove',
+    name: 'Coastal cove',
+    category: 'Paintings',
+    style: {
+      backgroundImage: 'url("/assets/aistudio/art-institute-of-chicago-AckZaYtIq3I-unsplash_bf0c2bb3.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
     },
   },
 

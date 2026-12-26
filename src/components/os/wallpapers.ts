@@ -7,8 +7,6 @@ export type WallpaperId =
   | 'black'
   | 'hills'
   | 'golden-hour'
-  | 'night-trip'
-  | 'mist'
   | 'meadow'
   | 'dusk'
   | 'sunset'
@@ -72,11 +70,13 @@ export const WALLPAPERS: WallpaperOption[] = [
   // Hills
   {
     id: 'hills',
-    name: 'Hills',
+    name: 'Painted hills',
     category: 'Hills',
     style: {
-      backgroundImage:
-        'radial-gradient(120% 70% at 22% 96%, #6AB04C 0%, #4E9434 40%, transparent 41%), radial-gradient(130% 75% at 78% 102%, #7FC358 0%, #589E39 42%, transparent 43%), linear-gradient(180deg, #4B9CEB 0%, #8FC7FA 55%, #D9EEFF 100%)',
+      backgroundImage: 'url("/assets/aistudio/dan-meyers-PB_B76Ps14Y-unsplash_38936984.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
     },
   },
   {
@@ -84,27 +84,10 @@ export const WALLPAPERS: WallpaperOption[] = [
     name: 'Golden hour',
     category: 'Hills',
     style: {
-      backgroundImage:
-        'radial-gradient(110% 60% at 15% 100%, #7C5C38 0%, #5A4125 40%, transparent 41%), radial-gradient(120% 64% at 80% 104%, #A87A3E 0%, #7A5628 42%, transparent 43%), linear-gradient(180deg, #FFAE66 0%, #FFD699 52%, #FFF3D1 100%)',
-    },
-  },
-  {
-    id: 'night-trip',
-    name: 'Night trip',
-    category: 'Hills',
-    isDark: true,
-    style: {
-      backgroundImage:
-        'radial-gradient(120% 62% at 20% 100%, #101E38 0%, #091224 44%, transparent 45%), radial-gradient(130% 66% at 82% 102%, #18294A 0%, #0D1830 46%, transparent 47%), radial-gradient(circle at 75% 22%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.12) 10%, transparent 32%), linear-gradient(180deg, #071126 0%, #162B54 62%, #29467A 100%)',
-    },
-  },
-  {
-    id: 'mist',
-    name: 'Mist',
-    category: 'Hills',
-    style: {
-      backgroundImage:
-        'radial-gradient(120% 65% at 20% 100%, #6D827E 0%, #526864 38%, transparent 39%), radial-gradient(120% 68% at 78% 102%, #8BA09B 0%, #6A807C 40%, transparent 41%), linear-gradient(180deg, #D8E2E0 0%, #EDF2F1 55%, #FFFFFF 100%)',
+      backgroundImage: 'url("/assets/aistudio/chris-barbalis-vazZtmYFgFY-unsplash_194c98b0.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
     },
   },
   {
@@ -112,8 +95,10 @@ export const WALLPAPERS: WallpaperOption[] = [
     name: 'Meadow',
     category: 'Hills',
     style: {
-      backgroundImage:
-        'radial-gradient(130% 72% at 30% 100%, #3F9E3C 0%, #2E812C 38%, transparent 39%), radial-gradient(120% 68% at 82% 102%, #59BC4B 0%, #3C9733 41%, transparent 42%), linear-gradient(180deg, #217DF0 0%, #64AEFF 50%, #D9EEFF 100%)',
+      backgroundImage: 'url("/assets/aistudio/raisa-milova-EACiHThPgjQ-unsplash_f0a1484d.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
     },
   },
 

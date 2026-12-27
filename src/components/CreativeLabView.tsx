@@ -301,9 +301,6 @@ export function CreativeLabView({
               <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
                 AI Playground
               </h1>
-              <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
-                Live interaction prototypes, tools, and experiments
-              </p>
             </div>
 
             <div className="max-w-[270px] rounded-md bg-[#FCEE84] border border-[#E4D35E] px-3.5 py-2 shadow-sm -rotate-1 text-[11.5px] leading-snug text-[#2B2610]">

@@ -51,9 +51,6 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
           <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
             My Work
           </h1>
-          <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
-            A selection of my most recent case studies
-          </p>
         </div>
 
         <div

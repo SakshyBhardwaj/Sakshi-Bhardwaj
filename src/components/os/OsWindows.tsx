@@ -478,27 +478,31 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
 
       case 'about-txt':
         return (
-          <div className="p-6 sm:p-7 flex flex-col gap-5">
-            <div className="flex items-center gap-4">
-              <img
-                src="/assets/about/sakshi_profile.jpg"
-                alt="Sakshi Bhardwaj"
-                className="h-14 w-14 rounded-full object-cover object-top border border-black/10 shrink-0"
-              />
-              <div>
-                <h2 className="text-[20px] sm:text-[22px] font-semibold tracking-tight leading-snug">
-                  Hi, you can call me Sakshi 👋
-                </h2>
-                <p className="text-[13px] text-[#6B675E] dark:text-white/65">
-                  Product designer
-                </p>
+          <div className="p-6 sm:p-8 flex flex-col justify-between gap-5 min-h-[480px] sm:min-h-[580px]">
+            <div className="flex flex-col gap-5">
+              <div className="flex items-center gap-4">
+                <img
+                  src="/assets/about/sakshi_profile.jpg"
+                  alt="Sakshi Bhardwaj"
+                  className="h-14 w-14 rounded-full object-cover object-top border border-black/10 shrink-0"
+                />
+                <div>
+                  <h2 className="text-[20px] sm:text-[22px] font-semibold tracking-tight leading-snug">
+                    Hi, you can call me Sakshi{' '}
+                    <span className="animate-wave-hand-loop select-none" aria-hidden="true">
+                      👋
+                    </span>
+                  </h2>
+                  <p className="text-[13px] text-[#6B675E] dark:text-white/65">
+                    Product designer
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-3 border-t border-black/7 dark:border-white/10 pt-4">
-              <div className="inline-block rounded-2xl bg-[#F2F1EE] dark:bg-white/10 px-4 py-2 text-[13px] text-[#2C2A25] dark:text-white/90">
-                Ask me anything below. I don&apos;t bite 🙂
-              </div>
+              <div className="space-y-3 border-t border-black/7 dark:border-white/10 pt-4">
+                <div className="inline-block rounded-2xl bg-[#F2F1EE] dark:bg-white/10 px-4 py-2 text-[13px] text-[#2C2A25] dark:text-white/90">
+                  Ask me anything below. I don&apos;t bite 🙂
+                </div>
 
               {qaHistory.map((item, idx) => (
                 <div key={idx} className="space-y-2">
@@ -537,9 +541,10 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                   Show me everything
                 </button>
               </div>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-black/7 dark:border-white/10 pt-4 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 border-t border-black/7 dark:border-white/10 pt-4 mt-auto shrink-0">
               <button
                 type="button"
                 onClick={() => openWindow('resume')}
@@ -1052,7 +1057,10 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                 className="h-[78px] w-[78px] sm:h-[88px] sm:w-[88px] rounded-full object-cover object-top ring-1 ring-black/10 dark:ring-white/15 p-0.5 bg-white dark:bg-[#23262E] shadow-xs shrink-0"
               />
               <h2 className="text-[28px] sm:text-[34px] font-medium tracking-[-0.025em] leading-[1.12] text-[#111110] dark:text-white">
-                Hi, you can call me Sakshi 👋
+                Hi, you can call me Sakshi{' '}
+                <span className="animate-wave-hand-loop select-none" aria-hidden="true">
+                  👋
+                </span>
               </h2>
             </div>
 

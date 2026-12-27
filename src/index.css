@@ -166,6 +166,23 @@
   animation: waveHand 2.2s ease-in-out 1;
 }
 
+@keyframes waveHandHi {
+  0%, 56%, 100% { transform: rotate(0deg); }
+  8% { transform: rotate(18deg); }
+  16% { transform: rotate(-10deg); }
+  24% { transform: rotate(16deg); }
+  32% { transform: rotate(-8deg); }
+  40% { transform: rotate(12deg); }
+  48% { transform: rotate(0deg); }
+}
+
+.animate-wave-hand-loop {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: waveHandHi 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
 .hover-wave:hover .wave-emoji {
   animation: waveHand 1.6s ease-in-out infinite;
 }
@@ -667,6 +684,7 @@ html.dark .bg-dotted-canvas {
   .petal-drift,
   .float-mote,
   .animate-wave-hand,
+  .animate-wave-hand-loop,
   .animate-modal-enter,
   .animate-about-marquee,
   .animate-vinyl-spin,

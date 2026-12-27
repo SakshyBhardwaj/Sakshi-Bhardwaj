@@ -2,6 +2,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Info,
   Lightbulb,
   Linkedin,
   OctagonAlert,
@@ -16,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavSectionId } from '../data/portfolioData';
 import { youtubeAudioController, YouTubePlaybackStatus } from '../lib/youtubePlayer';
 import { AnimatedLogo } from './AnimatedLogo';
+import { useOs } from './os/OsContext';
 
 interface AboutViewProps {
   onNavigate: (section: NavSectionId) => void;
@@ -281,6 +283,7 @@ const WORLD_TOUR_PASSES = [
 ];
 
 export function AboutView({ onNavigate }: AboutViewProps) {
+  const { openWindow } = useOs();
   const [flippedWorkIds, setFlippedWorkIds] = useState<Record<string, boolean>>({});
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
   const [ytStatus, setYtStatus] = useState<YouTubePlaybackStatus>('paused');
@@ -514,7 +517,17 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </div>
           </div>
 
-          <div className="mt-6 clear-both">
+          <div className="mt-6 clear-both flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => openWindow('about-txt')}
+              data-cursor="More info"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-semibold text-[#0B1F16] hover:bg-[#F4F1EA] transition-colors whitespace-nowrap"
+            >
+              <Info className="h-4 w-4" />
+              <span>More Info</span>
+            </button>
+
             <a
               href="https://www.linkedin.com/in/sakshi-bhardwaj/"
               target="_blank"

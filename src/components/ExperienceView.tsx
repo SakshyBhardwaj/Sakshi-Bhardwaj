@@ -130,9 +130,6 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
           <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
             Experience
           </h1>
-          <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
-            Where I&apos;ve been and what I&apos;ve learned along the way
-          </p>
         </div>
 
         <button

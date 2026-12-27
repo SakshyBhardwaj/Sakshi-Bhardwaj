@@ -59,7 +59,7 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
         <div
           role="tablist"
           aria-label="Filter case studies by discipline"
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex overflow-x-auto pb-1 -mx-1 px-1 sm:flex-wrap sm:overflow-visible sm:pb-0 sm:mx-0 sm:px-0 items-center gap-1.5"
         >
           {FILTERS.map((f) => {
             const isActive = activeFilter === f.id;
@@ -165,7 +165,7 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
               ? 'All Projects'
               : `${FILTERS.find((f) => f.id === activeFilter)?.label ?? 'Filtered'} Projects (${gridStudies.length})`}
           </h2>
-          <span className="text-[12.5px] text-[#757168] inline-flex items-center gap-1.5">
+          <span className="hidden sm:inline-flex text-[12.5px] text-[#757168] items-center gap-1.5">
             <Plane className="h-3.5 w-3.5 text-[#2F5BFF]" />
             <span>Opens full interactive case study</span>
           </span>

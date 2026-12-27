@@ -332,7 +332,6 @@ export function AboutView({ onNavigate }: AboutViewProps) {
   }, [lightboxIdx]);
 
   useEffect(() => {
-    void youtubeAudioController.init('yt-rotation-player');
     return () => {
       youtubeAudioController.destroy();
     };
@@ -343,15 +342,18 @@ export function AboutView({ onNavigate }: AboutViewProps) {
     setPlayingTrackId(track.id);
     setYtStatus('loading');
 
-    youtubeAudioController.play(
-      track.videoId,
-      track.startSeconds,
-      (status) => {
-        if (activeTrackRef.current !== track.id) return;
-        setYtStatus(status);
-      },
-      fromClick,
-    );
+    void youtubeAudioController.init('yt-rotation-player').then(() => {
+      if (activeTrackRef.current !== track.id) return;
+      youtubeAudioController.play(
+        track.videoId,
+        track.startSeconds,
+        (status) => {
+          if (activeTrackRef.current !== track.id) return;
+          setYtStatus(status);
+        },
+        fromClick,
+      );
+    });
   };
 
   const stopTrackPlayback = () => {
@@ -555,31 +557,31 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                   role="button"
                   tabIndex={0}
                   data-cursor="Flip"
-                  className={`flip-perspective flip-card-x min-h-[54px] flex-1 w-full cursor-pointer focus:outline-none ${
+                  className={`flip-perspective flip-card-x min-h-[68px] sm:min-h-[58px] flex-1 w-full cursor-pointer focus:outline-none ${
                     isFlipped ? 'is-flipped' : ''
                   }`}
                 >
                   <div className="flip-card-inner h-full w-full">
                     {/* Front Face */}
-                    <div className="flip-face absolute inset-0 rounded-2xl border border-[#EAE5DA] bg-[#FAF8F4] px-4 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
+                    <div className="flip-face absolute inset-0 rounded-2xl border border-[#EAE5DA] bg-[#FAF8F4] px-3.5 sm:px-4 flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                         <Icon
                           className="h-4 w-4 shrink-0"
                           style={{ color: item.iconColor }}
                         />
-                        <span className="text-[13.5px] font-medium text-[#1A1A18] truncate">
+                        <span className="text-[13px] sm:text-[13.5px] font-medium text-[#1A1A18] truncate">
                           {item.title}
                         </span>
                       </div>
-                      <span className="rounded-lg border border-[#E5E0D5] bg-white px-2.5 py-1 text-[11px] font-medium text-[#7A756B] whitespace-nowrap shrink-0">
+                      <span className="rounded-lg border border-[#E5E0D5] bg-white px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11px] font-medium text-[#7A756B] whitespace-nowrap shrink-0">
                         <span className="hidden [@media(hover:hover)]:inline">Hover</span>
                         <span className="inline [@media(hover:hover)]:hidden">Tap</span>
                       </span>
                     </div>
 
                     {/* Back Face */}
-                    <div className="flip-face flip-face-back-x absolute inset-0 rounded-2xl bg-[#081C13] px-5 flex items-center shadow-md">
-                      <p className="text-[12.5px] sm:text-[13px] leading-snug text-white/95 line-clamp-2">
+                    <div className="flip-face flip-face-back-x absolute inset-0 rounded-2xl bg-[#081C13] px-4 sm:px-5 flex items-center shadow-md">
+                      <p className="text-[11.5px] sm:text-[13px] leading-snug text-white/95 line-clamp-3 sm:line-clamp-2">
                         {item.quote}
                       </p>
                     </div>
@@ -666,6 +668,8 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                   <img
                     src={thumbUrl}
                     alt={`${track.title} artwork`}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="absolute inset-0 h-full w-full object-cover opacity-90"
                   />
@@ -809,6 +813,8 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                     <img
                       src={shifted.src}
                       alt={shifted.alt}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                     />
@@ -893,7 +899,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                   }
                 }}
                 data-cursor={isFlipped ? 'Ticket' : 'Postcard'}
-                className={`flip-perspective flip-card-y w-[236px] h-[248px] shrink-0 snap-start cursor-pointer focus:outline-none ${
+                className={`flip-perspective flip-card-y w-[224px] sm:w-[236px] h-[248px] shrink-0 snap-start cursor-pointer focus:outline-none ${
                   isFlipped ? 'is-flipped' : ''
                 }`}
               >

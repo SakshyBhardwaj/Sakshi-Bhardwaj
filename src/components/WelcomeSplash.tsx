@@ -53,6 +53,8 @@ export function WelcomeSplash({ replayToken = 0, onActiveChange }: WelcomeSplash
   const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+    // Let mobile visitors land directly on the portfolio for instant first load (still replayable anytime)
+    if (window.innerWidth < 640) return false;
     try {
       return window.sessionStorage.getItem(SPLASH_SESSION_KEY) !== '1';
     } catch {
@@ -462,7 +464,7 @@ export function WelcomeSplash({ replayToken = 0, onActiveChange }: WelcomeSplash
                   </div>
 
                   {/* Mini Desktop Canvas with Left/Right Icons & Center Hero */}
-                  <div className="relative flex-1 flex items-center justify-center px-12 sm:px-20 overflow-hidden">
+                  <div className="relative flex-1 flex items-center justify-center px-5 sm:px-20 overflow-hidden">
                     {/* Mini left icons */}
                     <div className="hidden sm:flex flex-col gap-3 absolute left-4 top-5">
                       <span className="h-6 w-8 rounded-md bg-gradient-to-b from-[#72C2FF] to-[#3B9BFF] shadow-xs" />
@@ -481,10 +483,10 @@ export function WelcomeSplash({ replayToken = 0, onActiveChange }: WelcomeSplash
                       <div className="text-[11px] sm:text-[13px] font-medium text-[#141413]">
                         Sakshi Bhardwaj
                       </div>
-                      <div className="mt-1.5 text-[16px] sm:text-[23px] font-normal tracking-[-0.03em] leading-[1.15] text-[#111110]">
+                      <div className="mt-1.5 text-[15px] sm:text-[23px] font-normal tracking-[-0.03em] leading-[1.15] text-[#111110]">
                         I design calm, scalable products and lead teams that ship real impact.
                       </div>
-                      <div className="mt-3 flex items-center gap-2">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-[#0B0B0A] px-3 py-1 text-[8.5px] sm:text-[9.5px] font-medium text-white">
                           Open my work →
                         </span>

@@ -1,5 +1,5 @@
-import { Play, Search, Share2, Terminal } from 'lucide-react';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { AppWindow, Inbox, MessageSquareHeart, Play, Search, Share2, Terminal } from 'lucide-react';
+import { CSSProperties, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { NavSectionId } from '../data/portfolioData';
 import { useOs } from './os/OsContext';
 
@@ -295,9 +295,11 @@ export function DockMenu({
   onOpenPalette,
   onReplayIntro,
 }: DockMenuProps) {
-  const { prefs, openWindow } = useOs();
+  const { prefs, windows, openWindow, focusWindow } = useOs();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [hoveredMinId, setHoveredMinId] = useState<string | null>(null);
   const [binOpen, setBinOpen] = useState(false);
+  const minimizedWindows = windows.filter((w) => w.minimized);
   const [isFinePointer, setIsFinePointer] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia?.('(pointer: fine)').matches ?? false;
@@ -419,7 +421,7 @@ export function DockMenu({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-16px)]"
+      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-12px)]"
     >
       {/* Extras Popover anchored cleanly above Trash icon */}
       {binOpen && (
@@ -434,6 +436,30 @@ export function DockMenu({
             </div>
           </div>
           <div className="pt-1.5 space-y-0.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBinOpen(false);
+                openWindow('guestbook');
+              }}
+              className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#2C2A25] hover:bg-[#2F5BFF] hover:text-white transition-colors"
+            >
+              <MessageSquareHeart className="h-3.5 w-3.5 opacity-80" />
+              <span>Visitor guestbook</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBinOpen(false);
+                openWindow('inbox');
+              }}
+              className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#2C2A25] hover:bg-[#2F5BFF] hover:text-white transition-colors"
+            >
+              <Inbox className="h-3.5 w-3.5 opacity-80" />
+              <span>Owner inbox</span>
+            </button>
             <button
               type="button"
               role="menuitem"
@@ -492,7 +518,7 @@ export function DockMenu({
           setIsFinePointer(window.matchMedia?.('(pointer: fine)').matches ?? false);
         }}
         onMouseLeave={() => setHoveredIdx(null)}
-        className="flex items-end gap-1.5 sm:gap-2.5 rounded-[28px] border border-white/85 dark:border-white/15 bg-white/82 dark:bg-[#1A1C22]/78 px-2.5 sm:px-3.5 pt-2 pb-1.5 shadow-[0_12px_34px_rgba(26,26,24,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition-colors"
+        className="flex items-end gap-1 min-[400px]:gap-1.5 sm:gap-2.5 rounded-[26px] sm:rounded-[28px] border border-white/85 dark:border-white/15 bg-white/84 dark:bg-[#1A1C22]/80 px-2 sm:px-3.5 pt-2 pb-1.5 shadow-[0_12px_34px_rgba(26,26,24,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition-colors"
       >
         {items.map((item, idx) => {
           const isActive = item.activeSectionId === activeSection;
@@ -520,13 +546,14 @@ export function DockMenu({
               </span>
 
               <span
-                style={{
-                  width: `${baseIconPx}px`,
-                  height: `${baseIconPx}px`,
-                  transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
-                  transformOrigin: 'bottom center',
-                }}
-                className={`flex items-center justify-center rounded-[12px] overflow-hidden transition-transform duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                style={
+                  {
+                    '--dock-icon': `${baseIconPx}px`,
+                    transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
+                    transformOrigin: 'bottom center',
+                  } as CSSProperties
+                }
+                className={`flex h-[36px] w-[36px] min-[390px]:h-[41px] min-[390px]:w-[41px] sm:h-[var(--dock-icon)] sm:w-[var(--dock-icon)] items-center justify-center rounded-[11px] sm:rounded-[12px] overflow-hidden transition-transform duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   item.id === 'bin' ? '' : 'shadow-[0_3px_10px_rgba(26,26,24,0.12)]'
                 }`}
               >
@@ -550,7 +577,7 @@ export function DockMenu({
               {item.dividerBefore && (
                 <div
                   aria-hidden="true"
-                  className="mr-1.5 sm:mr-2.5 mb-2 h-8 sm:h-9 w-px bg-[#1A1A18]/15 shrink-0"
+                  className="mr-1 min-[400px]:mr-1.5 sm:mr-2.5 mb-2 h-7 sm:h-9 w-px bg-[#1A1A18]/15 dark:bg-white/18 shrink-0"
                 />
               )}
 
@@ -582,7 +609,77 @@ export function DockMenu({
             </div>
           );
         })}
+        {/* Minimized window restore pills (desktop inline inside dock) */}
+        {minimizedWindows.length > 0 && (
+          <div className="hidden sm:flex items-end gap-1.5 pl-1 shrink-0">
+            <div
+              aria-hidden="true"
+              className="mr-0.5 mb-2 h-9 w-px bg-[#1A1A18]/15 dark:bg-white/20 shrink-0"
+            />
+            {minimizedWindows.map((win) => {
+              const baseIconPx = Math.min(56, Math.max(38, iconPx));
+              const isMinHovered = hoveredMinId === win.id;
+              return (
+                <button
+                  key={win.id}
+                  type="button"
+                  onClick={() => focusWindow(win.id)}
+                  onMouseEnter={() => setHoveredMinId(win.id)}
+                  onMouseLeave={() => setHoveredMinId(null)}
+                  aria-label={`Restore ${win.title}`}
+                  data-cursor={`Restore ${win.title}`}
+                  className="relative flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] rounded-[12px] animate-pill-slide"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ bottom: `${baseIconPx + 20}px` }}
+                    className={`pointer-events-none hidden [@media(hover:hover)]:block absolute left-1/2 -translate-x-1/2 rounded-lg bg-[#1A1A18] dark:bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#FAF8F4] dark:text-[#1A1A18] shadow-[0_6px_16px_rgba(0,0,0,0.2)] whitespace-nowrap transition-all duration-150 ${
+                      isMinHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5'
+                    }`}
+                  >
+                    {win.title}
+                    <span
+                      aria-hidden="true"
+                      className="block absolute left-1/2 -bottom-[3px] h-2 w-2 -translate-x-1/2 rotate-45 bg-[#1A1A18] dark:bg-white"
+                    />
+                  </span>
+                  <span
+                    style={{ width: `${baseIconPx}px`, height: `${baseIconPx}px` }}
+                    className="flex flex-col items-center justify-center rounded-[12px] border border-black/10 dark:border-white/20 bg-white/95 dark:bg-[#2A2D36]/95 text-[#1A1A18] dark:text-white shadow-[0_3px_10px_rgba(26,26,24,0.14)] transition-transform duration-150 hover:-translate-y-1.5 hover:scale-110"
+                  >
+                    <AppWindow className="h-4 w-4 text-[var(--os-accent)]" />
+                    <span className="mt-0.5 max-w-[34px] truncate text-[7px] font-semibold tracking-tight opacity-75">
+                      {win.title.replace(/^_|\.txt$|\.pdf$/g, '')}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 h-1 w-1 rounded-full bg-[var(--os-accent)]"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
       </nav>
+
+      {/* Mobile minimized window restore pills floating cleanly above the dock */}
+      {minimizedWindows.length > 0 && (
+        <div className="sm:hidden absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 flex max-w-[calc(100vw-24px)] items-center gap-1.5 overflow-x-auto px-1">
+          {minimizedWindows.map((win) => (
+            <button
+              key={win.id}
+              type="button"
+              onClick={() => focusWindow(win.id)}
+              aria-label={`Restore ${win.title}`}
+              className="animate-pill-slide inline-flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/18 bg-white/92 dark:bg-[#1E2128]/92 px-3 py-1.5 text-[11.5px] font-medium text-[#1A1A18] dark:text-white shadow-md backdrop-blur-xl whitespace-nowrap shrink-0"
+            >
+              <AppWindow className="h-3.5 w-3.5 text-[var(--os-accent)] shrink-0" />
+              <span className="max-w-[120px] truncate">{win.title}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

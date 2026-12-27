@@ -26,7 +26,9 @@ export interface WallpaperOption {
   subtitle?: string;
   category: 'Classic' | 'Hills' | 'Paintings' | 'Design Stories';
   isDark?: boolean;
+  isPhoto?: boolean;
   style: CSSProperties;
+  thumbStyle?: CSSProperties;
 }
 
 // Default wallpaper matching the exact warm-peach → cream → sky → periwinkle-lavender gradient in the user's screenshot
@@ -75,8 +77,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'hills',
     name: 'Painted hills',
     category: 'Hills',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/dan-meyers-PB_B76Ps14Y-unsplash_38936984.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/hills.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/hills-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -86,8 +95,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'golden-hour',
     name: 'Golden hour',
     category: 'Hills',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/chris-barbalis-vazZtmYFgFY-unsplash_194c98b0.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/golden-hour.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/golden-hour-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -97,8 +113,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'meadow',
     name: 'Meadow',
     category: 'Hills',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/raisa-milova-EACiHThPgjQ-unsplash_f0a1484d.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/meadow.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/meadow-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -110,8 +133,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'cliff-path',
     name: 'Cliff path',
     category: 'Paintings',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/birmingham-museums-trust-wKlHsooRVbg-unsplash_785b3b56.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/cliff-path.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/cliff-path-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -121,8 +151,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'open-sea',
     name: 'Open sea',
     category: 'Paintings',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/birmingham-museums-trust-B5evCyxk9Uo-unsplash_b8f15455.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/open-sea.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/open-sea-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -132,8 +169,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'main-street',
     name: 'Main street',
     category: 'Paintings',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/boston-public-library-4yPHCb1SPR4-unsplash_2b592c11.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/main-street.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/main-street-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -143,8 +187,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'river-valley',
     name: 'River valley',
     category: 'Paintings',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/the-metropolitan-museum-of-art-9XpO8WsYNdI-unsplash_88f8d949.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/river-valley.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/river-valley-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -154,8 +205,15 @@ export const WALLPAPERS: WallpaperOption[] = [
     id: 'coastal-cove',
     name: 'Coastal cove',
     category: 'Paintings',
+    isPhoto: true,
     style: {
-      backgroundImage: 'url("/assets/aistudio/art-institute-of-chicago-AckZaYtIq3I-unsplash_bf0c2bb3.jpg")',
+      backgroundImage: 'url("/assets/wallpapers/coastal-cove.webp")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    },
+    thumbStyle: {
+      backgroundImage: 'url("/assets/wallpapers/coastal-cove-thumb.webp")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -254,17 +312,23 @@ export const CURSOR_COLORS = [
 export function getWallpaperStyle(
   id: WallpaperId,
   customDataUrl: string | null,
-): { style: CSSProperties; isDark: boolean } {
+): { style: CSSProperties; isDark: boolean; isPhoto: boolean } {
   if (id === 'custom' && customDataUrl) {
     return {
       isDark: false,
+      isPhoto: true,
       style: {
         backgroundImage: `url("${customDataUrl}")`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
       },
     };
   }
   const found = WALLPAPERS.find((w) => w.id === id) ?? WALLPAPERS[0];
-  return { style: found.style, isDark: Boolean(found.isDark) };
+  return {
+    style: found.style,
+    isDark: Boolean(found.isDark),
+    isPhoto: Boolean(found.isPhoto),
+  };
 }

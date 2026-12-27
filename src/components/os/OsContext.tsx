@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { WallpaperId } from './wallpapers';
 
 export type OsWindowId =
@@ -8,7 +8,9 @@ export type OsWindowId =
   | 'mail'
   | 'settings'
   | 'summary'
-  | 'help';
+  | 'help'
+  | 'guestbook'
+  | 'inbox';
 
 export type SettingsTabId = 'wallpaper' | 'appearance' | 'dock' | 'playground';
 
@@ -25,6 +27,7 @@ export interface OsPreferences {
   cursorName: string;
   cursorColor: string;
   nightShift: boolean;
+  showStickyNote: boolean;
 }
 
 const DEFAULT_PREFS: OsPreferences = {
@@ -40,6 +43,7 @@ const DEFAULT_PREFS: OsPreferences = {
   cursorName: 'Visitor',
   cursorColor: '#7B61FF',
   nightShift: false,
+  showStickyNote: true,
 };
 
 const STORAGE_KEY = 'sakshi_os_prefs_v1';
@@ -49,6 +53,13 @@ export interface OpenWindowEntry {
   title: string;
   minimized: boolean;
   zoomed: boolean;
+  offsetX: number;
+  offsetY: number;
+  width?: number;
+  height?: number;
+  zOrder: number;
+  closing?: boolean;
+  minimizing?: boolean;
 }
 
 const WINDOW_TITLES: Record<OsWindowId, string> = {
@@ -59,6 +70,8 @@ const WINDOW_TITLES: Record<OsWindowId, string> = {
   settings: 'System Settings',
   summary: '60-second summary',
   help: 'How to use this site',
+  guestbook: 'Visitor Guestbook',
+  inbox: 'Owner Inbox',
 };
 
 interface OsContextValue {
@@ -75,6 +88,8 @@ interface OsContextValue {
   focusWindow: (id: OsWindowId) => void;
   minimizeWindow: (id?: OsWindowId) => void;
   toggleZoomWindow: (id?: OsWindowId) => void;
+  moveWindow: (id: OsWindowId, offsetX: number, offsetY: number) => void;
+  resizeWindow: (id: OsWindowId, width: number, height: number) => void;
   mailDraft: { subject: string; body: string };
   setMailDraft: (draft: { subject: string; body: string }) => void;
   locked: boolean;
@@ -104,6 +119,7 @@ export function OsProvider({
   const [tidyTick, setTidyTick] = useState(0);
   const [windows, setWindows] = useState<OpenWindowEntry[]>([]);
   const [activeWindowId, setActiveWindowId] = useState<OsWindowId | null>(null);
+  const zRef = useRef(1);
   const [settingsTab, setSettingsTab] = useState<SettingsTabId>('wallpaper');
   const [mailDraft, setMailDraft] = useState({
     subject: "Let's talk about a design role",
@@ -147,12 +163,32 @@ export function OsProvider({
           body: opts.mailBody ?? 'Hi Sakshi,\n\n',
         });
       }
+      const nextZ = ++zRef.current;
       setWindows((prev) => {
         const exists = prev.find((w) => w.id === id);
         if (exists) {
-          return prev.map((w) => (w.id === id ? { ...w, minimized: false } : w));
+          return prev.map((w) =>
+            w.id === id
+              ? { ...w, minimized: false, minimizing: false, closing: false, zOrder: nextZ }
+              : w,
+          );
         }
-        return [...prev, { id, title: WINDOW_TITLES[id], minimized: false, zoomed: false }];
+        const visibleCount = prev.filter((w) => !w.minimized && !w.closing).length;
+        const step = visibleCount % 5;
+        const cascadeX = step === 0 ? 0 : (step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * 28;
+        const cascadeY = step * 22;
+        return [
+          ...prev,
+          {
+            id,
+            title: WINDOW_TITLES[id],
+            minimized: false,
+            zoomed: false,
+            offsetX: cascadeX,
+            offsetY: cascadeY,
+            zOrder: nextZ,
+          },
+        ];
       });
       setActiveWindowId(id);
     },
@@ -161,18 +197,32 @@ export function OsProvider({
 
   const closeWindow = useCallback((id: OsWindowId) => {
     setWindows((prev) => {
-      const next = prev.filter((w) => w.id !== id);
+      const target = prev.find((w) => w.id === id);
+      if (!target || target.closing) return prev;
+      const marked = prev.map((w) => (w.id === id ? { ...w, closing: true } : w));
       setActiveWindowId((curr) => {
         if (curr !== id) return curr;
-        const visible = next.filter((w) => !w.minimized);
-        return visible.length > 0 ? visible[visible.length - 1].id : null;
+        const visible = marked
+          .filter((w) => !w.minimized && !w.closing && !w.minimizing)
+          .sort((a, b) => b.zOrder - a.zOrder);
+        return visible.length > 0 ? visible[0].id : null;
       });
-      return next;
+      return marked;
     });
+    window.setTimeout(() => {
+      setWindows((prev) => prev.filter((w) => !(w.id === id && w.closing)));
+    }, 180);
   }, []);
 
   const focusWindow = useCallback((id: OsWindowId) => {
-    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, minimized: false } : w)));
+    const nextZ = ++zRef.current;
+    setWindows((prev) =>
+      prev.map((w) =>
+        w.id === id
+          ? { ...w, minimized: false, minimizing: false, closing: false, zOrder: nextZ }
+          : w,
+      ),
+    );
     setActiveWindowId(id);
   }, []);
 
@@ -181,14 +231,25 @@ export function OsProvider({
       const id = targetId ?? activeWindowId;
       if (!id) return;
       setWindows((prev) => {
-        const next = prev.map((w) => (w.id === id ? { ...w, minimized: true } : w));
+        const target = prev.find((w) => w.id === id);
+        if (!target || target.minimized || target.minimizing) return prev;
+        const marked = prev.map((w) => (w.id === id ? { ...w, minimizing: true } : w));
         setActiveWindowId((curr) => {
           if (curr !== id) return curr;
-          const visible = next.filter((w) => !w.minimized);
-          return visible.length > 0 ? visible[visible.length - 1].id : null;
+          const visible = marked
+            .filter((w) => !w.minimized && !w.closing && !w.minimizing)
+            .sort((a, b) => b.zOrder - a.zOrder);
+          return visible.length > 0 ? visible[0].id : null;
         });
-        return next;
+        return marked;
       });
+      window.setTimeout(() => {
+        setWindows((prev) =>
+          prev.map((w) =>
+            w.id === id && w.minimizing ? { ...w, minimized: true, minimizing: false } : w,
+          ),
+        );
+      }, 210);
     },
     [activeWindowId],
   );
@@ -197,13 +258,30 @@ export function OsProvider({
     (targetId?: OsWindowId) => {
       const id = targetId ?? activeWindowId;
       if (!id) return;
+      const nextZ = ++zRef.current;
       setWindows((prev) =>
-        prev.map((w) => (w.id === id ? { ...w, zoomed: !w.zoomed, minimized: false } : w)),
+        prev.map((w) =>
+          w.id === id
+            ? { ...w, zoomed: !w.zoomed, minimized: false, minimizing: false, zOrder: nextZ }
+            : w,
+        ),
       );
       setActiveWindowId(id);
     },
     [activeWindowId],
   );
+
+  const moveWindow = useCallback((id: OsWindowId, offsetX: number, offsetY: number) => {
+    setWindows((prev) =>
+      prev.map((w) => (w.id === id ? { ...w, offsetX, offsetY } : w)),
+    );
+  }, []);
+
+  const resizeWindow = useCallback((id: OsWindowId, width: number, height: number) => {
+    setWindows((prev) =>
+      prev.map((w) => (w.id === id ? { ...w, width, height } : w)),
+    );
+  }, []);
 
   return (
     <OsContext.Provider
@@ -221,6 +299,8 @@ export function OsProvider({
         focusWindow,
         minimizeWindow,
         toggleZoomWindow,
+        moveWindow,
+        resizeWindow,
         mailDraft,
         setMailDraft,
         locked,

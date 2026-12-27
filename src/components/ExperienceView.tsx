@@ -205,11 +205,11 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
         </aside>
 
         {/* Right: Expandable Timeline */}
-        <div className="relative pl-7 space-y-3">
+        <div className="relative pl-6 sm:pl-7 space-y-3">
           {/* Vertical Spine */}
           <div
             aria-hidden="true"
-            className="absolute left-[10px] top-7 bottom-7 w-[1.5px] bg-[#E3DDD0]"
+            className="absolute left-[8px] sm:left-[10px] top-7 bottom-7 w-[1.5px] bg-[#E3DDD0]"
           />
 
           {EXPERIENCE_COMPANIES.map((exp, idx) => {
@@ -221,7 +221,7 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
                 {/* Timeline Indicator Dot */}
                 <span
                   aria-hidden="true"
-                  className={`absolute -left-[25px] top-6 z-10 h-3 w-3 rounded-full transition-all duration-150 ${
+                  className={`absolute -left-[21px] sm:-left-[25px] top-6 z-10 h-3 w-3 rounded-full transition-all duration-150 ${
                     isFirst || isOpen
                       ? 'bg-[#2F5BFF] ring-4 ring-[#2F5BFF]/18'
                       : 'bg-[#FAF8F4] border-2 border-[#D2CBB9]'
@@ -310,25 +310,25 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
           aria-modal="true"
           aria-label="Sakshi Bhardwaj Resume"
           onClick={() => setResumeOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0B1F16]/55 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0B1F16]/55 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-enter w-full max-w-[780px] max-h-[88vh] flex flex-col rounded-[26px] border border-[#E4DFD3] bg-[#F7F5EF] shadow-2xl overflow-hidden"
+            className="animate-modal-enter w-full max-w-[780px] max-h-[88dvh] flex flex-col rounded-[22px] sm:rounded-[26px] border border-[#E4DFD3] bg-[#F7F5EF] shadow-2xl overflow-hidden"
           >
             {/* Modal Top Bar */}
-            <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-[#E6E1D6] bg-[#FAF8F4]">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[#2F5BFF]" />
-                <span className="text-[14px] font-semibold text-[#1A1A18]">Resume</span>
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#E6E1D6] bg-[#FAF8F4]">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="h-4 w-4 text-[#2F5BFF] shrink-0" />
+                <span className="text-[14px] font-semibold text-[#1A1A18] truncate">Resume</span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handlePrintResumePdf}
                   data-cursor="Save PDF"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F5BFF] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1F47D9] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F5BFF] px-3 sm:px-3.5 py-1.5 text-[12px] sm:text-[12.5px] font-semibold text-white hover:bg-[#1F47D9] transition-colors whitespace-nowrap"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Save / Print PDF</span>
@@ -345,8 +345,8 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
             </div>
 
             {/* Scrollable Resume Sheet */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-              <div className="rounded-2xl border border-[#E6E1D6] bg-white p-6 sm:p-8 space-y-5 shadow-xs">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
+              <div className="rounded-2xl border border-[#E6E1D6] bg-white p-4 sm:p-8 space-y-5 shadow-xs">
                 <div className="pb-4 border-b border-[#ECE8DF]">
                   <h2 className="text-[22px] font-bold tracking-tight text-[#1A1A18]">
                     Sakshi Bhardwaj
@@ -430,7 +430,7 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
             </div>
 
             {/* Bottom Action Bar */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 px-6 py-3.5 border-t border-[#E6E1D6] bg-[#FAF8F4]">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 px-4 sm:px-6 py-3 border-t border-[#E6E1D6] bg-[#FAF8F4]">
               <button
                 type="button"
                 onClick={handleCopyResumeLink}

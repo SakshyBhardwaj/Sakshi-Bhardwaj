@@ -1,13 +1,16 @@
-import { Home, Image as ImageIcon, Search, Settings } from 'lucide-react';
+import { Check, Copy, Home, Image as ImageIcon, Search, Settings } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
+import { PUBLIC_CONTACT_EMAIL } from '../lib/inquiries';
 import { useOs } from './os/OsContext';
 
 interface MenuBarProps {
+  activeSectionLabel?: string;
   onSelectSection: (section: NavSectionId) => void;
   onOpenCaseStudy: (study: CaseStudy) => void;
   onOpenPalette: () => void;
   onReplayIntro: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 type MenuId = 'os' | 'file' | 'view' | 'window' | 'help';
@@ -31,10 +34,12 @@ function formatClock(date: Date): string {
 }
 
 export function MenuBar({
+  activeSectionLabel,
   onSelectSection,
   onOpenCaseStudy,
   onOpenPalette,
   onReplayIntro,
+  onNotify,
 }: MenuBarProps) {
   const {
     prefs,
@@ -50,8 +55,20 @@ export function MenuBar({
   } = useOs();
 
   const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
+  const [emailCopied, setEmailCopied] = useState(false);
   const [clockText, setClockText] = useState(() => formatClock(new Date()));
   const navRef = useRef<HTMLElement>(null);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PUBLIC_CONTACT_EMAIL);
+      setEmailCopied(true);
+      onNotify?.(`Copied ${PUBLIC_CONTACT_EMAIL}`);
+      window.setTimeout(() => setEmailCopied(false), 2000);
+    } catch {
+      onNotify?.(PUBLIC_CONTACT_EMAIL);
+    }
+  };
 
   useEffect(() => {
     const updateClock = () => setClockText(formatClock(new Date()));
@@ -78,6 +95,10 @@ export function MenuBar({
   }, [openMenu]);
 
   const hasActiveWindow = Boolean(activeWindowId);
+  const activeWindowTitle = activeWindowId
+    ? windows.find((w) => w.id === activeWindowId)?.title
+    : undefined;
+  const liveBarTitle = activeWindowTitle ?? activeSectionLabel;
 
   const windowItems: MenuItem[] = [
     {
@@ -120,6 +141,8 @@ export function MenuBar({
               mailBody: "Hi Sakshi,\n\nI'd love to book a quick intro chat about ",
             }),
         },
+        { label: 'Copy email address', onClick: () => void handleCopyEmail() },
+        { label: 'Owner inbox...', dividerBefore: true, onClick: () => openWindow('inbox') },
         { label: 'Lock screen', dividerBefore: true, onClick: () => setLocked(true) },
         { label: 'Replay intro', onClick: onReplayIntro },
       ],
@@ -185,7 +208,12 @@ export function MenuBar({
       items: [
         { label: 'How to use this site', onClick: () => openWindow('help') },
         { label: '60-second summary', onClick: () => openWindow('summary') },
-        { label: 'Email Sakshi', onClick: () => openWindow('mail') },
+        { label: 'Visitor guestbook...', dividerBefore: true, onClick: () => openWindow('guestbook') },
+        {
+          label: prefs.showStickyNote ? 'Hide sticky note' : 'Show sticky note',
+          onClick: () => updatePref('showStickyNote', !prefs.showStickyNote),
+        },
+        { label: 'Email Sakshi', dividerBefore: true, onClick: () => openWindow('mail') },
       ],
     },
   };
@@ -193,7 +221,7 @@ export function MenuBar({
   return (
     <header
       ref={navRef}
-      className="fixed inset-x-0 top-0 z-40 flex h-9 items-center justify-between bg-white/55 dark:bg-[#121316]/72 border-b border-black/6 dark:border-white/10 px-3 sm:px-4 backdrop-blur-xl transition-colors"
+      className="fixed inset-x-0 top-0 z-40 flex h-9 items-center justify-between gap-2 bg-white/62 dark:bg-[#121316]/76 border-b border-black/6 dark:border-white/10 px-2.5 sm:px-4 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] backdrop-blur-xl transition-colors"
     >
       {/* Left: Home + Sakshi OS + File / View / Window / Help */}
       <div className="flex items-center gap-0.5 sm:gap-1 min-w-0">
@@ -283,8 +311,38 @@ export function MenuBar({
         })}
       </div>
 
-      {/* Right: Wallpaper settings, Search, Live Date & Time */}
+      {/* Live active window or page title (tablet/desktop to avoid crowding on phones) */}
+      {liveBarTitle && (
+        <div
+          aria-live="polite"
+          className="hidden md:flex items-center gap-1.5 min-w-0 max-w-[220px] lg:max-w-[280px] ml-2 px-2.5 py-1 rounded-md bg-black/[0.045] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#3A3832] dark:text-white/80"
+        >
+          <span
+            className="h-1.5 w-1.5 rounded-full shrink-0"
+            style={{ backgroundColor: activeWindowTitle ? 'var(--os-accent)' : '#16A34A' }}
+          />
+          <span className="truncate">{liveBarTitle}</span>
+        </div>
+      )}
+
+      {/* Right: Copy Email, Wallpaper settings, Search, Live Date & Time */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0 text-[#1A1A18] dark:text-white/88">
+        <button
+          type="button"
+          onClick={() => void handleCopyEmail()}
+          aria-label={`Copy email (${PUBLIC_CONTACT_EMAIL})`}
+          title={`Copy ${PUBLIC_CONTACT_EMAIL}`}
+          data-cursor="Copy email"
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1.5 text-[11.5px] font-medium hover:bg-black/6 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)]"
+        >
+          {emailCopied ? (
+            <Check className="h-3.5 w-3.5 text-[#16A34A]" />
+          ) : (
+            <Copy className="h-3.5 w-3.5" />
+          )}
+          <span className="hidden lg:inline">{emailCopied ? 'Copied' : 'Email'}</span>
+        </button>
+
         <button
           type="button"
           onClick={() => openWindow('settings', { settingsTab: 'wallpaper' })}

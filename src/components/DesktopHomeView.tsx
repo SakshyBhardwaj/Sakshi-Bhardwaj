@@ -5,6 +5,7 @@ import { useOs } from './os/OsContext';
 
 interface DesktopHomeViewProps {
   isDarkWallpaper: boolean;
+  isPhotoWallpaper?: boolean;
   onOpenCaseStudy: (study: CaseStudy) => void;
   onNavigate: (section: NavSectionId) => void;
 }
@@ -106,6 +107,7 @@ function ResumePdfGlyph() {
 
 export function DesktopHomeView({
   isDarkWallpaper,
+  isPhotoWallpaper = false,
   onOpenCaseStudy,
   onNavigate,
 }: DesktopHomeViewProps) {
@@ -301,7 +303,7 @@ export function DesktopHomeView({
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-36px)] w-full flex flex-col items-center justify-center px-6 sm:px-10 pt-10 pb-28 sm:pb-32 overflow-x-clip">
+    <div className="relative min-h-[calc(100dvh-36px)] w-full flex flex-col items-center justify-center px-4 sm:px-10 pt-6 sm:pt-10 pb-[calc(6.75rem+env(safe-area-inset-bottom))] sm:pb-32 overflow-x-clip">
       {/* Left Desktop Icon Column (md+) */}
       <div className="hidden md:flex fixed left-6 lg:left-10 top-20 z-10 flex-col gap-9 items-center">
         {leftItems.map(renderDesktopShortcut)}
@@ -312,8 +314,16 @@ export function DesktopHomeView({
         {rightItems.map(renderDesktopShortcut)}
       </div>
 
-      {/* Center Editorial Hero Copy (exact serene composition from reference screenshot) */}
-      <section className="relative z-10 w-full max-w-[660px] text-left">
+      {/* Center Editorial Hero Copy (with auto-readability frosted scrim on photo/painting wallpapers) */}
+      <section
+        className={`relative z-10 w-full max-w-[680px] text-left transition-all duration-300 ${
+          isPhotoWallpaper
+            ? isLightText
+              ? 'rounded-[24px] sm:rounded-[28px] border border-white/18 bg-[#12141A]/54 px-5 py-6 sm:px-9 sm:py-9 shadow-[0_24px_64px_rgba(0,0,0,0.34)] backdrop-blur-xl'
+              : 'rounded-[24px] sm:rounded-[28px] border border-white/65 bg-[#FAF8F4]/74 px-5 py-6 sm:px-9 sm:py-9 shadow-[0_20px_54px_rgba(20,20,18,0.16)] backdrop-blur-xl'
+            : ''
+        }`}
+      >
         <h1
           className={`text-[22px] sm:text-[26px] font-medium tracking-[-0.02em] leading-snug ${
             isLightText ? 'text-white' : 'text-[#141413]'
@@ -362,12 +372,12 @@ export function DesktopHomeView({
         </p>
 
         {/* Primary & Secondary Capsule CTAs */}
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => onNavigate('playground')}
             data-cursor="Explore"
-            className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
+            className={`w-full min-[400px]:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
               isLightText
                 ? 'bg-white text-[#111110] hover:bg-white/92 shadow-md'
                 : 'bg-[#0B0B0A] text-white hover:bg-[#232320] shadow-[0_8px_20px_rgba(11,11,10,0.18)]'
@@ -381,7 +391,7 @@ export function DesktopHomeView({
             type="button"
             onClick={() => openWindow('summary')}
             data-cursor="Summary"
-            className={`inline-flex items-center rounded-full px-6 py-3 text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
+            className={`w-full min-[400px]:w-auto inline-flex items-center justify-center rounded-full px-6 py-3 text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
               isLightText
                 ? 'bg-white/15 text-white border border-white/25 hover:bg-white/22 backdrop-blur-md'
                 : 'bg-white/88 text-[#1A1A18] border border-white hover:bg-white shadow-[0_4px_16px_rgba(26,26,24,0.06)] backdrop-blur-md'
@@ -391,9 +401,25 @@ export function DesktopHomeView({
           </button>
         </div>
 
-        {/* Mobile Desktop Shortcuts Grid (below hero on small screens) */}
-        <div className="mt-10 grid grid-cols-3 gap-y-5 gap-x-2 justify-items-center md:hidden">
+        {/* Mobile Phone-OS App Grid (clean rounded glass tiles below hero on small screens) */}
+        <div className="mt-9 grid grid-cols-3 gap-3 sm:gap-4 md:hidden">
           {shortcuts.map((item) => {
+            const tileInner = (
+              <>
+                <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[16px] bg-white/75 dark:bg-white/12 border border-white/80 dark:border-white/15 shadow-[0_6px_16px_rgba(20,20,18,0.08)] backdrop-blur-md">
+                  <span className="scale-[0.82]">{item.icon}</span>
+                </span>
+                {prefs.showIconLabels && (
+                  <span
+                    className={`text-[10.5px] font-medium text-center leading-tight max-w-[92px] line-clamp-2 ${
+                      isLightText ? 'text-white/92' : 'text-[#1F1E1C]'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                )}
+              </>
+            );
             if (item.href) {
               return (
                 <a
@@ -401,14 +427,9 @@ export function DesktopHomeView({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-1"
+                  className="flex flex-col items-center gap-1.5 py-2 rounded-2xl active:scale-95 transition-transform"
                 >
-                  <span className="scale-90">{item.icon}</span>
-                  {prefs.showIconLabels && (
-                    <span className="rounded bg-[#1A1A18]/45 px-1.5 py-0.5 text-[10px] font-medium text-white text-center leading-tight max-w-[88px]">
-                      {item.label}
-                    </span>
-                  )}
+                  {tileInner}
                 </a>
               );
             }
@@ -417,14 +438,9 @@ export function DesktopHomeView({
                 key={item.id}
                 type="button"
                 onClick={item.onActivate}
-                className="flex flex-col items-center gap-1"
+                className="flex flex-col items-center gap-1.5 py-2 rounded-2xl active:scale-95 transition-transform"
               >
-                <span className="scale-90">{item.icon}</span>
-                {prefs.showIconLabels && (
-                  <span className="rounded bg-[#1A1A18]/45 px-1.5 py-0.5 text-[10px] font-medium text-white text-center leading-tight max-w-[88px]">
-                    {item.label}
-                  </span>
-                )}
+                {tileInner}
               </button>
             );
           })}

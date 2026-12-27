@@ -14,7 +14,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import {
   DesignDayToolsPrototype,
   EvRoutePrototype,
@@ -293,7 +293,7 @@ export function CreativeLabView({
   return (
     <div className="space-y-6">
       {/* Spatial Dotted Playground Board */}
-      <section className="relative overflow-hidden rounded-[28px] border border-[#E2DDD0] bg-dotted-canvas p-5 sm:p-8 shadow-xs">
+      <section className="relative overflow-hidden rounded-[22px] sm:rounded-[28px] border border-[#E2DDD0] bg-dotted-canvas p-3.5 sm:p-8 shadow-xs">
         {/* Top Row: Playground Heading + Yellow Sticky Note + Trail Toggle */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
@@ -328,12 +328,12 @@ export function CreativeLabView({
 
         {/* Interactive Wall: Live Apps separated above UI Micro-Prototypes */}
         <div
-          className="mt-7 space-y-8 transition-transform duration-200 origin-top-center"
-          style={{ transform: `scale(${zoomLevel / 100})` }}
+          className="mt-7 space-y-8 transition-transform duration-200 origin-top-center sm:[transform:scale(var(--lab-zoom))]"
+          style={{ '--lab-zoom': zoomLevel / 100 } as CSSProperties}
         >
           {/* Group 1: Live Shipped Apps */}
           <div>
-            <div className="mb-3.5 flex items-baseline justify-between gap-2">
+            <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <h2 className="font-serif text-[20px] sm:text-[22px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
                 Live Apps
               </h2>
@@ -357,8 +357,8 @@ export function CreativeLabView({
                       }
                     }}
                     data-cursor="Try it"
-                    style={{ transform: `rotate(${cardRotations[idx % cardRotations.length]})` }}
-                    className="group cursor-pointer text-left rounded-[18px] bg-white border border-black/10 p-2.5 shadow-[0_10px_26px_rgba(26,26,24,0.08)] hover:shadow-[0_18px_36px_rgba(26,26,24,0.14)] hover:rotate-0 hover:-translate-y-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+                    style={{ '--card-rot': cardRotations[idx % cardRotations.length] } as CSSProperties}
+                    className="group cursor-pointer text-left rounded-[18px] bg-white border border-black/10 p-2.5 shadow-[0_10px_26px_rgba(26,26,24,0.08)] hover:shadow-[0_18px_36px_rgba(26,26,24,0.14)] sm:[transform:rotate(var(--card-rot))] sm:hover:rotate-0 hover:-translate-y-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
                   >
                     <div className="h-[154px] w-full rounded-[12px] overflow-hidden border border-black/6">
                       <PrototypeThumbnailPreview id={proto.id} />
@@ -391,7 +391,7 @@ export function CreativeLabView({
 
           {/* Group 2: UI Micro-Prototypes */}
           <div>
-            <div className="mb-3.5 flex items-baseline justify-between gap-2">
+            <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <h2 className="font-serif text-[20px] sm:text-[22px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
                 UI Micro-Prototypes
               </h2>
@@ -415,8 +415,8 @@ export function CreativeLabView({
                       }
                     }}
                     data-cursor="Try it"
-                    style={{ transform: `rotate(${cardRotations[idx % cardRotations.length]})` }}
-                    className="group cursor-pointer text-left rounded-[18px] bg-white border border-black/10 p-2 shadow-[0_8px_24px_rgba(26,26,24,0.06)] hover:shadow-[0_18px_36px_rgba(26,26,24,0.14)] hover:rotate-0 hover:-translate-y-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+                    style={{ '--card-rot': cardRotations[idx % cardRotations.length] } as CSSProperties}
+                    className="group cursor-pointer text-left rounded-[18px] bg-white border border-black/10 p-2 shadow-[0_8px_24px_rgba(26,26,24,0.06)] hover:shadow-[0_18px_36px_rgba(26,26,24,0.14)] sm:[transform:rotate(var(--card-rot))] sm:hover:rotate-0 hover:-translate-y-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
                   >
                     <div className="h-[146px] w-full rounded-[12px] overflow-hidden border border-black/6">
                       <PrototypeThumbnailPreview id={proto.id} />
@@ -443,7 +443,7 @@ export function CreativeLabView({
             {PLAYGROUND_PROTOTYPES.filter((p) => Boolean(p.externalUrl)).length} live apps ·{' '}
             {PLAYGROUND_PROTOTYPES.filter((p) => !p.externalUrl).length} UI studies · Click any tile to interact
           </span>
-          <div className="inline-flex items-center gap-1 rounded-full bg-white border border-black/10 px-2 py-1 shadow-xs text-[11.5px] font-medium text-[#4F4C45]">
+          <div className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white border border-black/10 px-2 py-1 shadow-xs text-[11.5px] font-medium text-[#4F4C45]">
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.max(85, z - 5))}
@@ -481,7 +481,7 @@ export function CreativeLabView({
           aria-label={activeProto.title}
         >
           {/* Top Focus Header Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/8 bg-[#FAF8F4]/90 backdrop-blur-xs px-5 sm:px-8 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/8 bg-[#FAF8F4]/90 backdrop-blur-xs px-3.5 sm:px-8 py-3">
             <div className="flex items-center gap-3 min-w-0">
               <span className="h-2 w-2 rounded-full bg-[#2F5BFF] shrink-0" />
               <span className="text-[14px] font-semibold text-[#1A1A18] truncate">
@@ -524,7 +524,7 @@ export function CreativeLabView({
               >
                 <X className="h-3.5 w-3.5" />
                 <span>Close</span>
-                <span className="rounded bg-[#ECE8DF] px-1.5 py-0.5 text-[9.5px] font-mono text-[#6B675E]">
+                <span className="hidden sm:inline rounded bg-[#ECE8DF] px-1.5 py-0.5 text-[9.5px] font-mono text-[#6B675E]">
                   Esc
                 </span>
               </button>
@@ -532,7 +532,7 @@ export function CreativeLabView({
           </div>
 
           {/* Centered Interactive Stage */}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-10 flex items-center justify-center">
+          <div className="flex-1 overflow-y-auto p-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-10 flex items-start sm:items-center justify-center">
             {activeProto.id === 'hakuna' && <HakunaPrototype />}
             {activeProto.id === 'khaata' && <KhaataPrototype />}
             {activeProto.id === 'designday' && <DesignDayToolsPrototype />}

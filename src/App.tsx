@@ -1,21 +1,38 @@
 import { Check, Copy, Share2, Terminal, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { AboutView } from './components/AboutView';
-import { CaseStudyPageView } from './components/CaseStudyPageView';
-import { CommandPalette } from './components/CommandPalette';
-import { ContactView } from './components/ContactView';
-import { CreativeLabView } from './components/CreativeLabView';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CustomCursor } from './components/CustomCursor';
 import { DesktopHomeView } from './components/DesktopHomeView';
 import { DockMenu } from './components/DockMenu';
-import { ExperienceView } from './components/ExperienceView';
 import { MenuBar } from './components/MenuBar';
+import { DesktopContextMenu } from './components/os/DesktopContextMenu';
 import { OsProvider, useOs } from './components/os/OsContext';
 import { OsOverlays } from './components/os/OsOverlays';
 import { OsWindows } from './components/os/OsWindows';
+import { StickyNoteWidget } from './components/os/StickyNoteWidget';
 import { getWallpaperStyle } from './components/os/wallpapers';
-import { PlaygroundView } from './components/PlaygroundView';
 import { WelcomeSplash } from './components/WelcomeSplash';
+
+const AboutView = lazy(() =>
+  import('./components/AboutView').then((m) => ({ default: m.AboutView })),
+);
+const CaseStudyPageView = lazy(() =>
+  import('./components/CaseStudyPageView').then((m) => ({ default: m.CaseStudyPageView })),
+);
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+const ContactView = lazy(() =>
+  import('./components/ContactView').then((m) => ({ default: m.ContactView })),
+);
+const CreativeLabView = lazy(() =>
+  import('./components/CreativeLabView').then((m) => ({ default: m.CreativeLabView })),
+);
+const ExperienceView = lazy(() =>
+  import('./components/ExperienceView').then((m) => ({ default: m.ExperienceView })),
+);
+const PlaygroundView = lazy(() =>
+  import('./components/PlaygroundView').then((m) => ({ default: m.PlaygroundView })),
+);
 import {
   CASE_STUDIES,
   CHANGELOG_RELEASES,
@@ -144,7 +161,7 @@ function AppShell({
   toastMsg: string | null;
   showToast: (msg: string) => void;
 }) {
-  const { prefs, minimizeWindow, openWindow } = useOs();
+  const { prefs, activeWindowId, closeWindow, minimizeWindow, openWindow } = useOs();
   const [activeSection, setActiveSection] = useState<NavSectionId>(
     () => parseRouteFromHash().section,
   );
@@ -161,6 +178,11 @@ function AppShell({
 
   useEffect(() => {
     const handleKeys = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditable = Boolean(
+        target &&
+          (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable),
+      );
       if (e.metaKey || e.ctrlKey) {
         const key = e.key.toLowerCase();
         if (key === 'k') {
@@ -168,6 +190,7 @@ function AppShell({
           setPaletteOpen((prev) => !prev);
           return;
         }
+        if (isEditable) return;
         if (key === 'm') {
           e.preventDefault();
           minimizeWindow();
@@ -187,14 +210,20 @@ function AppShell({
         }
       }
       if (e.key === 'Escape') {
-        setChangelogOpen(false);
-        setShareOpen(false);
-        setPaletteOpen(false);
+        if (changelogOpen || shareOpen || paletteOpen) {
+          setChangelogOpen(false);
+          setShareOpen(false);
+          setPaletteOpen(false);
+          return;
+        }
+        if (activeWindowId) {
+          closeWindow(activeWindowId);
+        }
       }
     };
     window.addEventListener('keydown', handleKeys);
     return () => window.removeEventListener('keydown', handleKeys);
-  }, [minimizeWindow, openWindow]);
+  }, [activeWindowId, changelogOpen, closeWindow, minimizeWindow, openWindow, paletteOpen, shareOpen]);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -272,12 +301,72 @@ function AppShell({
   };
 
   const wallpaperInfo = getWallpaperStyle(prefs.wallpaper, prefs.customWallpaper);
+  const wallpaperLayerRef = useRef<HTMLDivElement>(null);
+
+  // Subtle pointer-driven wallpaper parallax depth (desktop fine pointers only)
+  useEffect(() => {
+    const el = wallpaperLayerRef.current;
+    if (!el) return;
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const isFine = window.matchMedia?.('(pointer: fine)').matches;
+    if (!wallpaperInfo.isPhoto || prefersReduced || !isFine) {
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      return;
+    }
+
+    let rafId: number | null = null;
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.08;
+      curY += (targetY - curY) * 0.08;
+      el.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(1.05)`;
+      if (Math.abs(targetX - curX) > 0.05 || Math.abs(targetY - curY) > 0.05) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const handleMove = (e: MouseEvent) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * -2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * -2;
+      targetX = nx * 10;
+      targetY = ny * 8;
+      if (rafId === null) rafId = window.requestAnimationFrame(tick);
+    };
+
+    el.style.transform = 'translate3d(0, 0, 0) scale(1.05)';
+    window.addEventListener('mousemove', handleMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', handleMove);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [wallpaperInfo.isPhoto, prefs.wallpaper]);
 
   return (
-    <div
-      style={wallpaperInfo.style}
-      className="min-h-screen w-full text-[#1A1A18] dark:text-[#F4F3EE] bg-fixed bg-cover bg-center transition-[background-color] duration-300"
-    >
+    <div className="relative min-h-[100dvh] w-full text-[#1A1A18] dark:text-[#F4F3EE] overflow-x-clip">
+      {/* Dedicated Wallpaper Layer (supports smooth pointer parallax without affecting fixed children) */}
+      <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div
+          ref={wallpaperLayerRef}
+          style={wallpaperInfo.style}
+          className="h-full w-full bg-cover bg-center will-change-transform transition-[background-color] duration-300"
+        />
+        {wallpaperInfo.isPhoto && (
+          <div
+            className={`absolute inset-0 transition-colors duration-300 ${
+              prefs.darkMode
+                ? 'bg-gradient-to-b from-black/45 via-black/28 to-black/52'
+                : 'bg-gradient-to-b from-white/24 via-transparent to-black/22'
+            }`}
+          />
+        )}
+      </div>
+
       {/* Figma-to-OS intro choreography (plays once per session or on Replay Intro) */}
       <WelcomeSplash
         replayToken={replayIntroToken}
@@ -295,62 +384,93 @@ function AppShell({
 
       {/* macOS-style Top Menu Bar */}
       <MenuBar
+        activeSectionLabel={selectedStudy ? selectedStudy.title : SECTION_LABELS[activeSection]}
         onSelectSection={handleNavigate}
         onOpenCaseStudy={openStudyPage}
         onOpenPalette={() => setPaletteOpen(true)}
         onReplayIntro={() => setReplayIntroToken((t) => t + 1)}
+        onNotify={showToast}
       />
 
       {/* Main Content Canvas */}
       <main className="pt-9">
         {selectedStudy ? (
-          <div className="bg-[#FAF8F4] text-[#1A1A18] min-h-[calc(100vh-36px)]">
-            <CaseStudyPageView
-              study={selectedStudy}
-              onBackToCaseStudies={() => handleNavigate('playground')}
-              onSelectStudy={(study) => openStudyPage(study)}
-              onNotify={showToast}
-            />
+          <div className="os-page-surface bg-[#FAF8F4] dark:bg-[#111318] text-[#1A1A18] dark:text-[#F4F3EE] min-h-[calc(100dvh-36px)] transition-colors duration-300">
+            <Suspense
+              fallback={
+                <div className="flex min-h-[60dvh] items-center justify-center text-[13.5px] text-[#6B675E] dark:text-white/55">
+                  Loading case study…
+                </div>
+              }
+            >
+              <CaseStudyPageView
+                study={selectedStudy}
+                onBackToCaseStudies={() => handleNavigate('playground')}
+                onSelectStudy={(study) => openStudyPage(study)}
+                onNotify={showToast}
+              />
+            </Suspense>
           </div>
         ) : activeSection === 'home' ? (
           <DesktopHomeView
             isDarkWallpaper={wallpaperInfo.isDark}
+            isPhotoWallpaper={wallpaperInfo.isPhoto}
             onOpenCaseStudy={(study) => openStudyPage(study)}
             onNavigate={handleNavigate}
           />
         ) : activeSection === 'about' ? (
-          <div className="bg-[#FAF8F4]/92 backdrop-blur-sm text-[#1A1A18] overflow-hidden">
-            <div className="mx-auto w-full max-w-[1260px] px-4 sm:px-7 pt-5 sm:pt-6 pb-20 sm:pb-[78px]">
-              <AboutView onNavigate={handleNavigate} />
+          <div className="os-page-surface bg-[#FAF8F4]/92 dark:bg-[#101217]/94 backdrop-blur-sm text-[#1A1A18] dark:text-[#F4F3EE] overflow-hidden transition-colors duration-300">
+            <div className="mx-auto w-full max-w-[1260px] px-4 sm:px-7 pt-5 sm:pt-6 pb-28 sm:pb-[88px]">
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[55dvh] items-center justify-center text-[13.5px] text-[#6B675E] dark:text-white/55">
+                    Loading About…
+                  </div>
+                }
+              >
+                <AboutView onNavigate={handleNavigate} />
+              </Suspense>
             </div>
           </div>
         ) : (
-          <div className="min-h-[calc(100vh-36px)] bg-[#FAF8F4]/92 backdrop-blur-sm text-[#1A1A18]">
-            <div className="mx-auto max-w-[1160px] px-5 sm:px-8 lg:px-9 pt-6 sm:pt-8 pb-28 sm:pb-32">
-              {activeSection === 'playground' && (
-                <PlaygroundView
-                  onOpenCaseStudy={(study) => openStudyPage(study)}
-                />
-              )}
-              {activeSection === 'experience' && (
-                <ExperienceView
-                  onNotify={showToast}
-                  onNavigateContact={() => handleNavigate('contact')}
-                />
-              )}
-              {activeSection === 'lab' && (
-                <CreativeLabView
-                  trailEnabled={trailEnabled}
-                  onToggleTrail={() => setTrailEnabled((t) => !t)}
-                />
-              )}
-              {activeSection === 'contact' && (
-                <ContactView onNotify={showToast} />
-              )}
+          <div className="os-page-surface min-h-[calc(100dvh-36px)] bg-[#FAF8F4]/92 dark:bg-[#101217]/94 backdrop-blur-sm text-[#1A1A18] dark:text-[#F4F3EE] transition-colors duration-300">
+            <div className="mx-auto max-w-[1160px] px-4 sm:px-8 lg:px-9 pt-5 sm:pt-8 pb-28 sm:pb-32">
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[55dvh] items-center justify-center text-[13.5px] text-[#6B675E] dark:text-white/55">
+                    Loading view…
+                  </div>
+                }
+              >
+                {activeSection === 'playground' && (
+                  <PlaygroundView
+                    onOpenCaseStudy={(study) => openStudyPage(study)}
+                  />
+                )}
+                {activeSection === 'experience' && (
+                  <ExperienceView
+                    onNotify={showToast}
+                    onNavigateContact={() => handleNavigate('contact')}
+                  />
+                )}
+                {activeSection === 'lab' && (
+                  <CreativeLabView
+                    trailEnabled={trailEnabled}
+                    onToggleTrail={() => setTrailEnabled((t) => !t)}
+                  />
+                )}
+                {activeSection === 'contact' && (
+                  <ContactView onNotify={showToast} />
+                )}
+              </Suspense>
             </div>
           </div>
         )}
       </main>
+
+      {/* Desktop Right-Click Context Menu & Draggable Local Sticky Note */}
+      <DesktopContextMenu enabled={!selectedStudy && activeSection === 'home'} />
+      <StickyNoteWidget visible={!selectedStudy && activeSection === 'home'} />
 
       {/* Floating Interactive macOS Windows */}
       <OsWindows
@@ -476,15 +596,19 @@ function AppShell({
       )}
 
       {/* Quick-Jump Command Palette (Cmd/Ctrl+K) */}
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onNavigate={handleNavigate}
-        onOpenCaseStudy={openStudyPage}
-        onOpenShare={() => setShareOpen(true)}
-        onOpenChangelog={() => setChangelogOpen(true)}
-        onNotify={showToast}
-      />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onNavigate={handleNavigate}
+            onOpenCaseStudy={openStudyPage}
+            onOpenShare={() => setShareOpen(true)}
+            onOpenChangelog={() => setChangelogOpen(true)}
+            onNotify={showToast}
+          />
+        </Suspense>
+      )}
 
       {/* macOS-style Floating Bottom Dock Navigation */}
       <DockMenu
@@ -506,7 +630,7 @@ function AppShell({
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-24 right-5 sm:right-6 z-50 rounded-xl bg-[#11251B] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg border border-white/10"
+          className="fixed bottom-[max(5.75rem,calc(env(safe-area-inset-bottom)+4.75rem))] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:bottom-24 sm:right-6 z-50 max-w-[calc(100vw-24px)] rounded-xl bg-[#11251B] px-4 py-2.5 text-[12.5px] sm:text-[13px] font-medium text-white shadow-lg border border-white/10 text-center sm:text-left"
         >
           {toastMsg}
         </div>

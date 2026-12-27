@@ -1,5 +1,6 @@
 import { ArrowUpRight, Check, Coffee, Copy, Linkedin, Mail, Send } from 'lucide-react';
 import { useState } from 'react';
+import { EMAIL_PATTERN, INQUIRY_LIMITS, PUBLIC_CONTACT_EMAIL, submitInquiry } from '../lib/inquiries';
 
 interface ContactViewProps {
   onNotify: (message: string) => void;
@@ -18,10 +19,12 @@ export function ContactView({ onNotify }: ContactViewProps) {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
 
-  const myEmail = 'work.sakshibhardwaj@gmail.com';
+  const myEmail = PUBLIC_CONTACT_EMAIL;
   const emailSubject = `${selectedTopic} — Note from ${name.trim() || 'a visitor'}`;
   const emailBody = [
     `Hi Sakshi,`,
@@ -58,11 +61,37 @@ export function ContactView({ onNotify }: ContactViewProps) {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
-    setSubmitted(true);
-    onNotify('Email draft ready — open your mail app or copy the note');
+    setSubmitError(null);
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMsg = message.trim();
+    if (!cleanName || !cleanEmail || !cleanMsg) {
+      setSubmitError('Please fill in your name, email address, and message.');
+      return;
+    }
+    if (!EMAIL_PATTERN.test(cleanEmail)) {
+      setSubmitError('Please enter a valid email address.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await submitInquiry({
+        kind: 'contact',
+        name: cleanName,
+        email: cleanEmail,
+        subject: selectedTopic,
+        message: cleanMsg,
+      });
+      setSubmitted(true);
+      onNotify("Saved privately to Sakshi's inbox");
+    } catch {
+      setSubmitError('Could not save your note right now. Please try emailing directly below.');
+      onNotify('Could not save note — try email or copy instead');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -151,12 +180,12 @@ export function ContactView({ onNotify }: ContactViewProps) {
               </div>
               <div>
                 <h3 className="font-serif text-[26px] font-semibold text-[#1A1A18]">
-                  Your note is ready to send, {name}!
+                  Saved to Sakshi&apos;s inbox, {name}!
                 </h3>
                 <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-[#5D5A52]">
-                  Open your email app to send this pre-filled note to{' '}
-                  <span className="font-semibold text-[#1A1A18]">{myEmail}</span>, or copy it to
-                  paste anywhere.
+                  Your note has been saved privately for follow-up. You can also send a copy via
+                  your email app to <span className="font-semibold text-[#1A1A18]">{myEmail}</span>{' '}
+                  or copy it below.
                 </p>
               </div>
 
@@ -245,10 +274,11 @@ export function ContactView({ onNotify }: ContactViewProps) {
                     id="contact-name"
                     type="text"
                     required
+                    maxLength={INQUIRY_LIMITS.nameMax}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2.5 text-[14px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
+                    className="w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2.5 text-[16px] sm:text-[14px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
                   />
                 </div>
                 <div>
@@ -262,10 +292,11 @@ export function ContactView({ onNotify }: ContactViewProps) {
                     id="contact-email"
                     type="email"
                     required
+                    maxLength={INQUIRY_LIMITS.emailMax}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@studio.com"
-                    className="w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2.5 text-[14px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
+                    className="w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2.5 text-[16px] sm:text-[14px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
                   />
                 </div>
               </div>
@@ -281,20 +312,31 @@ export function ContactView({ onNotify }: ContactViewProps) {
                   id="contact-message"
                   rows={4}
                   required
+                  maxLength={INQUIRY_LIMITS.messageMax}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell me a little about your project, team, or question..."
-                  className="w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2.5 text-[14px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF] resize-none"
+                  className="w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2.5 text-[16px] sm:text-[14px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF] resize-none"
                 />
               </div>
 
+              {submitError && (
+                <div className="rounded-xl border border-[#DC2626]/25 bg-[#FEF2F2] px-3.5 py-2.5 text-[12.5px] text-[#991B1B] flex flex-wrap items-center justify-between gap-2">
+                  <span>{submitError}</span>
+                  <a href={mailtoHref} className="font-semibold underline underline-offset-2 whitespace-nowrap">
+                    Open email app
+                  </a>
+                </div>
+              )}
+
               <button
                 type="submit"
+                disabled={saving}
                 data-cursor="Send"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F5BFF] px-5 py-3 text-[13.5px] font-semibold text-white hover:bg-[#1F47D9] transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F5BFF] px-5 py-3 text-[13.5px] font-semibold text-white hover:bg-[#1F47D9] disabled:opacity-60 transition-colors"
               >
                 <Send className="h-4 w-4" />
-                <span>Prepare Email Note</span>
+                <span>{saving ? 'Saving note…' : 'Send Note'}</span>
               </button>
             </form>
           )}

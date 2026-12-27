@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "GuestbookNote": {
+      "title": "GuestbookNote",
+      "description": "A short public visitor note left in the Sakshi OS portfolio guestbook. Contains no PII such as email or phone.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the authenticated author.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name shown on the note.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "role": {
+          "type": "string",
+          "description": "Optional short role or studio affiliation.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "message": {
+          "type": "string",
+          "description": "Short visitor note message.",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "color": {
+          "type": "string",
+          "description": "Pastel sticky-note surface theme.",
+          "enum": ["cream", "butter", "mint", "sky", "blush"]
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Visibility flag enforced in Firestore list rules (always true for public notes)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp (request.time)."
+        }
+      },
+      "required": ["authorUid", "authorName", "message", "color", "isPublic", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Private contact message or NDA case study access request submitted by a portfolio visitor. Readable and manageable strictly by the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Type of private inquiry.",
+          "enum": ["contact", "nda"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Sender full name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Sender reply email address (PII, owner-only read).",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Topic, role, or case study title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "description": "Optional company and role (used for NDA requests).",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "studyId": {
+          "type": "string",
+          "description": "Optional referenced case study ID for NDA requests.",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "description": "Inquiry note or context message.",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "description": "Owner triage workflow state.",
+          "enum": ["new", "replied", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned submission timestamp (request.time)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server-assigned status update timestamp (request.time)."
+        }
+      },
+      "required": ["kind", "name", "email", "subject", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/guestbook_notes/{noteId}": {
+      "schema": {
+        "$ref": "GuestbookNote"
+      },
+      "description": "Public portfolio visitor guestbook notes. Anyone can read public notes; verified Google users can create notes under their own UID and delete only their own notes."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "Inquiry"
+      },
+      "description": "Private drop-box for Contact notes and NDA access requests. Anyone may create a strictly validated inquiry; only the verified owner (sakshi.s1592@gmail.com) may read, update status, or delete."
+    }
+  }
+}

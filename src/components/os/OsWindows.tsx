@@ -4,7 +4,9 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Inbox,
   Mail,
+  MessageSquareHeart,
   Monitor,
   Palette,
   Plus,
@@ -13,10 +15,17 @@ import {
   Sliders,
   Sparkles,
 } from 'lucide-react';
-import { ChangeEvent, ReactNode, useRef, useState } from 'react';
+import { ChangeEvent, CSSProperties, lazy, PointerEvent as ReactPointerEvent, ReactNode, Suspense, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, EXPERIENCE_COMPANIES, NavSectionId } from '../../data/portfolioData';
 import { OpenWindowEntry, OsWindowId, SettingsTabId, useOs } from './OsContext';
 import { ACCENT_COLORS, CURSOR_COLORS, WALLPAPERS } from './wallpapers';
+
+const GuestbookWindow = lazy(() =>
+  import('./GuestbookWindow').then((m) => ({ default: m.GuestbookWindow })),
+);
+const InboxWindow = lazy(() =>
+  import('./InboxWindow').then((m) => ({ default: m.InboxWindow })),
+);
 
 const MY_EMAIL = 'work.sakshibhardwaj@gmail.com';
 
@@ -62,23 +71,180 @@ function WindowChrome({
   titleRight?: ReactNode;
   children: ReactNode;
 }) {
-  const { closeWindow, minimizeWindow, toggleZoomWindow, focusWindow } = useOs();
+  const { closeWindow, minimizeWindow, toggleZoomWindow, focusWindow, moveWindow, resizeWindow } = useOs();
+  const [dragging, setDragging] = useState(false);
+  const [resizing, setResizing] = useState(false);
+  const winRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
+  const resizeRef = useRef<{
+    edge: 'right' | 'left' | 'bottom' | 'br' | 'bl';
+    startX: number;
+    startY: number;
+    origW: number;
+    origH: number;
+    origOffsetX: number;
+  } | null>(null);
+
+  const handleTitlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (entry.zoomed || e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button, a, input, select, textarea')) return;
+    if (window.innerWidth < 640) return;
+    focusWindow(entry.id);
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: entry.offsetX,
+      origY: entry.offsetY,
+    };
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleTitlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const state = dragRef.current;
+    if (!state) return;
+    const maxOffsetX = Math.max(120, Math.round(window.innerWidth * 0.42));
+    const minOffsetY = -Math.round(window.innerHeight * 0.08 - 44);
+    const maxOffsetY = Math.max(180, Math.round(window.innerHeight - 170));
+    const nextX = Math.max(-maxOffsetX, Math.min(maxOffsetX, state.origX + (e.clientX - state.startX)));
+    const nextY = Math.max(minOffsetY, Math.min(maxOffsetY, state.origY + (e.clientY - state.startY)));
+    moveWindow(entry.id, nextX, nextY);
+  };
+
+  const handleTitlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if already released
+    }
+  };
+
+  const startResize = (
+    edge: 'right' | 'left' | 'bottom' | 'br' | 'bl',
+    e: ReactPointerEvent<HTMLDivElement>,
+  ) => {
+    if (entry.zoomed || e.button !== 0 || window.innerWidth < 640) return;
+    e.stopPropagation();
+    const rect = winRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    focusWindow(entry.id);
+    resizeRef.current = {
+      edge,
+      startX: e.clientX,
+      startY: e.clientY,
+      origW: rect.width,
+      origH: rect.height,
+      origOffsetX: entry.offsetX,
+    };
+    setResizing(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const moveResize = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const state = resizeRef.current;
+    if (!state) return;
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+    const maxW = Math.min(1180, window.innerWidth - 36);
+    const maxH = Math.max(340, window.innerHeight - 120);
+    let nextW = state.origW;
+    let nextH = state.origH;
+    let nextOffsetX = state.origOffsetX;
+
+    if (state.edge === 'right' || state.edge === 'br') {
+      nextW = Math.max(380, Math.min(maxW, state.origW + dx));
+      nextOffsetX = state.origOffsetX + (nextW - state.origW) / 2;
+    } else if (state.edge === 'left' || state.edge === 'bl') {
+      nextW = Math.max(380, Math.min(maxW, state.origW - dx));
+      nextOffsetX = state.origOffsetX - (nextW - state.origW) / 2;
+    }
+
+    if (state.edge === 'bottom' || state.edge === 'br' || state.edge === 'bl') {
+      nextH = Math.max(280, Math.min(maxH, state.origH + dy));
+    }
+
+    resizeWindow(entry.id, Math.round(nextW), Math.round(nextH));
+    if (nextOffsetX !== state.origOffsetX) {
+      moveWindow(entry.id, Math.round(nextOffsetX), entry.offsetY);
+    }
+  };
+
+  const endResize = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!resizeRef.current) return;
+    resizeRef.current = null;
+    setResizing(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const positionStyle: CSSProperties = entry.zoomed
+    ? { zIndex: 50 + Math.min(entry.zOrder, 40) }
+    : ({
+        zIndex: 50 + Math.min(entry.zOrder, 40),
+        '--win-x': `${entry.offsetX}px`,
+        '--win-y': `${entry.offsetY}px`,
+        ...(entry.width ? { '--win-w': `${entry.width}px`, '--win-ml': `-${Math.round(entry.width / 2)}px` } : {}),
+        ...(entry.height ? { '--win-h': `${entry.height}px` } : {}),
+      } as CSSProperties);
+
+  const motionClass = entry.closing
+    ? 'animate-window-close pointer-events-none'
+    : entry.minimizing
+      ? 'animate-window-minimize pointer-events-none'
+      : 'animate-window-spring';
+
+  const customSizeClasses =
+    !entry.zoomed && (entry.width || entry.height)
+      ? `${entry.width ? 'sm:w-[var(--win-w)] sm:ml-[var(--win-ml)]' : ''} ${
+          entry.height ? 'sm:h-[var(--win-h)] sm:max-h-none' : ''
+        }`
+      : '';
 
   return (
     <div
+      ref={winRef}
       onMouseDown={() => focusWindow(entry.id)}
-      className={`animate-modal-enter fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 flex flex-col overflow-hidden rounded-[18px] border border-black/10 dark:border-white/14 bg-white/94 dark:bg-[#191B20]/94 text-[#1A1A18] dark:text-[#F4F3EE] backdrop-blur-2xl transition-all duration-200 ${
+      style={positionStyle}
+      className={`os-window-chrome ${motionClass} fixed inset-x-3 sm:inset-x-auto sm:left-1/2 flex flex-col overflow-hidden rounded-[20px] border border-black/10 dark:border-white/14 bg-white/95 dark:bg-[#191B20]/94 text-[#1A1A18] dark:text-[#F4F3EE] backdrop-blur-2xl ${
+        dragging || resizing ? '' : 'transition-[box-shadow,opacity,border-color,width,height,top,bottom] duration-200'
+      } ${
         isFocused
-          ? 'z-[55] shadow-[0_28px_72px_rgba(0,0,0,0.24)]'
-          : 'z-[50] shadow-[0_18px_42px_rgba(0,0,0,0.16)] opacity-95'
+          ? 'shadow-[0_28px_72px_rgba(0,0,0,0.24)] ring-1 ring-black/5 dark:ring-white/10'
+          : 'shadow-[0_18px_42px_rgba(0,0,0,0.16)] opacity-[0.96]'
       } ${
         entry.zoomed
-          ? 'top-11 bottom-24 sm:w-[92vw] sm:max-w-[1180px]'
-          : `top-[64px] sm:top-[8vh] max-h-[calc(100vh-150px)] ${defaultSizeClass}`
+          ? 'top-11 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] sm:w-[92vw] sm:max-w-[1180px] sm:-translate-x-1/2'
+          : `top-[48px] sm:top-[8vh] max-h-[calc(100dvh-146px-env(safe-area-inset-bottom))] sm:[transform:translate3d(var(--win-x,0px),var(--win-y,0px),0)] ${
+              entry.width ? '' : defaultSizeClass
+            } ${customSizeClasses}`
       }`}
     >
-      {/* macOS Titlebar */}
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-black/7 dark:border-white/10 bg-[#F7F6F3]/85 dark:bg-[#21242B]/85 px-4 select-none">
+      {/* macOS Draggable Titlebar */}
+      <div
+        onPointerDown={handleTitlePointerDown}
+        onPointerMove={handleTitlePointerMove}
+        onPointerUp={handleTitlePointerUp}
+        onDoubleClick={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('button, a')) return;
+          toggleZoomWindow(entry.id);
+        }}
+        className={`flex h-11 shrink-0 items-center justify-between border-b border-black/7 dark:border-white/10 bg-[#F7F6F3]/88 dark:bg-[#21242B]/88 px-4 select-none ${
+          entry.zoomed ? 'cursor-default' : dragging ? 'sm:cursor-grabbing' : 'sm:cursor-grab'
+        }`}
+      >
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -110,7 +276,9 @@ function WindowChrome({
         </div>
 
         <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#3A3832] dark:text-white/85 truncate px-2">
-          {entry.id === 'summary' && <FileText className="h-3.5 w-3.5 text-[#7A756B] shrink-0" />}
+          {entry.id === 'summary' && <FileText className="h-3.5 w-3.5 text-[#7A756B] dark:text-white/50 shrink-0" />}
+          {entry.id === 'guestbook' && <MessageSquareHeart className="h-3.5 w-3.5 text-[var(--os-accent)] shrink-0" />}
+          {entry.id === 'inbox' && <Inbox className="h-3.5 w-3.5 text-[var(--os-accent)] shrink-0" />}
           <span className="truncate">{entry.title}</span>
         </span>
 
@@ -119,6 +287,47 @@ function WindowChrome({
 
       {/* Window Body */}
       <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+
+      {/* Desktop Edge & Corner Resize Handles */}
+      {!entry.zoomed && (
+        <>
+          <div
+            onPointerDown={(e) => startResize('right', e)}
+            onPointerMove={moveResize}
+            onPointerUp={endResize}
+            aria-hidden="true"
+            className="hidden sm:block absolute top-11 bottom-3 right-0 w-1.5 cursor-ew-resize"
+          />
+          <div
+            onPointerDown={(e) => startResize('left', e)}
+            onPointerMove={moveResize}
+            onPointerUp={endResize}
+            aria-hidden="true"
+            className="hidden sm:block absolute top-11 bottom-3 left-0 w-1.5 cursor-ew-resize"
+          />
+          <div
+            onPointerDown={(e) => startResize('bottom', e)}
+            onPointerMove={moveResize}
+            onPointerUp={endResize}
+            aria-hidden="true"
+            className="hidden sm:block absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize"
+          />
+          <div
+            onPointerDown={(e) => startResize('br', e)}
+            onPointerMove={moveResize}
+            onPointerUp={endResize}
+            aria-hidden="true"
+            className="hidden sm:block absolute bottom-0 right-0 h-3.5 w-3.5 cursor-nwse-resize"
+          />
+          <div
+            onPointerDown={(e) => startResize('bl', e)}
+            onPointerMove={moveResize}
+            onPointerUp={endResize}
+            aria-hidden="true"
+            className="hidden sm:block absolute bottom-0 left-0 h-3.5 w-3.5 cursor-nesw-resize"
+          />
+        </>
+      )}
     </div>
   );
 }
@@ -573,7 +782,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                               className="group text-left focus:outline-none"
                             >
                               <div
-                                style={w.style}
+                                style={w.thumbStyle ?? w.style}
                                 className={`h-16 w-full rounded-xl border transition-all ${
                                   selected
                                     ? 'ring-2 ring-offset-2 ring-[var(--os-accent)] border-transparent'
@@ -1103,7 +1312,13 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                 <span className="font-mono text-[11.5px] text-[var(--os-accent)] font-semibold w-12 shrink-0">
                   ⌘M
                 </span>
-                <span>Minimize the active window — restore it anytime from the Window menu.</span>
+                <span>Minimize the active window — restore it anytime from the dock or Window menu.</span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="font-mono text-[11.5px] text-[var(--os-accent)] font-semibold w-12 shrink-0">
+                  ⌘O / N
+                </span>
+                <span>Jump to Case Studies (⌘O), start a new note (⌘N), or press Esc to close a window.</span>
               </li>
               <li className="flex gap-2.5">
                 <span className="font-mono text-[11.5px] text-[var(--os-accent)] font-semibold w-12 shrink-0">
@@ -1114,6 +1329,32 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
             </ul>
           </div>
         );
+
+      case 'guestbook':
+        return (
+          <Suspense
+            fallback={
+              <div className="p-8 text-center text-[13px] text-[#6B675E] dark:text-white/55">
+                Loading guestbook…
+              </div>
+            }
+          >
+            <GuestbookWindow onNotify={onNotify} />
+          </Suspense>
+        );
+
+      case 'inbox':
+        return (
+          <Suspense
+            fallback={
+              <div className="p-8 text-center text-[13px] text-[#6B675E] dark:text-white/55">
+                Loading inbox…
+              </div>
+            }
+          >
+            <InboxWindow onNotify={onNotify} />
+          </Suspense>
+        );
     }
   };
 
@@ -1121,13 +1362,15 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
     <>
       {visibleWindows.map((entry) => {
         const sizeMap: Record<OsWindowId, string> = {
-          'about-os': 'sm:w-[540px]',
-          'about-txt': 'sm:w-[600px]',
-          resume: 'sm:w-[760px]',
-          mail: 'sm:w-[600px]',
-          settings: 'sm:w-[760px]',
-          summary: 'sm:w-[660px]',
-          help: 'sm:w-[500px]',
+          'about-os': 'sm:w-[540px] sm:-ml-[270px]',
+          'about-txt': 'sm:w-[600px] sm:-ml-[300px]',
+          resume: 'sm:w-[760px] sm:-ml-[380px]',
+          mail: 'sm:w-[600px] sm:-ml-[300px]',
+          settings: 'sm:w-[760px] sm:-ml-[380px]',
+          summary: 'sm:w-[660px] sm:-ml-[330px]',
+          help: 'sm:w-[500px] sm:-ml-[250px]',
+          guestbook: 'sm:w-[680px] sm:-ml-[340px]',
+          inbox: 'sm:w-[760px] sm:-ml-[380px]',
         };
 
         return (

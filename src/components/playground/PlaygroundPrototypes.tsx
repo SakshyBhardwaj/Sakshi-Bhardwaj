@@ -433,7 +433,7 @@ export function VoiceCapturePrototype() {
   };
 
   return (
-    <div className="w-[332px] sm:w-[356px] rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] p-5 flex flex-col justify-between min-h-[510px]">
+    <div className="w-full max-w-[332px] sm:max-w-[356px] rounded-[28px] sm:rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] p-4 sm:p-5 flex flex-col justify-between min-h-[480px] sm:min-h-[510px]">
       <div>
         {/* Header */}
         <div className="flex items-start justify-between">
@@ -997,7 +997,7 @@ export function FriendPayPrototype() {
   });
 
   return (
-    <div className="w-[332px] sm:w-[356px] rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] p-5 flex flex-col justify-between min-h-[510px]">
+    <div className="w-full max-w-[332px] sm:max-w-[356px] rounded-[28px] sm:rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] p-4 sm:p-5 flex flex-col justify-between min-h-[480px] sm:min-h-[510px]">
       {/* Recipient & Transfer Path Header */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -1265,7 +1265,7 @@ export function PullRefreshPrototype() {
   const unreadCount = articles.filter((a) => !a.read).length;
 
   return (
-    <div className="w-[332px] sm:w-[356px] rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] p-5 flex flex-col min-h-[510px]">
+    <div className="w-full max-w-[332px] sm:max-w-[356px] rounded-[28px] sm:rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] p-4 sm:p-5 flex flex-col min-h-[480px] sm:min-h-[510px]">
       <div className="text-[10.5px] text-[#8C877C]">Tuesday, 29 September</div>
       <div className="mt-1 flex items-center justify-between">
         <h3 className="font-serif text-[26px] font-semibold text-[#1A1A18] leading-none">
@@ -1409,7 +1409,7 @@ export function StayPickerPrototype() {
   };
 
   return (
-    <div className="w-[338px] sm:w-[366px] rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] overflow-hidden flex flex-col min-h-[510px]">
+    <div className="w-full max-w-[338px] sm:max-w-[366px] rounded-[28px] sm:rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] overflow-hidden flex flex-col min-h-[480px] sm:min-h-[510px]">
       {/* Heritage Villa Hero */}
       <div className="relative h-28 bg-gradient-to-br from-[#2B3D32] via-[#405646] to-[#74654A] p-4 flex flex-col justify-end text-white">
         <div className="flex items-end justify-between">
@@ -1641,7 +1641,7 @@ export function EvRoutePrototype() {
   }, [navActive, rerouted]);
 
   return (
-    <div className="w-[338px] sm:w-[376px] rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] overflow-hidden flex flex-col min-h-[510px]">
+    <div className="w-full max-w-[338px] sm:max-w-[376px] rounded-[28px] sm:rounded-[34px] bg-[#FBF9F4] border border-black/10 shadow-[0_24px_60px_rgba(26,26,24,0.14)] overflow-hidden flex flex-col min-h-[480px] sm:min-h-[510px]">
       {/* Map Area */}
       <div className="relative h-[220px] bg-[#EDE9DF] p-4 flex flex-col justify-between overflow-hidden">
         <div className="relative z-10 flex items-start justify-between">

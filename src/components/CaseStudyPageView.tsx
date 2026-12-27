@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CASE_STUDIES, CaseStudy } from '../data/portfolioData';
+import { EMAIL_PATTERN, INQUIRY_LIMITS, PUBLIC_CONTACT_EMAIL, submitInquiry } from '../lib/inquiries';
+import { useOs } from './os/OsContext';
 
-const REQUEST_EMAIL = 'work.sakshibhardwaj@gmail.com';
+const REQUEST_EMAIL = PUBLIC_CONTACT_EMAIL;
 
 const RYANAIR_IMAGE_MAP: Record<string, string> = {
   'img/desk-home.jpg': '/assets/aistudio/desk-home_303470a9.jpg',
@@ -199,6 +201,46 @@ const FENNEL_THEME_OVERRIDE = `
 </style>
 `;
 
+const DARK_IFRAME_OVERRIDE = `
+<style id="sakshi-dark-override">
+  :root,
+  html,
+  body {
+    color-scheme: dark !important;
+    --bg: #111318 !important;
+    --bg2: #171B22 !important;
+    --card: #1B2029 !important;
+    --surf: #1B2029 !important;
+    --surface: #1B2029 !important;
+    --ink: #F2F1EC !important;
+    --text: #F2F1EC !important;
+    --muted: rgba(242, 241, 236, 0.72) !important;
+    --line: rgba(255, 255, 255, 0.12) !important;
+    --border: rgba(255, 255, 255, 0.12) !important;
+    background-color: #111318 !important;
+    color: #F2F1EC !important;
+  }
+  body :is(section, header, footer, main, nav, article, aside, .sec, .hero, .wrap, .band) {
+    background-color: #111318 !important;
+    color: #F2F1EC !important;
+  }
+  body :is(.card, .panel, .box, .tile, .kpi, .stat, .metric, .quote, .step, .chip, .pill, .callout, .tbl, table, tr, td, th) {
+    background-color: #191D25 !important;
+    color: #F2F1EC !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  body :is(h1, h2, h3, h4, h5, h6, strong, b) {
+    color: #F7F6F1 !important;
+  }
+  body :is(p, li, span, td, small, figcaption) {
+    color: rgba(242, 241, 236, 0.84) !important;
+  }
+  body img {
+    filter: brightness(0.92) contrast(1.03);
+  }
+</style>
+`;
+
 const RYANAIR_CLEAN_OVERRIDE = `
 <style>
   .hdr,
@@ -230,9 +272,31 @@ export function CaseStudyPageView({
   onSelectStudy,
   onNotify,
 }: CaseStudyPageViewProps) {
+  const { prefs } = useOs();
+  const isDark = prefs.darkMode;
   const currentIdx = CASE_STUDIES.findIndex((c) => c.id === study.id);
+  const prevStudy =
+    CASE_STUDIES[((currentIdx >= 0 ? currentIdx : 0) - 1 + CASE_STUDIES.length) % CASE_STUDIES.length];
   const nextStudy =
     CASE_STUDIES[(currentIdx >= 0 ? currentIdx + 1 : 0) % CASE_STUDIES.length];
+
+  // Keyboard Left/Right navigation between case studies
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        onSelectStudy(nextStudy);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        onSelectStudy(prevStudy);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [nextStudy, prevStudy, onSelectStudy]);
 
   // Neo interactive state
   const [neoQuery, setNeoQuery] = useState('');
@@ -245,6 +309,8 @@ export function CaseStudyPageView({
   const [reqCompany, setReqCompany] = useState('');
   const [reqNote, setReqNote] = useState('');
   const [reqSubmitted, setReqSubmitted] = useState(false);
+  const [reqSaving, setReqSaving] = useState(false);
+  const [reqError, setReqError] = useState<string | null>(null);
   const [reqCopied, setReqCopied] = useState(false);
 
   // Patched iframe sources
@@ -263,10 +329,11 @@ export function CaseStudyPageView({
         for (const [from, to] of FENNEL_COLOR_REPLACEMENTS) {
           patched = patched.split(from).join(to);
         }
-        // Force light scheme & inject warm website theme overrides
+        const themeAttr = isDark ? 'dark' : 'light';
+        const darkCss = isDark ? DARK_IFRAME_OVERRIDE : '';
         patched = patched.replace(
           /<\/head>/i,
-          `${FENNEL_THEME_OVERRIDE}<script>try{document.documentElement.setAttribute('data-theme','light')}catch(e){}</script></head>`,
+          `${FENNEL_THEME_OVERRIDE}${darkCss}<script>try{document.documentElement.setAttribute('data-theme','${themeAttr}')}catch(e){}</script></head>`,
         );
         setFennelSrcDoc(patched);
       })
@@ -276,7 +343,7 @@ export function CaseStudyPageView({
     return () => {
       cancelled = true;
     };
-  }, [study.id]);
+  }, [study.id, isDark]);
 
   useEffect(() => {
     if (study.id !== 'ryanair') return;
@@ -291,11 +358,13 @@ export function CaseStudyPageView({
         for (const [rel, abs] of Object.entries(RYANAIR_IMAGE_MAP)) {
           patched = patched.split(rel).join(`${origin}${abs}`);
         }
-        // Keep .hdr (#theme) and .prog (#prog) in DOM so the page script initializes cleanly;
-        // RYANAIR_CLEAN_OVERRIDE hides them visually without throwing null-reference errors.
-        // Inject delegated hash-link smooth scroll so #mockups and #audit stay inside the iframe.
         const anchorScript = `<script>document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1);if(!id)return;var t=document.getElementById(id);if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}},true);</script>`;
-        patched = patched.replace(/<\/head>/i, `${RYANAIR_CLEAN_OVERRIDE}${anchorScript}</head>`);
+        const darkCss = isDark ? DARK_IFRAME_OVERRIDE : '';
+        const themeAttr = isDark ? 'dark' : 'light';
+        patched = patched.replace(
+          /<\/head>/i,
+          `${RYANAIR_CLEAN_OVERRIDE}${darkCss}${anchorScript}<script>try{document.documentElement.setAttribute('data-theme','${themeAttr}')}catch(e){}</script></head>`,
+        );
         setRyanairSrcDoc(patched);
       })
       .catch(() => {
@@ -307,7 +376,7 @@ export function CaseStudyPageView({
     return () => {
       cancelled = true;
     };
-  }, [study.id]);
+  }, [study.id, isDark]);
 
   const neoApps = [
     {
@@ -376,11 +445,40 @@ export function CaseStudyPageView({
 
   const mailtoHref = `mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent(ndaSubject)}&body=${encodeURIComponent(ndaBody)}`;
 
-  const handleNdaSubmit = (e: React.FormEvent) => {
+  const handleNdaSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reqName.trim() || !reqEmail.trim() || !reqCompany.trim()) return;
-    setReqSubmitted(true);
-    onNotify?.('Access request ready — send it via email or copy details');
+    setReqError(null);
+    const cleanName = reqName.trim();
+    const cleanEmail = reqEmail.trim();
+    const cleanCompany = reqCompany.trim();
+    const cleanNote = reqNote.trim();
+    if (!cleanName || !cleanEmail || !cleanCompany) {
+      setReqError('Please enter your name, work email, and company/role.');
+      return;
+    }
+    if (!EMAIL_PATTERN.test(cleanEmail)) {
+      setReqError('Please enter a valid work email address.');
+      return;
+    }
+    setReqSaving(true);
+    try {
+      await submitInquiry({
+        kind: 'nda',
+        name: cleanName,
+        email: cleanEmail,
+        subject: `${study.title} NDA Access`,
+        company: cleanCompany,
+        studyId: study.id,
+        message: cleanNote || undefined,
+      });
+      setReqSubmitted(true);
+      onNotify?.("NDA request saved privately to Sakshi's inbox");
+    } catch {
+      setReqError('Could not save your request right now. Please send it via email below.');
+      onNotify?.('Could not save request — try email or copy instead');
+    } finally {
+      setReqSaving(false);
+    }
   };
 
   const handleCopyNdaRequest = async () => {
@@ -396,62 +494,112 @@ export function CaseStudyPageView({
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col pb-24 sm:pb-28">
-      {/* Compact Back & Next Case Study Navigation Bar */}
+    <div className="min-h-[100dvh] w-full flex flex-col pb-24 sm:pb-28">
+      {/* Compact Back, Prev/Next & Title Case Study Navigation Bar */}
       <nav
         aria-label="Case study navigation"
-        className="sticky top-[36px] z-20 flex h-[52px] items-center justify-between gap-3 border-b border-[#E8E3D8] bg-[#F7F5EF]/95 backdrop-blur-md px-4 sm:px-6"
+        className="sticky top-[36px] z-20 flex h-[52px] items-center justify-between gap-2 border-b border-[#E8E3D8] dark:border-white/10 bg-[#F7F5EF]/95 dark:bg-[#14171D]/95 backdrop-blur-md px-3 sm:px-6 transition-colors"
       >
-        <button
-          type="button"
-          onClick={onBackToCaseStudies}
-          data-cursor="Back"
-          className="inline-flex items-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3 py-1.5 text-[12.5px] font-medium text-[#1A1A18] transition-colors hover:bg-white hover:border-[#CBC3B3] hover:text-[#2F5BFF] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back</span>
-        </button>
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={onBackToCaseStudies}
+            data-cursor="Back"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] dark:border-white/14 bg-[#FAF8F4] dark:bg-white/8 px-3 py-1.5 text-[12.5px] font-medium text-[#1A1A18] dark:text-white transition-colors hover:bg-white dark:hover:bg-white/14 hover:text-[#2F5BFF] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back</span>
+          </button>
+          <span className="hidden md:inline font-serif text-[16px] font-semibold text-[#1A1A18] dark:text-white truncate">
+            {study.title}
+          </span>
+        </div>
 
-        <span className="hidden sm:inline font-serif text-[16px] font-semibold text-[#1A1A18] truncate">
-          {study.title}
-        </span>
-
-        <button
-          type="button"
-          onClick={() => onSelectStudy(nextStudy)}
-          data-cursor="Next"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F16] px-3.5 py-1.5 text-[12.5px] font-medium text-[#FAF8F4] transition-colors hover:bg-[#173527] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
-        >
-          {nextStudy.isLocked && <Lock className="h-3 w-3 text-[#F5D799]" />}
-          <span>Next: {nextStudy.shortTitle ?? nextStudy.title}</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="hidden lg:inline mr-2 text-[11px] font-mono text-[#7A756B] dark:text-white/45 tabular-nums">
+            {currentIdx + 1} / {CASE_STUDIES.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => onSelectStudy(prevStudy)}
+            aria-label={`Previous: ${prevStudy.shortTitle ?? prevStudy.title}`}
+            title={`Previous: ${prevStudy.shortTitle ?? prevStudy.title} (←)`}
+            data-cursor="Prev"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] dark:border-white/14 bg-[#FAF8F4] dark:bg-white/8 px-2.5 sm:px-3 py-1.5 text-[12px] font-medium text-[#1A1A18] dark:text-white transition-colors hover:bg-white dark:hover:bg-white/14 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{prevStudy.shortTitle ?? prevStudy.title}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectStudy(nextStudy)}
+            title={`Next: ${nextStudy.shortTitle ?? nextStudy.title} (→)`}
+            data-cursor="Next"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F16] dark:bg-white px-3 sm:px-3.5 py-1.5 text-[12px] font-medium text-[#FAF8F4] dark:text-[#111110] transition-colors hover:opacity-90 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+          >
+            {nextStudy.isLocked && <Lock className="h-3 w-3 text-[#F5D799] dark:text-[#B7791F]" />}
+            <span className="hidden sm:inline">{nextStudy.shortTitle ?? nextStudy.title}</span>
+            <span className="sm:hidden">Next</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </nav>
 
-      {/* 1. Fennel — Warm-Themed Interactive Case Study (exact content preserved) */}
+      {/* Slim Key-Impact & Context Strip across all case studies */}
+      <div className="border-b border-[#E8E3D8] dark:border-white/10 bg-[#FFFDF8] dark:bg-[#171A21] px-4 sm:px-6 py-2.5 transition-colors">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[12px]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[#5D5A52] dark:text-white/65">
+            <span className="font-semibold text-[#1A1A18] dark:text-white">{study.role}</span>
+            <span aria-hidden="true" className="opacity-40">&middot;</span>
+            <span>{study.timeline}</span>
+          </div>
+          {study.outcomes.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {study.outcomes.slice(0, 3).map((m) => (
+                <div key={m.label} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+                  <span className="font-semibold text-[#1A1A18] dark:text-[#F5D799] tabular-nums">
+                    {m.value}
+                  </span>
+                  <span className="text-[11px] text-[#7A756B] dark:text-white/50">
+                    {m.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 1. Fennel — Warm/Dark-Synced Interactive Case Study */}
       {study.id === 'fennel' &&
         (fennelSrcDoc ? (
           <iframe
+            key={`fennel-${isDark ? 'dark' : 'light'}`}
             srcDoc={fennelSrcDoc}
             title="Fennel Case Study"
-            className="w-full h-[calc(100vh-108px)] lg:h-[calc(100vh-52px)] border-0 block bg-[#FAF8F4]"
+            className={`w-full h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] border-0 block transition-colors ${
+              isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
+            }`}
           />
         ) : (
-          <div className="flex h-[calc(100vh-108px)] lg:h-[calc(100vh-52px)] items-center justify-center text-[14px] text-[#6B675E]">
+          <div className="flex h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] items-center justify-center text-[14px] text-[#6B675E] dark:text-white/55">
             Loading Fennel Case Study…
           </div>
         ))}
 
-      {/* 2. Ryanair UX — Cleaned Interactive HTML Case Study */}
+      {/* 2. Ryanair UX — Dark-Synced Interactive HTML Case Study */}
       {study.id === 'ryanair' &&
         (ryanairSrcDoc ? (
           <iframe
+            key={`ryanair-${isDark ? 'dark' : 'light'}`}
             srcDoc={ryanairSrcDoc}
             title="Ryanair UX Case Study"
-            className="w-full h-[calc(100vh-108px)] lg:h-[calc(100vh-52px)] border-0 block bg-[#FAF8F4]"
+            className={`w-full h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] border-0 block transition-colors ${
+              isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
+            }`}
           />
         ) : (
-          <div className="flex h-[calc(100vh-108px)] lg:h-[calc(100vh-52px)] items-center justify-center px-6 text-center text-[14px] text-[#6B675E]">
+          <div className="flex h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] items-center justify-center px-6 text-center text-[14px] text-[#6B675E] dark:text-white/55">
             {ryanairError ?? 'Loading Ryanair UX Case Study…'}
           </div>
         ))}
@@ -499,13 +647,13 @@ export function CaseStudyPageView({
                 </p>
               </div>
 
-              <div className="inline-flex rounded-xl bg-[#EFECE4] p-1">
+              <div className="flex flex-wrap sm:inline-flex rounded-xl bg-[#EFECE4] p-1 gap-0.5">
                 {(['New Hire', 'Designer', 'Manager'] as const).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => setNeoRole(r)}
-                    className={`rounded-lg px-3.5 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`rounded-lg px-3 sm:px-3.5 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap ${
                       neoRole === r ? 'bg-[#172219] text-white' : 'text-[#5D5A52]'
                     }`}
                   >
@@ -515,7 +663,7 @@ export function CaseStudyPageView({
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#101C14] p-5 text-white space-y-4">
+            <div className="rounded-2xl bg-[#101C14] p-4 sm:p-5 text-white space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="relative flex-1">
                   <Search className="h-4 w-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -524,7 +672,7 @@ export function CaseStudyPageView({
                     value={neoQuery}
                     onChange={(e) => setNeoQuery(e.target.value)}
                     placeholder="Command-K quick launch apps, critiques, or colleagues..."
-                    className="w-full rounded-xl bg-white/10 border border-white/15 pl-10 pr-4 py-2.5 text-[13px] text-white placeholder:text-white/45 focus:outline-none focus:ring-2 focus:ring-[#C9DFC5]"
+                    className="w-full rounded-xl bg-white/10 border border-white/15 pl-10 pr-4 py-2.5 text-[16px] sm:text-[13px] text-white placeholder:text-white/45 focus:outline-none focus:ring-2 focus:ring-[#C9DFC5]"
                   />
                 </div>
                 <span className="font-mono text-[11px] text-[#C9DFC5] shrink-0 tabular-nums">
@@ -741,12 +889,13 @@ export function CaseStudyPageView({
 
                   <div>
                     <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
-                      Request ready to send
+                      Saved privately to Sakshi&apos;s inbox
                     </h2>
                     <p className="mt-1.5 text-[14px] leading-relaxed text-[#6B675E]">
-                      Click below to email your request to{' '}
-                      <span className="font-semibold text-[#1A1A18]">{REQUEST_EMAIL}</span>. Once I
-                      review it, I&apos;ll send over the view-only link manually.
+                      Once reviewed, I&apos;ll send the view-only link to{' '}
+                      <span className="font-semibold text-[#1A1A18]">{reqEmail}</span>. You can also
+                      follow up via email to{' '}
+                      <span className="font-semibold text-[#1A1A18]">{REQUEST_EMAIL}</span>.
                     </p>
                   </div>
 
@@ -827,10 +976,11 @@ export function CaseStudyPageView({
                         id="nda-name"
                         type="text"
                         required
+                        maxLength={INQUIRY_LIMITS.nameMax}
                         value={reqName}
                         onChange={(e) => setReqName(e.target.value)}
                         placeholder="Alex Rivera"
-                        className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
+                        className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[16px] sm:text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
                       />
                     </div>
 
@@ -845,10 +995,11 @@ export function CaseStudyPageView({
                         id="nda-email"
                         type="email"
                         required
+                        maxLength={INQUIRY_LIMITS.emailMax}
                         value={reqEmail}
                         onChange={(e) => setReqEmail(e.target.value)}
                         placeholder="alex@company.com"
-                        className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
+                        className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[16px] sm:text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
                       />
                     </div>
                   </div>
@@ -864,10 +1015,11 @@ export function CaseStudyPageView({
                       id="nda-company"
                       type="text"
                       required
+                      maxLength={INQUIRY_LIMITS.companyMax}
                       value={reqCompany}
                       onChange={(e) => setReqCompany(e.target.value)}
                       placeholder="Design Director, Acme Corp"
-                      className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
+                      className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[16px] sm:text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF]"
                     />
                   </div>
 
@@ -881,20 +1033,31 @@ export function CaseStudyPageView({
                     <textarea
                       id="nda-note"
                       rows={3}
+                      maxLength={INQUIRY_LIMITS.messageMax}
                       value={reqNote}
                       onChange={(e) => setReqNote(e.target.value)}
                       placeholder="Hiring review, portfolio walkthrough, or collaboration..."
-                      className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF] resize-none"
+                      className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-[16px] sm:text-[13.5px] text-[#1A1A18] placeholder:text-[#9D978B] focus:outline-none focus:ring-2 focus:ring-[#2F5BFF] resize-none"
                     />
                   </div>
 
+                  {reqError && (
+                    <div className="rounded-xl border border-[#DC2626]/25 bg-[#FEF2F2] px-3.5 py-2.5 text-[12.5px] text-[#991B1B] flex flex-wrap items-center justify-between gap-2">
+                      <span>{reqError}</span>
+                      <a href={mailtoHref} className="font-semibold underline underline-offset-2 whitespace-nowrap">
+                        Email directly
+                      </a>
+                    </div>
+                  )}
+
                   <button
                     type="submit"
+                    disabled={reqSaving}
                     data-cursor="Request"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F16] px-5 py-3 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#173527] transition-colors"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F16] px-5 py-3 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#173527] disabled:opacity-60 transition-colors"
                   >
                     <Send className="h-4 w-4 text-[#F5D799]" />
-                    <span>Request View-Only Access</span>
+                    <span>{reqSaving ? 'Saving request…' : 'Request View-Only Access'}</span>
                   </button>
                 </form>
               )}

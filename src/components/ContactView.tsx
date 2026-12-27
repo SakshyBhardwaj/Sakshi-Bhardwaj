@@ -100,9 +100,6 @@ export function ContactView({ onNotify }: ContactViewProps) {
         <h1 className="font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
           Let&apos;s Brainstorm
         </h1>
-        <p className="mt-1 text-[14px] leading-relaxed text-[#6B675E]">
-          Always happy to talk product craft, design systems, or mentor fellow designers
-        </p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">

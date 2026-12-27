@@ -100,31 +100,83 @@ export function MenuBar({
     : undefined;
   const liveBarTitle = activeWindowTitle ?? activeSectionLabel;
 
+  const handleMinimizeAction = () => {
+    if (hasActiveWindow) {
+      minimizeWindow();
+      return;
+    }
+    onSelectSection('home');
+    onNotify?.('Returned to desktop home');
+  };
+
+  const handleZoomAction = () => {
+    if (hasActiveWindow) {
+      toggleZoomWindow();
+      return;
+    }
+    if (typeof document !== 'undefined') {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {
+          onNotify?.('Could not exit fullscreen');
+        });
+      } else if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {
+          onNotify?.('Open a window to zoom it');
+        });
+      } else {
+        onNotify?.('Open a window to zoom it');
+      }
+    }
+  };
+
+  const quickOpenWindows: MenuItem[] = [
+    { label: '60-second summary', dividerBefore: true, onClick: () => openWindow('summary') },
+    { label: 'About Sakshi OS', onClick: () => openWindow('about-os') },
+    { label: 'Résumé', onClick: () => openWindow('resume') },
+    { label: 'System Settings', onClick: () => openWindow('settings', { settingsTab: 'wallpaper' }) },
+    { label: 'Visitor Guestbook', onClick: () => openWindow('guestbook') },
+    { label: 'New Message', onClick: () => openWindow('mail') },
+  ];
+
+  const activeWindowEntry = activeWindowId
+    ? windows.find((w) => w.id === activeWindowId)
+    : undefined;
+
   const windowItems: MenuItem[] = [
     {
-      label: 'Minimize',
+      label: hasActiveWindow ? 'Minimize' : 'Minimize to Desktop',
       shortcut: '⌘M',
-      disabled: !hasActiveWindow,
-      onClick: () => minimizeWindow(),
+      onClick: handleMinimizeAction,
     },
     {
-      label: 'Zoom',
-      disabled: !hasActiveWindow,
-      onClick: () => toggleZoomWindow(),
+      label: hasActiveWindow
+        ? activeWindowEntry?.zoomed
+          ? 'Exit Zoom'
+          : 'Zoom'
+        : 'Toggle Fullscreen',
+      onClick: handleZoomAction,
     },
     ...(windows.length > 0
-      ? windows.map((w, idx) => ({
-          label: w.minimized ? `${w.title} (minimized)` : w.title,
-          dividerBefore: idx === 0,
-          onClick: () => focusWindow(w.id),
-        }))
-      : [
-          {
-            label: 'No open windows',
-            disabled: true,
-            dividerBefore: true,
-          },
-        ]),
+      ? [
+          ...windows.map((w, idx) => ({
+            label: w.minimized ? `${w.title} (minimized)` : w.title,
+            dividerBefore: idx === 0,
+            onClick: () => focusWindow(w.id),
+          })),
+          ...quickOpenWindows
+            .filter((q) => {
+              const targetTitle = q.label;
+              return !windows.some(
+                (w) => w.title.toLowerCase() === targetTitle.toLowerCase()
+                  || (targetTitle === 'Résumé' && w.id === 'resume'),
+              );
+            })
+            .map((q, idx) => ({
+              ...q,
+              dividerBefore: idx === 0,
+            })),
+        ]
+      : quickOpenWindows),
   ];
 
   const menus: Record<MenuId, { label: string; items: MenuItem[] }> = {
@@ -141,8 +193,6 @@ export function MenuBar({
               mailBody: "Hi Sakshi,\n\nI'd love to book a quick intro chat about ",
             }),
         },
-        { label: 'Copy email address', onClick: () => void handleCopyEmail() },
-        { label: 'Owner inbox...', dividerBefore: true, onClick: () => openWindow('inbox') },
         { label: 'Lock screen', dividerBefore: true, onClick: () => setLocked(true) },
         { label: 'Replay intro', onClick: onReplayIntro },
       ],

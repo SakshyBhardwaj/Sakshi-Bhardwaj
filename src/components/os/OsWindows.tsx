@@ -478,7 +478,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
 
       case 'about-txt':
         return (
-          <div className="p-6 sm:p-8 flex flex-col justify-between gap-5 min-h-[480px] sm:min-h-[580px]">
+          <div className="p-5 sm:p-6 flex flex-col justify-between gap-4 min-h-[400px] sm:min-h-[460px]">
             <div className="flex flex-col gap-5">
               <div className="flex items-center gap-4">
                 <img
@@ -1048,15 +1048,15 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
         const ryanairStudy = CASE_STUDIES.find((c) => c.id === 'ryanair')!;
 
         return (
-          <div className="p-6 sm:p-8 space-y-6 bg-white dark:bg-[#191B20]">
+          <div className="p-5 sm:p-6 space-y-4 bg-white dark:bg-[#191B20]">
             {/* Portrait + Greeting */}
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-4">
               <img
                 src="/assets/about/sakshi_profile.jpg"
                 alt="Sakshi Bhardwaj"
-                className="h-[78px] w-[78px] sm:h-[88px] sm:w-[88px] rounded-full object-cover object-top ring-1 ring-black/10 dark:ring-white/15 p-0.5 bg-white dark:bg-[#23262E] shadow-xs shrink-0"
+                className="h-16 w-16 sm:h-[72px] sm:w-[72px] rounded-full object-cover object-top ring-1 ring-black/10 dark:ring-white/15 p-0.5 bg-white dark:bg-[#23262E] shadow-xs shrink-0"
               />
-              <h2 className="text-[28px] sm:text-[34px] font-medium tracking-[-0.025em] leading-[1.12] text-[#111110] dark:text-white">
+              <h2 className="text-[24px] sm:text-[30px] font-medium tracking-[-0.025em] leading-[1.12] text-[#111110] dark:text-white">
                 Hi, you can call me Sakshi{' '}
                 <span className="animate-wave-hand-loop select-none" aria-hidden="true">
                   👋
@@ -1065,29 +1065,29 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
             </div>
 
             {/* Intro */}
-            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.55] text-[#2F2D29] dark:text-white/85">
+            <p className="text-[14.5px] sm:text-[15.5px] leading-[1.5] text-[#2F2D29] dark:text-white/85">
               I&apos;m Sakshi. I want to work with and learn from an exceptionally talented team,
               while shaping products with real impact.
             </p>
 
             {/* I'm great at */}
-            <div className="space-y-1.5">
-              <div className="text-[10.5px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">
+            <div className="space-y-1">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">
                 I&apos;m great at
               </div>
-              <p className="text-[14.5px] leading-[1.55] text-[#1F1E1B] dark:text-white/85">
+              <p className="text-[13.5px] sm:text-[14px] leading-[1.5] text-[#1F1E1B] dark:text-white/85">
                 Making complex problems simple. I turn research into clear flows, prototype quickly
                 and hand off cleanly to engineering.
               </p>
             </div>
 
             {/* Tools */}
-            <div className="space-y-2.5">
-              <div className="text-[10.5px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">
+            <div className="space-y-2">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">
                 Tools
               </div>
-              <div className="flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+              <div className="flex flex-wrap gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <svg viewBox="0 0 16 24" className="h-3.5 w-2.5 shrink-0" aria-hidden="true">
                     <path d="M4 24a4 4 0 0 0 4-4v-4H4a4 4 0 0 0 0 8Z" fill="#0ACF83" />
                     <path d="M0 12a4 4 0 0 1 4-4h4v8H4a4 4 0 0 1-4-4Z" fill="#A259FF" />
@@ -1098,14 +1098,14 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                   <span>Figma</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[4px] bg-[#F5B700] shrink-0">
                     <span className="h-1.5 w-1.5 rounded-[1.5px] bg-white" />
                   </span>
                   <span>FigJam</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#1A73E8] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <rect x="2" y="2" width="4.5" height="9" rx="1.2" />
                     <rect x="9.5" y="5" width="4.5" height="9" rx="1.2" />
@@ -1114,7 +1114,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                   <span>Prototyping</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
                     <circle cx="4.5" cy="4.5" r="2.6" fill="#3B82F6" />
                     <rect x="9" y="2" width="5" height="5" rx="1.2" fill="#EF4444" />
@@ -1124,14 +1124,14 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                   <span>Design systems</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#D97757] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
                     <path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" />
                   </svg>
                   <span>Claude</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#111110] dark:text-white shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                     <path d="M8 1.8l5 2.9v5.8L8 13.4l-5-2.9V4.7L8 1.8Z" />
                     <circle cx="8" cy="7.6" r="1.8" fill="currentColor" stroke="none" />
@@ -1139,7 +1139,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                   <span>ChatGPT</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[4px] bg-[#16A34A] text-[8px] font-bold text-white leading-none">
                       L
@@ -1148,46 +1148,46 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                   </span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-[#1A1A18] dark:text-white/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F3F1] dark:bg-white/10 px-3 py-1 text-[12.5px] font-medium text-[#1A1A18] dark:text-white/90">
                   <Search className="h-3.5 w-3.5 text-[#1A1A18] dark:text-white/90 shrink-0" strokeWidth={2.2} />
                   <span>User research</span>
                 </span>
               </div>
             </div>
 
-            {/* Selected works */}
-            <div className="space-y-2.5">
-              <div className="text-[10.5px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">
+            {/* Selected works (2x2 grid so popup fits comfortably without scrolling) */}
+            <div className="space-y-2">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">
                 Selected works
               </div>
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
                     closeWindow('summary');
                     onOpenCaseStudy(fennelStudy);
                   }}
-                  className="w-full flex items-center justify-between gap-4 rounded-[16px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
+                  className="w-full flex items-center justify-between gap-2.5 rounded-[14px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-3.5 py-2.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <svg viewBox="0 0 64 52" className="h-9 w-11 shrink-0" aria-hidden="true">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <svg viewBox="0 0 64 52" className="h-8 w-9 shrink-0" aria-hidden="true">
                       <path d="M4 11C4 7.69 6.69 5 10 5H22.8C24.4 5 25.92 5.64 27.04 6.76L30.2 10H54C57.31 10 60 12.69 60 16V20H4V11Z" fill="#5BAEFD" />
                       <rect x="4" y="15" width="56" height="33" rx="6" fill="#77C3FF" />
                     </svg>
                     <div className="min-w-0">
-                      <div className="text-[15px] font-semibold text-[#111110] dark:text-white leading-tight">
+                      <div className="text-[14px] font-semibold text-[#111110] dark:text-white leading-tight">
                         Fennel
                       </div>
-                      <div className="text-[12.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
-                        AI health · Strategy &amp; Systems
+                      <div className="text-[11.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
+                        AI health · Strategy
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-baseline gap-1.5 shrink-0">
-                    <span className="text-[22px] sm:text-[24px] font-normal tracking-tight text-[#16A34A] tabular-nums">
+                  <div className="flex flex-col items-end shrink-0 leading-none">
+                    <span className="text-[17px] font-medium tracking-tight text-[#16A34A] tabular-nums">
                       &lt; 60s
                     </span>
-                    <span className="text-[12px] text-[#5D5A52] dark:text-white/60">to meal</span>
+                    <span className="text-[10px] text-[#5D5A52] dark:text-white/60 mt-0.5">to meal</span>
                   </div>
                 </button>
 
@@ -1197,27 +1197,27 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                     closeWindow('summary');
                     onOpenCaseStudy(neoStudy);
                   }}
-                  className="w-full flex items-center justify-between gap-4 rounded-[16px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
+                  className="w-full flex items-center justify-between gap-2.5 rounded-[14px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-3.5 py-2.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <svg viewBox="0 0 64 52" className="h-9 w-11 shrink-0" aria-hidden="true">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <svg viewBox="0 0 64 52" className="h-8 w-9 shrink-0" aria-hidden="true">
                       <path d="M4 11C4 7.69 6.69 5 10 5H22.8C24.4 5 25.92 5.64 27.04 6.76L30.2 10H54C57.31 10 60 12.69 60 16V20H4V11Z" fill="#5BAEFD" />
                       <rect x="4" y="15" width="56" height="33" rx="6" fill="#77C3FF" />
                     </svg>
                     <div className="min-w-0">
-                      <div className="text-[15px] font-semibold text-[#111110] dark:text-white leading-tight">
+                      <div className="text-[14px] font-semibold text-[#111110] dark:text-white leading-tight">
                         Neo
                       </div>
-                      <div className="text-[12.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
-                        Enterprise portal · Web
+                      <div className="text-[11.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
+                        Enterprise portal
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-baseline gap-1.5 shrink-0">
-                    <span className="text-[22px] sm:text-[24px] font-normal tracking-tight text-[#16A34A] tabular-nums">
+                  <div className="flex flex-col items-end shrink-0 leading-none">
+                    <span className="text-[17px] font-medium tracking-tight text-[#16A34A] tabular-nums">
                       96%
                     </span>
-                    <span className="text-[12px] text-[#5D5A52] dark:text-white/60">adoption</span>
+                    <span className="text-[10px] text-[#5D5A52] dark:text-white/60 mt-0.5">adoption</span>
                   </div>
                 </button>
 
@@ -1227,32 +1227,32 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                     closeWindow('summary');
                     onOpenCaseStudy(ryanairStudy);
                   }}
-                  className="w-full flex items-center justify-between gap-4 rounded-[16px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
+                  className="w-full flex items-center justify-between gap-2.5 rounded-[14px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-3.5 py-2.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="h-9 w-11 rounded-[7px] bg-white border border-black/10 shadow-2xs overflow-hidden flex flex-col shrink-0">
-                      <div className="h-2.5 bg-[#F4F2EE] border-b border-black/6 px-1 flex items-center gap-0.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-8 w-9 rounded-[6px] bg-white border border-black/10 shadow-2xs overflow-hidden flex flex-col shrink-0">
+                      <div className="h-2 bg-[#F4F2EE] border-b border-black/6 px-1 flex items-center gap-0.5">
                         <span className="h-1 w-1 rounded-full bg-[#FF605C]" />
                         <span className="h-1 w-1 rounded-full bg-[#FFBD44]" />
                         <span className="h-1 w-1 rounded-full bg-[#00CA4E]" />
                       </div>
                       <div className="flex-1 flex items-center justify-center bg-[#FFF8EB]">
-                        <span className="text-[8.5px] font-bold tracking-tight text-[#C27803]">
+                        <span className="text-[8px] font-bold tracking-tight text-[#C27803]">
                           FR
                         </span>
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[15px] font-semibold text-[#111110] dark:text-white leading-tight">
+                      <div className="text-[14px] font-semibold text-[#111110] dark:text-white leading-tight">
                         Ryanair UX
                       </div>
-                      <div className="text-[12.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
+                      <div className="text-[11.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
                         UX audit · Web &amp; iOS
                       </div>
                     </div>
                   </div>
-                  <span className="text-[13px] font-medium text-[#1A1A18] dark:text-white/85 whitespace-nowrap shrink-0">
-                    Case study ↗
+                  <span className="text-[11.5px] font-medium text-[#1A1A18] dark:text-white/85 whitespace-nowrap shrink-0">
+                    View ↗
                   </span>
                 </button>
 
@@ -1262,23 +1262,23 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                     closeWindow('summary');
                     onNavigate('lab');
                   }}
-                  className="w-full flex items-center justify-between gap-4 rounded-[16px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
+                  className="w-full flex items-center justify-between gap-2.5 rounded-[14px] border border-black/8 dark:border-white/10 bg-white dark:bg-white/5 px-3.5 py-2.5 text-left hover:border-black/18 dark:hover:border-white/22 hover:bg-[#FAF9F7] dark:hover:bg-white/8 transition-colors"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="h-9 w-11 rounded-[7px] bg-gradient-to-br from-[#FBE0A8] via-[#F2B76E] to-[#E58D45] flex items-center justify-center shadow-2xs shrink-0">
-                      <span className="font-serif text-[13px] font-bold text-[#2A1B10]">dd</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-8 w-9 rounded-[6px] bg-gradient-to-br from-[#FBE0A8] via-[#F2B76E] to-[#E58D45] flex items-center justify-center shadow-2xs shrink-0">
+                      <span className="font-serif text-[12px] font-bold text-[#2A1B10]">dd</span>
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[15px] font-semibold text-[#111110] dark:text-white leading-tight">
+                      <div className="text-[14px] font-semibold text-[#111110] dark:text-white leading-tight">
                         DesignDay
                       </div>
-                      <div className="text-[12.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
+                      <div className="text-[11.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
                         AI tools · Live
                       </div>
                     </div>
                   </div>
-                  <span className="text-[13px] font-medium text-[#1A1A18] dark:text-white/85 whitespace-nowrap shrink-0">
-                    Website ↗
+                  <span className="text-[11.5px] font-medium text-[#1A1A18] dark:text-white/85 whitespace-nowrap shrink-0">
+                    Open ↗
                   </span>
                 </button>
               </div>
@@ -1375,7 +1375,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
           resume: 'sm:w-[760px] sm:-ml-[380px]',
           mail: 'sm:w-[600px] sm:-ml-[300px]',
           settings: 'sm:w-[760px] sm:-ml-[380px]',
-          summary: 'sm:w-[660px] sm:-ml-[330px]',
+          summary: 'sm:w-[740px] sm:-ml-[370px]',
           help: 'sm:w-[500px] sm:-ml-[250px]',
           guestbook: 'sm:w-[680px] sm:-ml-[340px]',
           inbox: 'sm:w-[760px] sm:-ml-[380px]',

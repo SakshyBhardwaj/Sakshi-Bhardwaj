@@ -1,4 +1,4 @@
-import { Check, Copy, Home, Image as ImageIcon, Search, Settings } from 'lucide-react';
+import { Check, Copy, Home, Search, Settings } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
 import { PUBLIC_CONTACT_EMAIL } from '../lib/inquiries';
@@ -130,12 +130,7 @@ export function MenuBar({
   };
 
   const quickOpenWindows: MenuItem[] = [
-    { label: '60-second summary', dividerBefore: true, onClick: () => openWindow('summary') },
-    { label: 'About Sakshi OS', onClick: () => openWindow('about-os') },
-    { label: 'Résumé', onClick: () => openWindow('resume') },
-    { label: 'System Settings', onClick: () => openWindow('settings', { settingsTab: 'wallpaper' }) },
-    { label: 'Visitor Guestbook', onClick: () => openWindow('guestbook') },
-    { label: 'New Message', onClick: () => openWindow('mail') },
+    { label: 'Visitor Guestbook', dividerBefore: true, onClick: () => openWindow('guestbook') },
   ];
 
   const activeWindowEntry = activeWindowId
@@ -232,10 +227,6 @@ export function MenuBar({
         {
           label: 'Desktop background...',
           onClick: () => openWindow('settings', { settingsTab: 'wallpaper' }),
-        },
-        {
-          label: prefs.darkMode ? 'Toggle light mode' : 'Toggle dark mode',
-          onClick: () => updatePref('darkMode', !prefs.darkMode),
         },
         {
           label: 'Search...',
@@ -375,7 +366,7 @@ export function MenuBar({
         </div>
       )}
 
-      {/* Right: Copy Email, Wallpaper settings, Search, Live Date & Time */}
+      {/* Right: Copy Email, Search, Live Date & Time */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0 text-[#1A1A18] dark:text-white/88">
         <button
           type="button"
@@ -391,17 +382,6 @@ export function MenuBar({
             <Copy className="h-3.5 w-3.5" />
           )}
           <span className="hidden lg:inline">{emailCopied ? 'Copied' : 'Email'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => openWindow('settings', { settingsTab: 'wallpaper' })}
-          aria-label="Desktop wallpaper & settings"
-          title="Wallpaper & Settings"
-          data-cursor="Settings"
-          className="rounded-md p-1.5 hover:bg-black/6 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)]"
-        >
-          <ImageIcon className="h-3.5 w-3.5" />
         </button>
 
         <button

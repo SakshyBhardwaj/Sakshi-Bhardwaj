@@ -1,6 +1,6 @@
-import { LogOut, MessageSquareHeart, Send, Trash2 } from 'lucide-react';
+import { MessageSquareHeart, Send, Trash2 } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import {
   addDoc,
   collection,
@@ -16,11 +16,11 @@ import {
 import {
   auth,
   db,
-  googleProvider,
   handleFirestoreError,
   OperationType,
   testFirestoreConnection,
 } from '../../lib/firebase';
+import { OWNER_EMAIL } from '../../lib/inquiries';
 import { FirebaseErrorBoundary } from './FirebaseErrorBoundary';
 
 type NoteColor = 'cream' | 'butter' | 'mint' | 'sky' | 'blush';
@@ -40,7 +40,6 @@ const MESSAGE_MAX = 240;
 
 interface GuestbookNote {
   id: string;
-  authorUid: string;
   authorName: string;
   role?: string;
   message: string;
@@ -50,7 +49,13 @@ interface GuestbookNote {
 }
 
 function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
-  const [user, setUser] = useState<User | null>(auth.currentUser);
+  const [isOwner, setIsOwner] = useState(
+    () =>
+      Boolean(
+        auth.currentUser?.emailVerified &&
+          auth.currentUser?.email?.toLowerCase() === OWNER_EMAIL.toLowerCase(),
+      ),
+  );
   const [notes, setNotes] = useState<GuestbookNote[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -78,7 +83,6 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
           const createdAtMs = ts instanceof Timestamp ? ts.toMillis() : Date.now();
           return {
             id: d.id,
-            authorUid: String(data.authorUid ?? ''),
             authorName: String(data.authorName ?? 'Visitor'),
             role: typeof data.role === 'string' && data.role.trim() ? data.role : undefined,
             message: String(data.message ?? ''),
@@ -104,38 +108,19 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
   useEffect(() => {
     void testFirestoreConnection();
     const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      if (u?.displayName && !authorName) {
-        setAuthorName(u.displayName.slice(0, AUTHOR_NAME_MAX));
-      }
+      setIsOwner(
+        Boolean(
+          u?.emailVerified &&
+            u?.email?.toLowerCase() === OWNER_EMAIL.toLowerCase(),
+        ),
+      );
     });
     void fetchNotes();
     return unsub;
   }, []);
 
-  const handleSignIn = async () => {
-    try {
-      const cred = await signInWithPopup(auth, googleProvider);
-      if (cred.user.displayName && !authorName) {
-        setAuthorName(cred.user.displayName.slice(0, AUTHOR_NAME_MAX));
-      }
-      onNotify(`Signed in as ${cred.user.displayName ?? 'visitor'}`);
-    } catch {
-      onNotify('Sign-in was cancelled');
-    }
-  };
-
-  const handleSignOut = async () => {
-    await signOut(auth);
-    onNotify('Signed out');
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      onNotify('Please sign in with Google to leave a note');
-      return;
-    }
     const cleanName = authorName.trim().slice(0, AUTHOR_NAME_MAX);
     const cleanRole = role.trim().slice(0, ROLE_MAX);
     const cleanMsg = message.trim().slice(0, MESSAGE_MAX);
@@ -148,7 +133,6 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
     const path = 'guestbook_notes';
     try {
       const payload: Record<string, unknown> = {
-        authorUid: user.uid,
         authorName: cleanName,
         message: cleanMsg,
         color,
@@ -160,7 +144,6 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
       const created = await addDoc(collection(db, path), payload);
       const newNote: GuestbookNote = {
         id: created.id,
-        authorUid: user.uid,
         authorName: cleanName,
         role: cleanRole || undefined,
         message: cleanMsg,
@@ -177,7 +160,7 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
       if (raw.toLowerCase().includes('quota')) {
         onNotify('Guestbook daily limit reached. Please try again tomorrow.');
       } else {
-        onNotify('Could not post note. Please verify your Google sign-in.');
+        onNotify('Could not post your note right now. Please try again.');
       }
       try {
         handleFirestoreError(error, OperationType.CREATE, path);
@@ -190,7 +173,7 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
   };
 
   const handleDelete = async (note: GuestbookNote) => {
-    if (!user || user.uid !== note.authorUid) return;
+    if (!isOwner) return;
     const path = `guestbook_notes/${note.id}`;
     try {
       await deleteDoc(doc(db, 'guestbook_notes', note.id));
@@ -212,109 +195,87 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
   return (
     <div className="p-5 sm:p-6 space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A756B] dark:text-white/50">
-            <MessageSquareHeart className="h-3.5 w-3.5 text-[var(--os-accent)]" />
-            <span>Visitor Guestbook</span>
-          </div>
-          <h2 className="mt-1 font-serif text-[26px] font-semibold leading-tight tracking-tight">
-            Leave a little note
-          </h2>
-          <p className="mt-0.5 text-[13px] text-[#6B675E] dark:text-white/60">
-            Say hello, drop feedback, or share what you enjoyed exploring.
-          </p>
+      <div>
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A756B] dark:text-white/50">
+          <MessageSquareHeart className="h-3.5 w-3.5 text-[var(--os-accent)]" />
+          <span>Visitor Guestbook</span>
         </div>
-
-        {user ? (
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/15 px-3 py-1.5 text-[11.5px] font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-          >
-            <LogOut className="h-3 w-3" />
-            <span>Sign out</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleSignIn}
-            className="inline-flex items-center gap-2 rounded-full bg-[#111110] dark:bg-white text-white dark:text-[#111110] px-4 py-1.5 text-[12px] font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
-          >
-            <span>Sign in to write</span>
-          </button>
-        )}
+        <h2 className="mt-1 font-serif text-[26px] font-semibold leading-tight tracking-tight">
+          Leave a little note
+        </h2>
+        <p className="mt-0.5 text-[13px] text-[#6B675E] dark:text-white/60">
+          Say hello, drop feedback, or share what you enjoyed exploring.
+        </p>
       </div>
 
-      {/* Composer (only when signed in) */}
-      {user && (
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-2xl border border-black/8 dark:border-white/12 bg-[#FAF8F4] dark:bg-[#22252E] p-4 space-y-3"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input
-              type="text"
-              required
-              maxLength={AUTHOR_NAME_MAX}
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="Your name"
-              className="rounded-xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#171A21] px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-[var(--os-accent)]"
-            />
-            <input
-              type="text"
-              maxLength={ROLE_MAX}
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              placeholder="Role or city (optional)"
-              className="rounded-xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#171A21] px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-[var(--os-accent)]"
-            />
-          </div>
-
-          <textarea
-            rows={2}
+      {/* Composer (open to every visitor — no sign-in required) */}
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-2xl border border-black/8 dark:border-white/12 bg-[#FAF8F4] dark:bg-[#22252E] p-4 space-y-3"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input
+            type="text"
             required
-            minLength={MESSAGE_MIN}
-            maxLength={MESSAGE_MAX}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Write a kind note or favorite detail from the portfolio…"
-            className="w-full resize-none rounded-xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#171A21] px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-[var(--os-accent)]"
+            maxLength={AUTHOR_NAME_MAX}
+            value={authorName}
+            onChange={(e) => setAuthorName(e.target.value)}
+            placeholder="Your name"
+            className="rounded-xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#171A21] px-3 py-2 text-[16px] sm:text-[13px] focus:outline-none focus:ring-2 focus:ring-[var(--os-accent)]"
           />
+          <input
+            type="text"
+            maxLength={ROLE_MAX}
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            placeholder="Role or city (optional)"
+            className="rounded-xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#171A21] px-3 py-2 text-[16px] sm:text-[13px] focus:outline-none focus:ring-2 focus:ring-[var(--os-accent)]"
+          />
+        </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5">
-              {(Object.keys(COLOR_STYLES) as NoteColor[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  title={COLOR_STYLES[c].label}
-                  onClick={() => setColor(c)}
-                  style={{ backgroundColor: COLOR_STYLES[c].swatch }}
-                  className={`h-5 w-5 rounded-full border transition-transform ${
-                    color === c
-                      ? 'scale-110 border-[#1A1A18] dark:border-white ring-2 ring-black/15'
-                      : 'border-black/15 hover:scale-105'
-                  }`}
-                />
-              ))}
-              <span className="ml-2 text-[11px] tabular-nums text-[#7A756B] dark:text-white/45">
-                {message.length}/{MESSAGE_MAX}
-              </span>
-            </div>
+        <textarea
+          rows={2}
+          required
+          minLength={MESSAGE_MIN}
+          maxLength={MESSAGE_MAX}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Write a kind note or favorite detail from the portfolio…"
+          className="w-full resize-none rounded-xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#171A21] px-3 py-2 text-[16px] sm:text-[13px] focus:outline-none focus:ring-2 focus:ring-[var(--os-accent)]"
+        />
 
-            <button
-              type="submit"
-              disabled={submitting || message.trim().length < MESSAGE_MIN}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--os-accent)] px-4 py-1.5 text-[12px] font-semibold text-white hover:opacity-92 disabled:opacity-50 transition-opacity"
-            >
-              <Send className="h-3.5 w-3.5" />
-              <span>{submitting ? 'Posting…' : 'Pin note'}</span>
-            </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5">
+            {(Object.keys(COLOR_STYLES) as NoteColor[]).map((c) => (
+              <button
+                key={c}
+                type="button"
+                title={COLOR_STYLES[c].label}
+                aria-label={`${COLOR_STYLES[c].label} note color`}
+                onClick={() => setColor(c)}
+                style={{ backgroundColor: COLOR_STYLES[c].swatch }}
+                className={`h-5 w-5 rounded-full border transition-transform ${
+                  color === c
+                    ? 'scale-110 border-[#1A1A18] dark:border-white ring-2 ring-black/15'
+                    : 'border-black/15 hover:scale-105'
+                }`}
+              />
+            ))}
+            <span className="ml-2 text-[11px] tabular-nums text-[#7A756B] dark:text-white/45">
+              {message.length}/{MESSAGE_MAX}
+            </span>
           </div>
-        </form>
-      )}
+
+          <button
+            type="submit"
+            disabled={submitting || authorName.trim().length < 1 || message.trim().length < MESSAGE_MIN}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--os-accent)] px-4 py-1.5 text-[12px] font-semibold text-white hover:opacity-92 disabled:opacity-50 transition-opacity"
+          >
+            <Send className="h-3.5 w-3.5" />
+            <span>{submitting ? 'Posting…' : 'Pin note'}</span>
+          </button>
+        </div>
+      </form>
 
       {/* Notes Grid */}
       {loading ? (
@@ -343,7 +304,6 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {notes.map((note, idx) => {
             const theme = COLOR_STYLES[note.color];
-            const isOwner = user?.uid === note.authorUid;
             const tilt = idx % 3 === 0 ? '-rotate-[0.6deg]' : idx % 3 === 1 ? 'rotate-[0.7deg]' : '';
             return (
               <article
@@ -367,7 +327,7 @@ function GuestbookInner({ onNotify }: { onNotify: (msg: string) => void }) {
                     <button
                       type="button"
                       onClick={() => handleDelete(note)}
-                      aria-label="Delete your note"
+                      aria-label="Delete note"
                       className="rounded-lg p-1.5 text-[#7A756B] hover:bg-black/8 hover:text-[#DC2626] transition-colors shrink-0"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

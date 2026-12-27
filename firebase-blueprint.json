@@ -45,7 +45,7 @@
           "description": "Server-assigned creation timestamp (request.time)."
         }
       },
-      "required": ["authorUid", "authorName", "message", "color", "isPublic", "createdAt"]
+      "required": ["authorName", "message", "color", "isPublic", "createdAt"]
     },
     "Inquiry": {
       "title": "Inquiry",
@@ -118,7 +118,7 @@
       "schema": {
         "$ref": "GuestbookNote"
       },
-      "description": "Public portfolio visitor guestbook notes. Anyone can read public notes; verified Google users can create notes under their own UID and delete only their own notes."
+      "description": "Public portfolio visitor guestbook notes. Anyone can read public notes and create strictly validated notes without signing in; only the verified owner (sakshi.s1592@gmail.com) can delete notes for moderation."
     },
     "/inquiries/{inquiryId}": {
       "schema": {

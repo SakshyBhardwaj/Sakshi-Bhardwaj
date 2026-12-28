@@ -113,9 +113,9 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: 'Fennel',
     tagline: 'AI Nutrition & Meal Companion · Strategy, Systems & Prototype',
     cardBlurb:
-      'AI meal companion turning nutrition overload into one confident daily pick.',
+      'Consumer health AI meal companion turning nutrition overload into one confident daily pick.',
     summary:
-      'A mobile companion that turns "what should I eat?" into one confident, personalised decision — built from discovery research and HEART strategy to a live design system.',
+      'A consumer health AI mobile companion that turns "what should I eat?" into one confident, personalised decision — built from UX research and product strategy to a WCAG-accessible design system and interactive prototype.',
     role: 'Design Lead · Strategy & Systems',
     timeline: 'July 2026 · 1 month',
     domain: 'Consumer Health & AI Guidance',
@@ -172,11 +172,11 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: 'neo',
     title: 'Neo',
-    tagline: 'Unified Employee Launchpad & Internal Portal',
+    tagline: 'Enterprise SaaS Employee Launchpad & Design System',
     cardBlurb:
-      'Unified employee portal connecting 14 enterprise tools in one calm launchpad.',
+      'Enterprise SaaS employee portal connecting 14 tools with shared design tokens and calm UX.',
     summary:
-      'One internal portal to bring every company application, update, and colleague into a single home — reducing login chaos and giving employees a personalized launchpad.',
+      'An enterprise SaaS internal portal unifying company apps, updates, and people through clear information architecture and semantic design tokens — cutting login chaos into one personalized launchpad.',
     role: 'Senior Product Designer',
     timeline: '6 months · 2023–2024',
     domain: 'Enterprise Workspace & Design Systems',
@@ -232,11 +232,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     id: 'ryanair',
     title: 'Ryanair UX',
     shortTitle: 'Ryanair',
-    tagline: 'Cross-Platform Travel Audit & Redesign · Web & iOS',
+    tagline: 'Cross-Platform Travel UX Redesign & Heuristic Audit · Web & iOS',
     cardBlurb:
-      'Cross-platform UX audit & redesign eliminating hidden airline booking friction.',
+      'Travel UX redesign and heuristic audit eliminating hidden airline booking friction.',
     summary:
-      'Self-initiated UX audit & redesign of Ryanair web and iOS — mapping 14 friction points and re-architecting search, fare calendars, and checkout with €0.00 surprise fees.',
+      'Self-initiated travel UX redesign and heuristic audit of Ryanair web and iOS — mapping 14 friction points and rebuilding search, fare calendars, and checkout as interactive prototypes with €0.00 surprise fees.',
     role: 'Lead UX Researcher & Designer',
     timeline: 'Self-initiated · Web + iOS',
     domain: 'Travel & Aviation Editorial',
@@ -293,11 +293,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     id: 'ai-design-ops',
     title: 'AI Design Ops',
     isLocked: true,
-    tagline: 'Enterprise AI Workflows & Case Studies · Available Under NDA',
+    tagline: 'Enterprise AI UX Workflows & Design Ops · Available Under NDA',
     cardBlurb:
-      'Enterprise AI workflows and case studies shared privately under NDA on request.',
+      'Enterprise AI UX workflows and Design Ops governance shared privately under NDA on request.',
     summary:
-      'This collection contains internal enterprise case studies, governance systems, and AI workflow artifacts protected under NDA. Request view-only access to receive a private copy after review.',
+      'This collection covers enterprise SaaS Design Ops, AI UX workflows, and governance systems led as acting Design Manager — protected under NDA. Request view-only access to receive a private copy after review.',
     role: 'Design Lead · Acting Design Manager',
     timeline: '2025–2026 · Org-Wide Initiative',
     domain: 'Design Management & AI Operations',

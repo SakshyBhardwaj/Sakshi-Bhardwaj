@@ -153,6 +153,7 @@ export function ContactView({ onNotify }: ContactViewProps) {
               href="https://www.linkedin.com/in/sakshi-bhardwaj/"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Connect with Sakshi Bhardwaj, Product Design Leader on LinkedIn"
               data-cursor="LinkedIn"
               className="flex items-center justify-between gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 hover:bg-white/18 transition-colors group"
             >

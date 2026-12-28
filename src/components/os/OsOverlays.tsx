@@ -139,7 +139,7 @@ export function OsOverlays() {
           <div className="flex flex-col items-center gap-3">
             <img
               src="/assets/about/sakshi_polaroid.gif"
-              alt="Sakshi Bhardwaj"
+              alt="Portrait of Sakshi Bhardwaj, Product Design Leader"
               className="h-20 w-20 rounded-full object-cover object-top border-2 border-white/40 shadow-xl"
             />
             <div className="text-[16px] font-semibold">Sakshi Bhardwaj</div>

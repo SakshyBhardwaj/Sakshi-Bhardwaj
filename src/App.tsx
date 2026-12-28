@@ -236,12 +236,22 @@ function AppShell({
   }, []);
 
   useEffect(() => {
+    const rawDescription = selectedStudy
+      ? `${selectedStudy.tagline}. ${selectedStudy.cardBlurb}`
+      : SECTION_SEO[activeSection].description;
+    const description =
+      rawDescription.length > 158
+        ? `${rawDescription.slice(0, 155).replace(/\s+\S*$/, '')}…`
+        : rawDescription;
     const seo = selectedStudy
       ? {
           title: `${selectedStudy.title} Case Study — Sakshi Bhardwaj`,
-          description: `${selectedStudy.tagline}. ${selectedStudy.cardBlurb}`,
+          description,
         }
-      : SECTION_SEO[activeSection];
+      : {
+          title: SECTION_SEO[activeSection].title,
+          description,
+        };
 
     document.title = seo.title;
     setMetaTag('name', 'description', seo.description);

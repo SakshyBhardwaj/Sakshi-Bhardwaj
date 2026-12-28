@@ -3,6 +3,8 @@ import {
   ArrowRight,
   Check,
   Copy,
+  FileText,
+  Linkedin,
   Lock,
   Mail,
   Search,
@@ -272,7 +274,7 @@ export function CaseStudyPageView({
   onSelectStudy,
   onNotify,
 }: CaseStudyPageViewProps) {
-  const { prefs } = useOs();
+  const { prefs, openWindow } = useOs();
   const isDark = prefs.darkMode;
   const currentIdx = CASE_STUDIES.findIndex((c) => c.id === study.id);
   const prevStudy =
@@ -302,6 +304,10 @@ export function CaseStudyPageView({
   const [neoQuery, setNeoQuery] = useState('');
   const [neoRole, setNeoRole] = useState<'New Hire' | 'Designer' | 'Manager'>('Designer');
   const [iaTab, setIaTab] = useState<'after' | 'before'>('after');
+  const [neoTokenTheme, setNeoTokenTheme] = useState<'paper' | 'forest'>('paper');
+
+  // AI Design Ops interactive 4-gate rubric state
+  const [activeAiGate, setActiveAiGate] = useState<number>(0);
 
   // NDA Request Access form state
   const [reqName, setReqName] = useState('');
@@ -787,16 +793,39 @@ export function CaseStudyPageView({
             ))}
           </section>
 
-          {/* Architecture & Governance Snapshot */}
-          <section className="rounded-[24px] border border-[#E6E1D6] bg-white p-6 space-y-4">
-            <div>
-              <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight leading-tight text-[#1A1A18]">
-                System &amp; Rollout Foundations
-              </h2>
-              <p className="mt-1 text-[13px] text-[#6B675E]">
-                How Neo scaled cleanly across 1,400+ employees without fragmenting squads
-              </p>
+          {/* Architecture & Governance Snapshot + Live Token Preview */}
+          <section className="rounded-[24px] border border-[#E6E1D6] bg-white p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight leading-tight text-[#1A1A18]">
+                  System &amp; Rollout Foundations
+                </h2>
+                <p className="mt-1 text-[13px] text-[#6B675E]">
+                  How Neo scaled cleanly across 1,400+ employees without fragmenting squads
+                </p>
+              </div>
+              <div className="inline-flex rounded-xl bg-[#EFECE4] p-1 gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setNeoTokenTheme('paper')}
+                  className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap ${
+                    neoTokenTheme === 'paper' ? 'bg-white text-[#1A1A18] shadow-xs' : 'text-[#5D5A52]'
+                  }`}
+                >
+                  Warm Paper
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNeoTokenTheme('forest')}
+                  className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap ${
+                    neoTokenTheme === 'forest' ? 'bg-[#11251B] text-white shadow-xs' : 'text-[#5D5A52]'
+                  }`}
+                >
+                  Dark Forest
+                </button>
+              </div>
             </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="rounded-2xl border border-[#EAE5DA] bg-[#FAF8F4] p-4">
                 <div className="text-[22px] font-bold text-[#172219] tabular-nums">48</div>
@@ -826,14 +855,321 @@ export function CaseStudyPageView({
                 </p>
               </div>
             </div>
+
+            {/* Live Multi-Brand Token Theme Preview */}
+            <div
+              className={`rounded-2xl border p-4 sm:p-5 transition-colors duration-200 ${
+                neoTokenTheme === 'forest'
+                  ? 'border-[#254434] bg-[#11251B] text-[#FAF8F4]'
+                  : 'border-[#E6E1D6] bg-[#FAF8F4] text-[#1A1A18]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-current/12">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] opacity-70">
+                  Live Token Preview &middot; {neoTokenTheme === 'forest' ? 'theme/dark-forest' : 'theme/warm-paper'}
+                </span>
+                <span className="font-mono text-[11px] opacity-65">WCAG AA Contrast Verified</span>
+              </div>
+              <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {(neoTokenTheme === 'forest'
+                  ? [
+                      { token: '--surface-canvas', hex: '#11251B', swatch: '#11251B', border: '#2E523F' },
+                      { token: '--surface-card', hex: '#1A3527', swatch: '#1A3527', border: '#2E523F' },
+                      { token: '--text-primary', hex: '#FAF8F4', swatch: '#FAF8F4', border: '#D7D2C7' },
+                      { token: '--accent-action', hex: '#A7E6C5', swatch: '#A7E6C5', border: '#75C99E' },
+                    ]
+                  : [
+                      { token: '--surface-canvas', hex: '#FAF8F4', swatch: '#FAF8F4', border: '#DFD9CC' },
+                      { token: '--surface-card', hex: '#FFFFFF', swatch: '#FFFFFF', border: '#DFD9CC' },
+                      { token: '--text-primary', hex: '#172219', swatch: '#172219', border: '#172219' },
+                      { token: '--accent-action', hex: '#2F5BFF', swatch: '#2F5BFF', border: '#2F5BFF' },
+                    ]
+                ).map((item) => (
+                  <div
+                    key={item.token}
+                    className={`rounded-xl p-2.5 flex items-center gap-2.5 border ${
+                      neoTokenTheme === 'forest'
+                        ? 'border-white/12 bg-white/6'
+                        : 'border-[#E6E1D6] bg-white'
+                    }`}
+                  >
+                    <span
+                      className="h-8 w-8 rounded-lg border shrink-0"
+                      style={{ backgroundColor: item.swatch, borderColor: item.border }}
+                    />
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] truncate opacity-85">{item.token}</div>
+                      <div className="font-mono text-[10.5px] font-semibold tabular-nums mt-0.5">
+                        {item.hex}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Bottom Recruiter Conversion & Next Case Study Bar */}
+          <section className="rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6B675E]">
+                Hiring or want a deeper walkthrough?
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => openWindow('resume')}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#DFD9CC] px-3.5 py-2 text-[12.5px] font-semibold text-[#1A1A18] hover:bg-[#FAF8F4] transition-colors"
+                >
+                  <FileText className="h-3.5 w-3.5 text-[#2F5BFF]" />
+                  <span>Résumé</span>
+                </button>
+                <a
+                  href={`mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent(`Let's chat — ${study.title} walkthrough`)}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#DFD9CC] px-3.5 py-2 text-[12.5px] font-semibold text-[#1A1A18] hover:bg-[#FAF8F4] transition-colors"
+                >
+                  <Mail className="h-3.5 w-3.5 text-[#116A47]" />
+                  <span>Email</span>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/sakshi-bhardwaj/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Connect with Sakshi Bhardwaj on LinkedIn"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#DFD9CC] px-3.5 py-2 text-[12.5px] font-semibold text-[#1A1A18] hover:bg-[#FAF8F4] transition-colors"
+                >
+                  <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
+                  <span>LinkedIn</span>
+                </a>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSelectStudy(nextStudy)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F16] px-4 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#173527] transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Next: {nextStudy.shortTitle ?? nextStudy.title}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </section>
         </div>
       )}
 
-      {/* 4. AI Design Ops — Locked NDA Request Gate */}
+      {/* 4. AI Design Ops — Redacted Public Teaser + NDA Request Gate */}
       {study.isLocked && (
-        <div className="mx-auto w-full max-w-[920px] px-5 sm:px-8 py-8 sm:py-12">
-          <div className="rounded-[28px] border border-[#E2DDD0] bg-[#F4F1EA] overflow-hidden shadow-[0_18px_46px_rgba(11,31,22,0.08)] grid grid-cols-1 lg:grid-cols-12">
+        <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-8 py-8 sm:py-10 space-y-8">
+          {/* Redacted Public Overview Hero */}
+          <section className="rounded-[28px] bg-[#0B1F16] p-7 sm:p-10 text-white space-y-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D99A26]/40 bg-white/8 px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#F5D799]">
+                <Lock className="h-3 w-3" />
+                <span>Public Redacted Overview &middot; Full Deck Under NDA</span>
+              </div>
+              <span className="font-mono text-[11px] text-white/60">
+                {study.timeline}
+              </span>
+            </div>
+
+            <div>
+              <h1 className="font-serif text-[32px] sm:text-[38px] font-semibold tracking-tight leading-tight text-white">
+                {study.title}
+              </h1>
+              <p className="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-white/82">
+                Scaling AI-assisted UX workflows, design governance, and async critique rituals
+                across 3+ US enterprise SaaS squads and 20 designers — with client names, screens,
+                and proprietary rubrics safely redacted below.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {study.outcomes.map((m) => (
+                <div
+                  key={m.label}
+                  className="rounded-2xl border border-white/15 bg-white/8 p-4"
+                >
+                  <div className="text-[30px] font-bold text-[#F5D799] tabular-nums leading-none">
+                    {m.value}
+                  </div>
+                  <div className="mt-2 text-[13.5px] font-semibold text-white">{m.label}</div>
+                  <div className="mt-0.5 text-[12px] text-white/65">{m.context}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Interactive 4-Gate AI Design Ops Governance Pipeline (Public Redacted View) */}
+          <section className="rounded-[24px] border border-[#E6E1D6] bg-white p-6 sm:p-7 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-[#1A1A18] leading-tight">
+                  4-Gate AI Governance Pipeline
+                </h2>
+                <p className="mt-1 text-[13px] text-[#6B675E]">
+                  Click a gate to inspect what runs through AI vs. what stays human-owned
+                </p>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] rounded-md bg-[#F4F1EA] border border-[#E3DDD0] px-2.5 py-1 text-[#6B675E]">
+                Client Artifacts Redacted
+              </span>
+            </div>
+
+            {(() => {
+              const gates = [
+                {
+                  step: '01',
+                  title: 'Bounded Prompt Kit',
+                  summary:
+                    'Designers start from structured prompt templates locked to enterprise component schemas instead of blank-canvas ad-hoc prompting.',
+                  automated: 'Generates initial layout options, empty states, and edge-case copy drafts inside token rules.',
+                  humanOwned: 'Problem framing, user journey intent, and validating business constraints with PMs.',
+                  artifactLabel: 'Prompt Schema & Constraint Spec',
+                },
+                {
+                  step: '02',
+                  title: 'Token-Parity Sync',
+                  summary:
+                    'Prototypes built in Claude, Lovable, or Figma Make map directly onto shared design variables so explorations stay shippable.',
+                  automated: 'Flags off-palette hex values, spacing drift, and missing responsive breakpoints.',
+                  humanOwned: 'Component reuse decisions, design system exceptions, and engineering feasibility reviews.',
+                  artifactLabel: 'Variable Mapping Matrix',
+                },
+                {
+                  step: '03',
+                  title: 'Async LLM Eval',
+                  summary:
+                    'Before live weekly critique, an async heuristic check surfaces repeatable accessibility, copy clarity, and state-coverage gaps.',
+                  automated: 'Catches WCAG contrast violations, missing error/loading states, and inconsistent labels.',
+                  humanOwned: 'Prioritizing trade-offs, emotional tone, and real user research validation.',
+                  artifactLabel: 'Pre-Critique Evaluation Rubric',
+                },
+                {
+                  step: '04',
+                  title: 'Human Critique Gate',
+                  summary:
+                    'Live manager critiques shift away from pixel nitpicks to product strategy, mental models, and cross-squad alignment.',
+                  automated: 'Summarizes review decisions, open risks, and follow-up action items into squad notes.',
+                  humanOwned: 'Final craft sign-off, stakeholder alignment, and mentorship across 20 designers.',
+                  artifactLabel: 'Critique Decision Log',
+                },
+              ];
+              const g = gates[activeAiGate] ?? gates[0];
+
+              return (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                    {gates.map((item, idx) => {
+                      const active = idx === activeAiGate;
+                      return (
+                        <button
+                          key={item.step}
+                          type="button"
+                          onClick={() => setActiveAiGate(idx)}
+                          className={`rounded-xl border px-3.5 py-3 text-left transition-all ${
+                            active
+                              ? 'border-[#0B1F16] bg-[#0B1F16] text-white shadow-sm'
+                              : 'border-[#E6E1D6] bg-[#FAF8F4] text-[#1A1A18] hover:border-[#CBC3B3]'
+                          }`}
+                        >
+                          <div
+                            className={`font-mono text-[10px] ${
+                              active ? 'text-[#F5D799]' : 'text-[#2F5BFF]'
+                            }`}
+                          >
+                            GATE {item.step}
+                          </div>
+                          <div className="mt-1 text-[13px] font-semibold leading-snug">
+                            {item.title}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E6E1D6] bg-[#FAF8F4] p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    <div className="lg:col-span-7 space-y-3.5">
+                      <h3 className="font-serif text-[20px] font-semibold text-[#1A1A18]">
+                        {g.step}. {g.title}
+                      </h3>
+                      <p className="text-[13.5px] leading-relaxed text-[#4F4D46]">{g.summary}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div className="rounded-xl border border-[#D7E2FB] bg-[#EEF3FF] p-3.5">
+                          <div className="font-mono text-[10px] uppercase tracking-wider text-[#1F47D9] font-semibold">
+                            AI-Assisted
+                          </div>
+                          <p className="mt-1 text-[12.5px] leading-snug text-[#273859]">
+                            {g.automated}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-[#CCE5D6] bg-[#EFF7F2] p-3.5">
+                          <div className="font-mono text-[10px] uppercase tracking-wider text-[#116A47] font-semibold">
+                            Human-Owned
+                          </div>
+                          <p className="mt-1 text-[12.5px] leading-snug text-[#1F3F30]">
+                            {g.humanOwned}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Redacted Visual Artifact Preview */}
+                    <div className="lg:col-span-5 rounded-xl border border-[#DFD9CC] bg-white p-4 flex flex-col justify-between gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#6B675E] truncate">
+                          {g.artifactLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded bg-[#162030] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#F5D799] shrink-0">
+                          <Lock className="h-2.5 w-2.5" />
+                          <span>Redacted</span>
+                        </span>
+                      </div>
+                      <div aria-hidden="true" className="space-y-2.5 py-2 select-none">
+                        <div className="h-3 w-3/4 rounded bg-[#1A1A18]/12" />
+                        <div className="h-2.5 w-full rounded bg-[#1A1A18]/8" />
+                        <div className="h-2.5 w-5/6 rounded bg-[#1A1A18]/8" />
+                        <div className="grid grid-cols-3 gap-2 pt-2">
+                          <div className="h-10 rounded-lg bg-[#D6DFEC]/70" />
+                          <div className="h-10 rounded-lg bg-[#C9DFC5]/60" />
+                          <div className="h-10 rounded-lg bg-[#E6E1D6]/80" />
+                        </div>
+                      </div>
+                      <a
+                        href="#nda-request-gate"
+                        className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#2F5BFF] hover:underline underline-offset-2"
+                      >
+                        <span>Request full unredacted artifact below</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </section>
+
+          {/* Governance Highlights */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {study.highlights.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-[22px] border border-[#C3CFE2] bg-[#D6DFEC]/45 p-6 space-y-2"
+              >
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#465366]">
+                  Leadership Principle
+                </div>
+                <h3 className="font-serif text-[20px] font-semibold tracking-tight text-[#1B2432]">
+                  {item.title}
+                </h3>
+                <p className="text-[13.5px] leading-relaxed text-[#465366]">{item.detail}</p>
+              </div>
+            ))}
+          </section>
+
+          {/* Full Unredacted NDA Request Gate */}
+          <div
+            id="nda-request-gate"
+            className="scroll-mt-24 rounded-[28px] border border-[#E2DDD0] bg-[#F4F1EA] overflow-hidden shadow-[0_18px_46px_rgba(11,31,22,0.08)] grid grid-cols-1 lg:grid-cols-12"
+          >
             {/* Left Dark NDA Explanation Panel */}
             <section className="lg:col-span-5 bg-[#0B1F16] p-7 sm:p-8 text-white flex flex-col justify-between gap-8">
               <div className="space-y-5">
@@ -845,9 +1181,9 @@ export function CaseStudyPageView({
                   <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#F5D799]">
                     Protected &middot; Under NDA
                   </div>
-                  <h1 className="mt-2 font-serif text-[32px] sm:text-[36px] font-semibold tracking-tight leading-tight text-white">
-                    {study.title}
-                  </h1>
+                  <h2 className="mt-2 font-serif text-[26px] sm:text-[30px] font-semibold tracking-tight leading-tight text-white">
+                    Full Unredacted Deck
+                  </h2>
                 </div>
 
                 <p className="text-[14px] leading-relaxed text-white/80">
@@ -1063,6 +1399,44 @@ export function CaseStudyPageView({
               )}
             </section>
           </div>
+          {/* Bottom Recruiter Conversion & Next Case Study Bar */}
+          <section className="rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => openWindow('resume')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#DFD9CC] px-3.5 py-2 text-[12.5px] font-semibold text-[#1A1A18] hover:bg-[#FAF8F4] transition-colors"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#2F5BFF]" />
+                <span>Résumé</span>
+              </button>
+              <a
+                href={`mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent(`Let's chat — ${study.title}`)}`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#DFD9CC] px-3.5 py-2 text-[12.5px] font-semibold text-[#1A1A18] hover:bg-[#FAF8F4] transition-colors"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#116A47]" />
+                <span>Email</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/sakshi-bhardwaj/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Connect with Sakshi Bhardwaj on LinkedIn"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#DFD9CC] px-3.5 py-2 text-[12.5px] font-semibold text-[#1A1A18] hover:bg-[#FAF8F4] transition-colors"
+              >
+                <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
+                <span>LinkedIn</span>
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectStudy(nextStudy)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F16] px-4 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#173527] transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Next: {nextStudy.shortTitle ?? nextStudy.title}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </section>
         </div>
       )}
     </div>

@@ -1,12 +1,8 @@
 import {
-  FileText,
-  Image as ImageIcon,
   LayoutGrid,
   Lock,
   MessageSquareHeart,
-  Moon,
   StickyNote,
-  Sun,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useOs } from './OsContext';
@@ -33,7 +29,7 @@ export function DesktopContextMenu({ enabled }: { enabled: boolean }) {
       }
       e.preventDefault();
       const menuW = 228;
-      const menuH = 290;
+      const menuH = 190;
       const x = Math.min(e.clientX, Math.max(12, window.innerWidth - menuW - 12));
       const y = Math.min(e.clientY, Math.max(44, window.innerHeight - menuH - 12));
       setMenu({ x, y });
@@ -60,22 +56,11 @@ export function DesktopContextMenu({ enabled }: { enabled: boolean }) {
 
   const actions = [
     {
-      label: 'Change wallpaper…',
-      icon: ImageIcon,
-      onClick: () => openWindow('settings', { settingsTab: 'wallpaper' }),
-    },
-    {
       label: 'Tidy up icons',
       icon: LayoutGrid,
       onClick: tidyIcons,
     },
     {
-      label: prefs.darkMode ? 'Switch to light mode' : 'Switch to dark mode',
-      icon: prefs.darkMode ? Sun : Moon,
-      onClick: () => updatePref('darkMode', !prefs.darkMode),
-    },
-    {
-      dividerBefore: true,
       label: prefs.showStickyNote ? 'Hide sticky note' : 'Show sticky note',
       icon: StickyNote,
       onClick: () => updatePref('showStickyNote', !prefs.showStickyNote),
@@ -84,11 +69,6 @@ export function DesktopContextMenu({ enabled }: { enabled: boolean }) {
       label: 'Visitor guestbook…',
       icon: MessageSquareHeart,
       onClick: () => openWindow('guestbook'),
-    },
-    {
-      label: '60-second summary',
-      icon: FileText,
-      onClick: () => openWindow('summary'),
     },
     {
       dividerBefore: true,

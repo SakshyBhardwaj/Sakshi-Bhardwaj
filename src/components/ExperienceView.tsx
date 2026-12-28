@@ -132,15 +132,37 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setResumeOpen(true)}
-          data-cursor="Resume"
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-4 py-2 text-[13px] font-medium text-[#1A1A18] transition-all duration-150 hover:bg-[#D99A26] hover:border-[#C5891C] hover:shadow-xs whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
-        >
-          <FileText className="h-3.5 w-3.5" />
-          <span>View Resume</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <a
+            href="mailto:work.sakshibhardwaj@gmail.com"
+            data-cursor="Email"
+            aria-label="Email Sakshi Bhardwaj"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2 text-[13px] font-medium text-[#1A1A18] transition-colors hover:bg-white whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+          >
+            <Mail className="h-3.5 w-3.5 text-[#116A47]" />
+            <span>Email</span>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/sakshi-bhardwaj/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="LinkedIn"
+            aria-label="Connect with Sakshi Bhardwaj on LinkedIn"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2 text-[13px] font-medium text-[#1A1A18] transition-colors hover:bg-white whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+          >
+            <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
+            <span>LinkedIn</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setResumeOpen(true)}
+            data-cursor="Resume"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#0B1F16] px-4 py-2 text-[13px] font-medium text-[#FAF8F4] transition-all duration-150 hover:bg-[#173527] hover:shadow-xs whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            <span>View Resume</span>
+          </button>
+        </div>
       </header>
 
       {/* Scannable 4-Stat Leadership Impact Strip */}
@@ -178,16 +200,16 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
 
           <div className="mt-4 space-y-4 text-[13px] leading-[1.65] text-white/85">
             <p>
-              I&apos;ve spent 13+ years working across different corners of design and product —
-              building things that actually matter. From graphic design roots to leading UX
-              strategy for US enterprise clients, every step taught me something new. Today I lead
-              design at Gemini Solutions, mentoring teams and bridging the gap between user needs
-              and business goals.
+              I&apos;ve spent 13+ years as a Lead Product Designer and Design Manager across consumer
+              and enterprise SaaS products — from graphic design roots to leading UX strategy,
+              design systems, and UX research for US enterprise clients. Today I act as a Product
+              Design Leader at Gemini Solutions, focused on UX mentorship and bridging user needs
+              with business goals.
             </p>
             <p>
-              I&apos;ve been deeply invested in how AI is reshaping the design process — exploring
-              tools like Claude, Lovable, and Figma Make to think faster, prototype smarter, and
-              unlock new possibilities.
+              I&apos;m deeply invested in AI-assisted UX workflows and Design Ops — using Claude,
+              Lovable, and Figma Make to think faster, build interactive prototypes, and keep craft
+              and accessibility (WCAG) high at scale.
             </p>
           </div>
 
@@ -196,7 +218,8 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
               Core Focus
             </div>
             <p className="mt-1.5 text-[12px] leading-relaxed text-white/75">
-              UX Strategy · Design Systems · Design Ops · AI Prototyping · Team Mentorship
+              UX Strategy · Design Systems · Design Ops · AI UX Workflows · Enterprise SaaS · UX
+              Mentorship
             </p>
           </div>
         </aside>

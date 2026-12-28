@@ -345,8 +345,9 @@ export function DesktopHomeView({
             isLightText ? 'text-white/80' : 'text-[#3F3D39]'
           }`}
         >
-          Right now I lead design at Gemini Solutions for US enterprise platforms.
-          Over 13+ years I&apos;ve mentored 20+ designers and shipped work like{' '}
+          Right now I lead design at Gemini Solutions across enterprise SaaS, design systems, and AI
+          UX workflows. Over 13+ years of UX mentorship I&apos;ve guided 20+ designers and shipped
+          work like{' '}
           <button
             type="button"
             onClick={() => onOpenCaseStudy(fennel)}

@@ -426,7 +426,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
           <div className="p-6 sm:p-7 flex flex-col sm:flex-row items-center gap-6">
             <img
               src="/assets/about/sakshi_profile.jpg"
-              alt="Sakshi Bhardwaj"
+              alt="Portrait of Sakshi Bhardwaj, Product Design Leader"
               className="h-32 w-28 sm:h-36 sm:w-32 rounded-2xl object-cover object-top shadow-md border border-black/8 dark:border-white/10 shrink-0"
             />
             <div className="flex-1 w-full">
@@ -483,7 +483,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
               <div className="flex items-center gap-4">
                 <img
                   src="/assets/about/sakshi_profile.jpg"
-                  alt="Sakshi Bhardwaj"
+                  alt="Portrait of Sakshi Bhardwaj, Product Design Leader"
                   className="h-14 w-14 rounded-full object-cover object-top border border-black/10 shrink-0"
                 />
                 <div>
@@ -1053,7 +1053,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
             <div className="flex items-center gap-4">
               <img
                 src="/assets/about/sakshi_profile.jpg"
-                alt="Sakshi Bhardwaj"
+                alt="Portrait of Sakshi Bhardwaj, Product Design Leader"
                 className="h-16 w-16 sm:h-[72px] sm:w-[72px] rounded-full object-cover object-top ring-1 ring-black/10 dark:ring-white/15 p-0.5 bg-white dark:bg-[#23262E] shadow-xs shrink-0"
               />
               <h2 className="text-[24px] sm:text-[30px] font-medium tracking-[-0.025em] leading-[1.12] text-[#111110] dark:text-white">

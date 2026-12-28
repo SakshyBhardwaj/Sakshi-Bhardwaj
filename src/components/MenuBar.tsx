@@ -225,10 +225,6 @@ export function MenuBar({
           onClick: () => openWindow('settings', { settingsTab: 'wallpaper' }),
         },
         {
-          label: 'Desktop background...',
-          onClick: () => openWindow('settings', { settingsTab: 'wallpaper' }),
-        },
-        {
           label: 'Search...',
           shortcut: '⌘K',
           onClick: onOpenPalette,

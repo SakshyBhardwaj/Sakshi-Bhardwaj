@@ -506,10 +506,14 @@ export function AboutView({ onNavigate }: AboutViewProps) {
 
             <div className="mt-4 space-y-3.5 text-[13.5px] sm:text-[14px] leading-relaxed text-white/85">
               <p>
-                13+ years across SaaS, architecture, and consumer platforms. Design is not just how things look — it&apos;s how they work and make people feel.
+                13+ years as a Product Design Leader across B2B SaaS, enterprise platforms, design
+                systems, and consumer products. Design is not just how things look — it&apos;s how
+                they work and make people feel.
               </p>
               <p>
-                I care deeply about craft, clarity, and people. AI hasn&apos;t scared me — it&apos;s fueled me to sharpen my skills, embrace new tools, and build more than ever.
+                I care deeply about craft, accessibility, clarity, and UX mentorship. AI hasn&apos;t
+                scared me — it&apos;s fueled me to sharpen my skills, build thoughtful AI UX
+                workflows, and ship more than ever.
               </p>
               <p className="text-white/75 pt-0.5">
                 Thanks for being here <span aria-hidden="true">💚</span>
@@ -532,6 +536,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
               href="https://www.linkedin.com/in/sakshi-bhardwaj/"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Connect with Sakshi Bhardwaj, Product Design Leader on LinkedIn"
               data-cursor="LinkedIn"
               className="inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/6 px-4 py-2.5 text-[13px] font-medium text-white hover:bg-white/14 transition-colors whitespace-nowrap"
             >

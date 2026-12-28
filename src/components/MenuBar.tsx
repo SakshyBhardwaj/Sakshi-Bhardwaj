@@ -1,4 +1,4 @@
-import { Check, Copy, Home, Search, Settings } from 'lucide-react';
+import { Check, Copy, Home, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
 import { PUBLIC_CONTACT_EMAIL } from '../lib/inquiries';
@@ -306,7 +306,6 @@ export function MenuBar({
                     : 'hover:bg-black/6 dark:hover:bg-white/10'
                 }`}
               >
-                {isOs && <Settings className="h-3.5 w-3.5 stroke-[2.2] shrink-0" aria-hidden="true" />}
                 <span className={isOs ? 'max-w-[150px] sm:max-w-[200px] truncate' : ''}>
                   {menu.label}
                 </span>

@@ -1,4 +1,4 @@
-import { Check, Copy, Home, Linkedin, Search } from 'lucide-react';
+import { Check, Copy, Home, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
 import { PUBLIC_CONTACT_EMAIL } from '../lib/inquiries';
@@ -360,9 +360,15 @@ export function MenuBar({
           aria-label="Connect with Sakshi Bhardwaj on LinkedIn"
           title="LinkedIn"
           data-cursor="LinkedIn"
-          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1.5 text-[11.5px] font-medium hover:bg-black/6 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)]"
+          className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-[11.5px] font-medium text-[#111110] dark:text-white hover:bg-black/6 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)]"
         >
-          <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
+          <svg
+            viewBox="0 0 24 24"
+            className="h-3.5 w-3.5 fill-current shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19ZM8.34 10.1H5.67V18.33H8.34V10.1ZM7 5.67A1.55 1.55 0 1 0 7 8.77A1.55 1.55 0 1 0 7 5.67ZM18.33 13.4C18.33 10.95 17 9.81 15.17 9.81C13.73 9.81 13.08 10.6 12.71 11.16V10.1H10.05C10.09 10.85 10.05 18.33 10.05 18.33H12.71V13.73C12.71 13.48 12.73 13.23 12.8 13.05C13 12.55 13.46 12.04 14.23 12.04C15.23 12.04 15.67 12.81 15.67 13.94V18.33H18.33V13.4Z" />
+          </svg>
           <span className="hidden lg:inline">LinkedIn</span>
         </a>
 

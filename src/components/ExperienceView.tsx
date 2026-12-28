@@ -56,11 +56,12 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
 <head>
   <meta charset="utf-8" />
   <title>Sakshi Bhardwaj — Resume</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @page { margin: 18mm 16mm; }
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1A1A18; margin: 0; padding: 0; line-height: 1.5; font-size: 12.5px; }
-    h1 { font-family: Georgia, serif; font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+    body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1A1A18; margin: 0; padding: 0; line-height: 1.5; font-size: 12.5px; }
+    h1 { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 26px; font-weight: 700; margin: 0; letter-spacing: -0.025em; }
     .sub { color: #5D5A52; font-size: 13.5px; margin-top: 3px; font-weight: 500; }
     .meta { color: #6B675E; font-size: 12px; margin-top: 8px; padding-bottom: 14px; border-bottom: 1.5px solid #E6E1D6; }
     h2 { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2F5BFF; margin: 20px 0 8px; }

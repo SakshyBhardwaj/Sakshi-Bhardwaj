@@ -85,7 +85,7 @@ const FENNEL_COLOR_REPLACEMENTS: Array<[string, string]> = [
 ];
 
 const FENNEL_THEME_OVERRIDE = `
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root,
   :root[data-theme="dark"],
@@ -112,7 +112,7 @@ const FENNEL_THEME_OVERRIDE = `
     --warn: #9A6700 !important;
     --inv: #FAF8F4 !important;
     --shadow: 0 1px 0 rgba(26, 26, 24, 0.05), 0 18px 38px -26px rgba(26, 26, 24, 0.28) !important;
-    --f-d: "Cormorant Garamond", Georgia, serif !important;
+    --f-d: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
     --f-b: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
   }
 
@@ -244,7 +244,12 @@ const DARK_IFRAME_OVERRIDE = `
 `;
 
 const RYANAIR_CLEAN_OVERRIDE = `
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --f-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    --f-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }
   .hdr,
   .prog,
   .pn,
@@ -257,6 +262,7 @@ const RYANAIR_CLEAN_OVERRIDE = `
   }
   body {
     background-color: #FAF8F4 !important;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
   }
 </style>
 `;

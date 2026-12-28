@@ -382,11 +382,10 @@ export function DockMenu({
       onClick: () => onSelectSection('lab'),
     },
     {
-      id: 'experience',
-      label: 'Experience',
+      id: 'calendar',
+      label: 'Book a chat',
       icon: <CalendarIcon monthLabel={monthLabel} dayLabel={dayLabel} />,
-      activeSectionId: 'experience',
-      onClick: () => onSelectSection('experience'),
+      onClick: () => openWindow('calendar'),
     },
     {
       id: 'playground',

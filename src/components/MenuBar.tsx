@@ -174,9 +174,12 @@ export function MenuBar({
       : quickOpenWindows),
   ];
 
+  const osMenuLabel =
+    liveBarTitle && liveBarTitle !== 'Home' ? liveBarTitle : 'Sakshi OS';
+
   const menus: Record<MenuId, { label: string; items: MenuItem[] }> = {
     os: {
-      label: 'Sakshi OS',
+      label: osMenuLabel,
       items: [
         { label: 'About Sakshi OS', onClick: () => openWindow('about-os') },
         { label: 'Résumé...', dividerBefore: true, onClick: () => openWindow('resume') },
@@ -303,8 +306,10 @@ export function MenuBar({
                     : 'hover:bg-black/6 dark:hover:bg-white/10'
                 }`}
               >
-                {isOs && <Settings className="h-3.5 w-3.5 stroke-[2.2]" aria-hidden="true" />}
-                <span>{menu.label}</span>
+                {isOs && <Settings className="h-3.5 w-3.5 stroke-[2.2] shrink-0" aria-hidden="true" />}
+                <span className={isOs ? 'max-w-[150px] sm:max-w-[200px] truncate' : ''}>
+                  {menu.label}
+                </span>
               </button>
 
               {isOpen && (
@@ -347,20 +352,6 @@ export function MenuBar({
           );
         })}
       </div>
-
-      {/* Live active window or page title (tablet/desktop to avoid crowding on phones) */}
-      {liveBarTitle && (
-        <div
-          aria-live="polite"
-          className="hidden md:flex items-center gap-1.5 min-w-0 max-w-[220px] lg:max-w-[280px] ml-2 px-2.5 py-1 rounded-md bg-black/[0.045] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#3A3832] dark:text-white/80"
-        >
-          <span
-            className="h-1.5 w-1.5 rounded-full shrink-0"
-            style={{ backgroundColor: activeWindowTitle ? 'var(--os-accent)' : '#16A34A' }}
-          />
-          <span className="truncate">{liveBarTitle}</span>
-        </div>
-      )}
 
       {/* Right: Copy Email, Search, Live Date & Time */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0 text-[#1A1A18] dark:text-white/88">

@@ -337,40 +337,32 @@ export function DesktopHomeView({
             isLightText ? 'text-white' : 'text-[#111110]'
           }`}
         >
-          I design calm, scalable products and lead teams that ship real impact.
+          I design scalable products and lead teams that ship real impact.
         </p>
 
         <p
-          className={`mt-6 max-w-[580px] text-[15.5px] sm:text-[17px] leading-[1.6] ${
-            isLightText ? 'text-white/80' : 'text-[#3F3D39]'
+          className={`mt-6 max-w-[600px] text-[15.5px] sm:text-[17px] leading-[1.6] ${
+            isLightText ? 'text-white/82' : 'text-[#2F2E2B]'
           }`}
         >
-          Right now I lead design at Gemini Solutions across enterprise SaaS, design systems, and AI
-          UX workflows. Over 13+ years of UX mentorship I&apos;ve guided 20+ designers and shipped
-          work like{' '}
-          <button
-            type="button"
-            onClick={() => onOpenCaseStudy(fennel)}
-            data-cursor="Open"
-            className={`underline decoration-[1.2px] underline-offset-4 transition-opacity hover:opacity-70 focus:outline-none ${
-              isLightText ? 'decoration-white/60 text-white' : 'decoration-[#1A1A18]/50 text-[#1A1A18]'
-            }`}
-          >
-            Fennel
-          </button>{' '}
-          and{' '}
-          <button
-            type="button"
-            onClick={() => onOpenCaseStudy(ryanair)}
-            data-cursor="Open"
-            className={`underline decoration-[1.2px] underline-offset-4 transition-opacity hover:opacity-70 focus:outline-none ${
-              isLightText ? 'decoration-white/60 text-white' : 'decoration-[#1A1A18]/50 text-[#1A1A18]'
-            }`}
-          >
-            Ryanair UX
-          </button>
-          .
+          Product Design Leader with 13+ years of experience. I lead design at Gemini Solutions
+          across US enterprise SaaS platforms, design systems, and mentoring 20+ designers.
         </p>
+
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {['Design systems', 'Enterprise SaaS', 'AI UX workflows'].map((label) => (
+            <span
+              key={label}
+              className={`rounded-full border px-3.5 py-1.5 font-mono text-[11.5px] sm:text-[12px] tracking-[0.01em] whitespace-nowrap ${
+                isLightText
+                  ? 'border-white/25 bg-white/8 text-white/90'
+                  : 'border-[#D8D3C8] bg-white/55 text-[#3F3D39]'
+              }`}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
 
         {/* Primary & Secondary Capsule CTAs */}
         <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -384,7 +376,7 @@ export function DesktopHomeView({
                 : 'bg-[#0B0B0A] text-white hover:bg-[#232320] shadow-[0_8px_20px_rgba(11,11,10,0.18)]'
             }`}
           >
-            <span>Open my work</span>
+            <span>Selected Work</span>
             <ArrowRight className="h-4 w-4" />
           </button>
 

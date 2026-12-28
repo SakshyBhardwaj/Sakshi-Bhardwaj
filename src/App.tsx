@@ -626,9 +626,19 @@ function AppShell({
         onSelectSection={handleNavigate}
         onOpenMusic={() => {
           handleNavigate('about');
-          window.setTimeout(() => {
-            document.getElementById('on-rotation')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 120);
+          let attempts = 0;
+          const scrollToRotation = () => {
+            const target = document.getElementById('on-rotation');
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              return;
+            }
+            attempts += 1;
+            if (attempts < 40) {
+              window.setTimeout(scrollToRotation, 60);
+            }
+          };
+          window.setTimeout(scrollToRotation, 60);
         }}
         onOpenChangelog={() => setChangelogOpen(true)}
         onOpenShare={() => setShareOpen(true)}

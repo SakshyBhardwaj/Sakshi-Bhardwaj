@@ -249,12 +249,39 @@ function SettingsGearIcon() {
   );
 }
 
-function LinkedInIcon() {
+function ExperienceFrameIcon() {
   return (
-    <div className="h-full w-full rounded-[12px] bg-[#0A66C2] flex items-center justify-center">
-      <span className="font-sans text-[23px] sm:text-[25px] font-bold leading-none tracking-tight text-white -mt-0.5">
-        in
+    <div className="relative h-full w-full rounded-[12px] bg-white p-[4px] flex flex-col justify-between overflow-hidden border border-[#E6E6E6]">
+      <span className="block text-[5.5px] sm:text-[6px] font-medium leading-none text-[#18A0FB] pl-[2px] tracking-[-0.01em] truncate">
+        Experience
       </span>
+      <div className="relative flex-1 mt-[2px] mx-[1.5px] mb-[1.5px] border-[1.2px] border-[#18A0FB] bg-white">
+        {/* Corner resize handles matching attached Figma frame reference */}
+        <span
+          aria-hidden="true"
+          className="absolute -left-[2.2px] -top-[2.2px] h-[4px] w-[4px] bg-white border-[1px] border-[#18A0FB] z-10"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -right-[2.2px] -top-[2.2px] h-[4px] w-[4px] bg-white border-[1px] border-[#18A0FB] z-10"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -left-[2.2px] -bottom-[2.2px] h-[4px] w-[4px] bg-white border-[1px] border-[#18A0FB] z-10"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -right-[2.2px] -bottom-[2.2px] h-[4px] w-[4px] bg-white border-[1px] border-[#18A0FB] z-10"
+        />
+        <div className="h-full w-full overflow-hidden flex items-center justify-center bg-white">
+          <img
+            src="/assets/aistudio/image_205aef54.png"
+            alt=""
+            draggable={false}
+            className="h-full w-full object-cover scale-[1.55] object-[50%_54%] pointer-events-none select-none"
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -390,11 +417,12 @@ export function DockMenu({
       onClick: () => openWindow('settings', { settingsTab: 'wallpaper' }),
     },
     {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      icon: <LinkedInIcon />,
+      id: 'experience-frame',
+      label: 'Experience',
+      icon: <ExperienceFrameIcon />,
+      activeSectionId: 'experience',
       dividerBefore: true,
-      href: 'https://www.linkedin.com/in/sakshi-bhardwaj/',
+      onClick: () => onSelectSection('experience'),
     },
     {
       id: 'bin',

@@ -1,4 +1,4 @@
-import { Check, Copy, Home, Search } from 'lucide-react';
+import { Check, Copy, Home, Linkedin, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
 import { PUBLIC_CONTACT_EMAIL } from '../lib/inquiries';
@@ -21,16 +21,6 @@ interface MenuItem {
   disabled?: boolean;
   dividerBefore?: boolean;
   onClick?: () => void;
-}
-
-function formatClock(date: Date): string {
-  return date.toLocaleString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
 }
 
 export function MenuBar({
@@ -56,7 +46,6 @@ export function MenuBar({
 
   const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
-  const [clockText, setClockText] = useState(() => formatClock(new Date()));
   const navRef = useRef<HTMLElement>(null);
 
   const handleCopyEmail = async () => {
@@ -69,12 +58,6 @@ export function MenuBar({
       onNotify?.(PUBLIC_CONTACT_EMAIL);
     }
   };
-
-  useEffect(() => {
-    const updateClock = () => setClockText(formatClock(new Date()));
-    const interval = window.setInterval(updateClock, 30000);
-    return () => window.clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -352,7 +335,7 @@ export function MenuBar({
         })}
       </div>
 
-      {/* Right: Copy Email, Search, Live Date & Time */}
+      {/* Right: Copy Email, LinkedIn, Search, Timezone */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0 text-[#1A1A18] dark:text-white/88">
         <button
           type="button"
@@ -370,6 +353,19 @@ export function MenuBar({
           <span className="hidden lg:inline">{emailCopied ? 'Copied' : 'Email'}</span>
         </button>
 
+        <a
+          href="https://www.linkedin.com/in/sakshi-bhardwaj/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Connect with Sakshi Bhardwaj on LinkedIn"
+          title="LinkedIn"
+          data-cursor="LinkedIn"
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1.5 text-[11.5px] font-medium hover:bg-black/6 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)]"
+        >
+          <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
+          <span className="hidden lg:inline">LinkedIn</span>
+        </a>
+
         <button
           type="button"
           onClick={onOpenPalette}
@@ -382,7 +378,7 @@ export function MenuBar({
         </button>
 
         <span className="hidden sm:inline text-[12px] font-medium tabular-nums whitespace-nowrap pl-0.5">
-          {clockText}
+          India GMT+5:30
         </span>
       </div>
     </header>

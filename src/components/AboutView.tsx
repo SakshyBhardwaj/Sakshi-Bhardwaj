@@ -614,7 +614,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
       {/* Row 2: On Rotation (Full-Width Single Row) */}
       <section
         id="on-rotation"
-        className="scroll-mt-14 rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-6"
+        className="scroll-mt-20 rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           <div>

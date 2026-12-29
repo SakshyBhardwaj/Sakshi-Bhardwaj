@@ -6,6 +6,7 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-signature: "Snell Roundhand", "Pinyon Script", cursive;
+  --font-hand: "La Belle Aurore", cursive;
 }
 
 :root {

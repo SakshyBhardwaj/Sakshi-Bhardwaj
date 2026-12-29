@@ -142,7 +142,7 @@ export function OsOverlays() {
               alt="Portrait of Sakshi Bhardwaj, Product Design Leader"
               className="h-20 w-20 rounded-full object-cover object-top border-2 border-white/40 shadow-xl"
             />
-            <div className="text-[16px] font-semibold">Sakshi Bhardwaj</div>
+            <div className="font-signature text-[30px] font-normal tracking-[-0.03em] leading-[1.15] pb-0.5 pr-1">Sakshi Bhardwaj</div>
             <div className="rounded-full bg-white/15 px-4 py-1.5 text-[12px] font-medium text-white/90 backdrop-blur-md border border-white/20">
               Click or press any key to unlock
             </div>

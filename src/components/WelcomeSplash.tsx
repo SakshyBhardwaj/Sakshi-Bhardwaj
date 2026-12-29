@@ -480,15 +480,15 @@ export function WelcomeSplash({ replayToken = 0, onActiveChange }: WelcomeSplash
 
                     {/* Mini Center Hero */}
                     <div className="max-w-[340px] text-left">
-                      <div className="text-[11px] sm:text-[13px] font-medium text-[#141413]">
+                      <div className="font-signature text-[16px] sm:text-[22px] font-normal tracking-[-0.03em] leading-[1.15] text-[#141413] pr-1">
                         Sakshi Bhardwaj
                       </div>
                       <div className="mt-1.5 text-[15px] sm:text-[23px] font-normal tracking-[-0.03em] leading-[1.15] text-[#111110]">
-                        I design calm, scalable products and lead teams that ship real impact.
+                        I design scalable products and lead teams that ship real impact.
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-[#0B0B0A] px-3 py-1 text-[8.5px] sm:text-[9.5px] font-medium text-white">
-                          Open my work →
+                          Selected Work →
                         </span>
                         <span className="rounded-full bg-white/90 px-3 py-1 text-[8.5px] sm:text-[9.5px] font-medium text-[#1A1A18] border border-white">
                           60-second summary

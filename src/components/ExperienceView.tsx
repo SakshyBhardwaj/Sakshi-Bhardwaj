@@ -56,12 +56,12 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
 <head>
   <meta charset="utf-8" />
   <title>Sakshi Bhardwaj — Resume</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @page { margin: 18mm 16mm; }
     * { box-sizing: border-box; }
     body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1A1A18; margin: 0; padding: 0; line-height: 1.5; font-size: 12.5px; }
-    h1 { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 26px; font-weight: 700; margin: 0; letter-spacing: -0.025em; }
+    h1 { font-family: "Snell Roundhand", "Pinyon Script", cursive; font-size: 40px; font-weight: 400; margin: 0 0 2px; line-height: 1.15; letter-spacing: -0.03em; }
     .sub { color: #5D5A52; font-size: 13.5px; margin-top: 3px; font-weight: 500; }
     .meta { color: #6B675E; font-size: 12px; margin-top: 8px; padding-bottom: 14px; border-bottom: 1.5px solid #E6E1D6; }
     h2 { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2F5BFF; margin: 20px 0 8px; }
@@ -369,7 +369,7 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
             <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
               <div className="rounded-2xl border border-[#E6E1D6] bg-white p-4 sm:p-8 space-y-5 shadow-xs">
                 <div className="pb-4 border-b border-[#ECE8DF]">
-                  <h2 className="text-[22px] font-bold tracking-tight text-[#1A1A18]">
+                  <h2 className="font-signature text-[38px] sm:text-[42px] font-normal tracking-[-0.03em] leading-[1.15] text-[#1A1A18] pb-0.5 pr-1">
                     Sakshi Bhardwaj
                   </h2>
                   <div className="text-[13px] font-medium text-[#6B675E]">

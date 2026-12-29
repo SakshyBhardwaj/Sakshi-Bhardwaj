@@ -495,8 +495,11 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                 <AnimatedLogo size="md" />
               </div>
               <div className="min-w-0">
-                <h2 className="font-serif text-[23px] sm:text-[26px] font-semibold tracking-tight text-white leading-tight">
-                  Hey, I&apos;m Sakshi
+                <h2 className="font-serif text-[21px] sm:text-[24px] font-semibold tracking-tight text-white leading-[1.25]">
+                  Hey, I&apos;m{' '}
+                  <span className="font-signature font-normal text-[32px] sm:text-[38px] tracking-[-0.03em] leading-[1.15] inline-block ml-1 pr-1">
+                    Sakshi
+                  </span>
                 </h2>
                 <div className="text-[10.5px] font-medium tracking-[0.14em] uppercase text-white/60">
                   Product Design Leader

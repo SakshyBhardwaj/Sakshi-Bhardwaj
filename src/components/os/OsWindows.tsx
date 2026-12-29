@@ -362,11 +362,11 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
 <head>
   <meta charset="utf-8" />
   <title>Sakshi Bhardwaj — Resume</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @page { margin: 18mm 16mm; }
     body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1A1A18; margin: 0; line-height: 1.5; font-size: 12.5px; }
-    h1 { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 26px; font-weight: 700; margin: 0; letter-spacing: -0.025em; }
+    h1 { font-family: "Snell Roundhand", "Pinyon Script", cursive; font-size: 40px; font-weight: 400; margin: 0 0 2px; line-height: 1.15; letter-spacing: -0.03em; }
     .sub { color: #5D5A52; font-size: 13.5px; margin-top: 3px; font-weight: 500; }
     .meta { color: #6B675E; font-size: 12px; margin-top: 8px; padding-bottom: 14px; border-bottom: 1.5px solid #E6E1D6; }
     h2 { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2F5BFF; margin: 20px 0 8px; }
@@ -434,7 +434,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
               className="h-32 w-28 sm:h-36 sm:w-32 rounded-2xl object-cover object-top shadow-md border border-black/8 dark:border-white/10 shrink-0"
             />
             <div className="flex-1 w-full">
-              <h2 className="text-[24px] font-semibold tracking-tight leading-tight">
+              <h2 className="font-signature text-[34px] sm:text-[40px] font-normal tracking-[-0.03em] leading-[1.15] pr-1">
                 Sakshi Bhardwaj
               </h2>
               <p className="text-[12.5px] text-[#6B675E] dark:text-white/60 mt-0.5">
@@ -571,7 +571,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
         return (
           <div className="p-6 sm:p-9 space-y-6 bg-[#FAF9F7] dark:bg-[#14161A]">
             <header className="pb-5 border-b border-black/10 dark:border-white/12">
-              <h2 className="font-serif text-[32px] font-semibold tracking-tight leading-none">
+              <h2 className="font-signature text-[42px] sm:text-[48px] font-normal tracking-[-0.03em] leading-[1.15] pb-0.5 pr-1">
                 Sakshi Bhardwaj
               </h2>
               <p className="mt-1.5 text-[13.5px] font-medium text-[#5D5A52] dark:text-white/65">

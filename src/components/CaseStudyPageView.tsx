@@ -2,7 +2,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   Copy,
+  Download,
   FileText,
   Linkedin,
   Lock,
@@ -15,6 +17,7 @@ import {
 import { useEffect, useState } from 'react';
 import { CASE_STUDIES, CaseStudy } from '../data/portfolioData';
 import { EMAIL_PATTERN, INQUIRY_LIMITS, PUBLIC_CONTACT_EMAIL, submitInquiry } from '../lib/inquiries';
+import { printResumePdf } from '../lib/resumePdf';
 import { useOs } from './os/OsContext';
 
 const REQUEST_EMAIL = PUBLIC_CONTACT_EMAIL;
@@ -311,6 +314,11 @@ export function CaseStudyPageView({
   const [neoRole, setNeoRole] = useState<'New Hire' | 'Designer' | 'Manager'>('Designer');
   const [iaTab, setIaTab] = useState<'after' | 'before'>('after');
   const [neoTokenTheme, setNeoTokenTheme] = useState<'paper' | 'forest'>('paper');
+  const [briefOpen, setBriefOpen] = useState(false);
+
+  useEffect(() => {
+    setBriefOpen(false);
+  }, [study.id]);
 
   // AI Design Ops interactive 4-gate rubric state
   const [activeAiGate, setActiveAiGate] = useState<number>(0);
@@ -557,7 +565,7 @@ export function CaseStudyPageView({
         </div>
       </nav>
 
-      {/* Slim Key-Impact & Context Strip across all case studies */}
+      {/* Slim Key-Impact & Executive Brief Strip across all case studies */}
       <div className="border-b border-[#E8E3D8] dark:border-white/10 bg-[#FFFDF8] dark:bg-[#171A21] px-4 sm:px-6 py-2.5 transition-colors">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[12px]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[#5D5A52] dark:text-white/65">
@@ -565,21 +573,71 @@ export function CaseStudyPageView({
             <span aria-hidden="true" className="opacity-40">&middot;</span>
             <span>{study.timeline}</span>
           </div>
-          {study.outcomes.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {study.outcomes.slice(0, 3).map((m) => (
-                <div key={m.label} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span className="font-semibold text-[#1A1A18] dark:text-[#F5D799] tabular-nums">
-                    {m.value}
-                  </span>
-                  <span className="text-[11px] text-[#7A756B] dark:text-white/50">
-                    {m.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            {study.outcomes.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {study.outcomes.slice(0, 3).map((m) => (
+                  <div key={m.label} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+                    <span className="font-semibold text-[#1A1A18] dark:text-[#F5D799] tabular-nums">
+                      {m.value}
+                    </span>
+                    <span className="text-[11px] text-[#7A756B] dark:text-white/50">
+                      {m.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setBriefOpen((prev) => !prev)}
+              aria-expanded={briefOpen}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#DFD9CC] dark:border-white/15 bg-[#FAF8F4] dark:bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-[#1A1A18] dark:text-white hover:bg-white dark:hover:bg-white/14 transition-colors whitespace-nowrap"
+            >
+              <span>{briefOpen ? 'Hide brief' : 'Executive brief'}</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform duration-200 ${briefOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+          </div>
         </div>
+
+        {briefOpen && (
+          <div className="mx-auto mt-3 pt-3 border-t border-[#E8E3D8] dark:border-white/10 max-w-[1180px] grid grid-cols-1 md:grid-cols-3 gap-4 pb-1 text-[12.5px] leading-relaxed">
+            <div className="space-y-1.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#2F5BFF] dark:text-[#93B4FF]">
+                Problem &amp; Context
+              </div>
+              <p className="text-[#3A3832] dark:text-white/82">{study.challenge}</p>
+            </div>
+            <div className="space-y-1.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#116A47] dark:text-[#86EFAC]">
+                Key Shift (Before &rarr; After)
+              </div>
+              <p className="text-[#5D5A52] dark:text-white/60">
+                <span className="font-medium text-[#1A1A18] dark:text-white/85">Before:</span>{' '}
+                {study.iaBefore[0]}
+              </p>
+              <p className="text-[#3A3832] dark:text-white/85">
+                <span className="font-medium text-[#116A47] dark:text-[#86EFAC]">After:</span>{' '}
+                {study.iaAfter[0]}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9A6700] dark:text-[#F5D799]">
+                Key Takeaways
+              </div>
+              <ul className="space-y-1 text-[#3A3832] dark:text-white/82">
+                {study.highlights.map((h) => (
+                  <li key={h.title}>
+                    <span className="font-semibold text-[#1A1A18] dark:text-white">{h.title}:</span>{' '}
+                    {h.detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 1. Fennel — Warm/Dark-Synced Interactive Case Study */}
@@ -922,6 +980,14 @@ export function CaseStudyPageView({
                 Hiring or want a deeper walkthrough?
               </div>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => printResumePdf(onNotify)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F5BFF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1F47D9] transition-colors"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download PDF</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => openWindow('resume')}
@@ -1408,6 +1474,14 @@ export function CaseStudyPageView({
           {/* Bottom Recruiter Conversion & Next Case Study Bar */}
           <section className="rounded-[24px] border border-[#E6E1D6] bg-[#F4F1EA] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => printResumePdf(onNotify)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F5BFF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1F47D9] transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download PDF</span>
+              </button>
               <button
                 type="button"
                 onClick={() => openWindow('resume')}

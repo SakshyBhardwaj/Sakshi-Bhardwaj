@@ -11,7 +11,8 @@ export type OsWindowId =
   | 'help'
   | 'guestbook'
   | 'inbox'
-  | 'calendar';
+  | 'calendar'
+  | 'trash';
 
 export type SettingsTabId = 'wallpaper' | 'appearance' | 'dock' | 'playground';
 
@@ -74,6 +75,7 @@ const WINDOW_TITLES: Record<OsWindowId, string> = {
   guestbook: 'Visitor Guestbook',
   inbox: 'Owner Inbox',
   calendar: 'Calendar',
+  trash: 'Trash',
 };
 
 interface OsContextValue {

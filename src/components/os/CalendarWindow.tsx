@@ -20,6 +20,47 @@ const HOURS = Array.from({ length: HOUR_END - HOUR_START + 1 }, (_, i) => HOUR_S
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MINI_WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
+type TimezoneId = 'IST' | 'UK' | 'ET' | 'PT';
+
+interface TimezoneOption {
+  id: TimezoneId;
+  label: string;
+  iana: string;
+  shortName: string;
+}
+
+const TIMEZONES: TimezoneOption[] = [
+  { id: 'IST', label: 'IST', iana: 'Asia/Kolkata', shortName: 'India GMT+5:30' },
+  { id: 'UK', label: 'UK', iana: 'Europe/London', shortName: 'London' },
+  { id: 'ET', label: 'US ET', iana: 'America/New_York', shortName: 'New York' },
+  { id: 'PT', label: 'US PT', iana: 'America/Los_Angeles', shortName: 'San Francisco' },
+];
+
+/**
+ * Returns the hour offset of `targetIana` minus IST (Asia/Kolkata) for a given calendar date.
+ */
+function getHourDeltaFromIst(date: Date, targetIana: string): number {
+  if (targetIana === 'Asia/Kolkata') return 0;
+  // Build a UTC reference timestamp at 12:00 UTC on that date so DST transitions are accurate
+  const refUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+  const toMinutes = (tz: string) => {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hour12: false,
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).formatToParts(new Date(refUtc));
+    const day = Number(parts.find((p) => p.type === 'day')?.value ?? 0);
+    const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24;
+    const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+    const refDay = new Date(refUtc).getUTCDate();
+    const dayShift = day === refDay ? 0 : day > refDay || (refDay > 25 && day < 5) ? 1 : -1;
+    return dayShift * 1440 + hour * 60 + minute;
+  };
+  return (toMinutes(targetIana) - toMinutes('Asia/Kolkata')) / 60;
+}
+
 const WEEKLY_TEMPLATE: CalendarEventBlock[] = [
   // Monday
   { dayIndex: 1, startHour: 9, endHour: 9.5, title: 'Open chat', kind: 'open' },
@@ -100,11 +141,16 @@ function isSameDay(a: Date, b: Date): boolean {
 }
 
 function formatHourShort(hourDec: number): string {
-  const h = Math.floor(hourDec);
-  const m = Math.round((hourDec - h) * 60);
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return m === 0 ? `${h12} ${suffix}` : `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+  const normalized = ((hourDec % 24) + 24) % 24;
+  const h = Math.floor(normalized);
+  const m = Math.round((normalized - h) * 60);
+  const adjustedH = m === 60 ? (h + 1) % 24 : h;
+  const adjustedM = m === 60 ? 0 : m;
+  const suffix = adjustedH >= 12 ? 'PM' : 'AM';
+  const h12 = adjustedH % 12 === 0 ? 12 : adjustedH % 12;
+  return adjustedM === 0
+    ? `${h12} ${suffix}`
+    : `${h12}:${String(adjustedM).padStart(2, '0')} ${suffix}`;
 }
 
 function formatRange(start: number, end: number): string {
@@ -130,6 +176,7 @@ export function CalendarWindow({ onNotify }: { onNotify: (msg: string) => void }
   const { openWindow } = useOs();
   const [istNow, setIstNow] = useState<Date>(() => getIstNow());
   const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedTz, setSelectedTz] = useState<TimezoneId>('IST');
 
   useEffect(() => {
     const timer = window.setInterval(() => setIstNow(getIstNow()), 60000);
@@ -175,15 +222,30 @@ export function CalendarWindow({ onNotify }: { onNotify: (msg: string) => void }
     currentHourDec <= HOUR_END;
   const nowLineTopPx = (currentHourDec - HOUR_START) * HOUR_HEIGHT;
 
+  const activeTz = useMemo(
+    () => TIMEZONES.find((t) => t.id === selectedTz) ?? TIMEZONES[0],
+    [selectedTz],
+  );
+  const hourDelta = useMemo(
+    () => getHourDeltaFromIst(anchorDate, activeTz.iana),
+    [anchorDate, activeTz.iana],
+  );
+
   const handleBookSlot = (day: Date, event: CalendarEventBlock) => {
     const weekday = day.toLocaleString('en-US', { weekday: 'long' });
     const shortMonth = day.toLocaleString('en-US', { month: 'short' });
     const dayNum = day.getDate();
-    const range = formatRange(event.startHour, event.endHour);
+    const istRange = formatRange(event.startHour, event.endHour);
+    const localDelta = getHourDeltaFromIst(day, activeTz.iana);
+    const localRange = formatRange(event.startHour + localDelta, event.endHour + localDelta);
+    const slotLabel =
+      selectedTz === 'IST'
+        ? `${istRange} IST`
+        : `${localRange} ${activeTz.label} (${istRange} IST)`;
 
     openWindow('mail', {
-      mailSubject: `Intro chat — ${weekday}, ${shortMonth} ${dayNum} (${range} IST)`,
-      mailBody: `Hi Sakshi,\n\nI'd love to grab your ${weekday}, ${shortMonth} ${dayNum} slot (${range}, India GMT+5:30) for a quick intro chat.\n\nWhat I'd like to talk about: `,
+      mailSubject: `Intro chat — ${weekday}, ${shortMonth} ${dayNum} (${slotLabel})`,
+      mailBody: `Hi Sakshi,\n\nI'd love to grab your ${weekday}, ${shortMonth} ${dayNum} slot (${slotLabel}) for a quick intro chat.\n\nWhat I'd like to talk about: `,
     });
     onNotify(`Drafted intro chat email for ${weekday}, ${shortMonth} ${dayNum}`);
   };
@@ -267,7 +329,9 @@ export function CalendarWindow({ onNotify }: { onNotify: (msg: string) => void }
             Grab a green slot ✦
           </div>
           <p className="text-[11.5px] leading-relaxed text-[#6B675E] dark:text-white/60">
-            Tap a green slot to email me that time. India time (GMT+5:30), but I&apos;m flexible.
+            Tap a green slot to email me that time. Showing{' '}
+            <span className="font-medium text-[#1A1A18] dark:text-white">{activeTz.shortName}</span>{' '}
+            hours — flexible for global teams.
           </p>
         </div>
       </aside>
@@ -282,30 +346,56 @@ export function CalendarWindow({ onNotify }: { onNotify: (msg: string) => void }
               {yearLabel}
             </span>
           </h2>
-          <div className="inline-flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setWeekOffset((w) => w - 1)}
-              aria-label="Previous week"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5D5A52] dark:text-white/70 hover:bg-black/6 dark:hover:bg-white/10 transition-colors"
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+            <div
+              role="group"
+              aria-label="View times in timezone"
+              className="inline-flex items-center rounded-lg border border-black/8 dark:border-white/12 bg-[#F4F1EA] dark:bg-white/6 p-0.5"
             >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setWeekOffset(0)}
-              className="rounded-lg bg-[#EFECE6] dark:bg-white/10 px-3 py-1 text-[12px] font-semibold text-[#1A1A18] dark:text-white hover:bg-[#E5E1D9] dark:hover:bg-white/16 transition-colors"
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              onClick={() => setWeekOffset((w) => w + 1)}
-              aria-label="Next week"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5D5A52] dark:text-white/70 hover:bg-black/6 dark:hover:bg-white/10 transition-colors"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              {TIMEZONES.map((tz) => {
+                const isActive = selectedTz === tz.id;
+                return (
+                  <button
+                    key={tz.id}
+                    type="button"
+                    onClick={() => setSelectedTz(tz.id)}
+                    aria-pressed={isActive}
+                    className={`rounded-md px-2 py-1 text-[10.5px] font-semibold transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'bg-white dark:bg-[#2A2E38] text-[#1A1A18] dark:text-white shadow-xs'
+                        : 'text-[#6B675E] dark:text-white/55 hover:text-[#1A1A18] dark:hover:text-white'
+                    }`}
+                  >
+                    {tz.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="inline-flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setWeekOffset((w) => w - 1)}
+                aria-label="Previous week"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5D5A52] dark:text-white/70 hover:bg-black/6 dark:hover:bg-white/10 transition-colors"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setWeekOffset(0)}
+                className="rounded-lg bg-[#EFECE6] dark:bg-white/10 px-3 py-1 text-[12px] font-semibold text-[#1A1A18] dark:text-white hover:bg-[#E5E1D9] dark:hover:bg-white/16 transition-colors"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => setWeekOffset((w) => w + 1)}
+                aria-label="Next week"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5D5A52] dark:text-white/70 hover:bg-black/6 dark:hover:bg-white/10 transition-colors"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -347,9 +437,9 @@ export function CalendarWindow({ onNotify }: { onNotify: (msg: string) => void }
                   <div
                     key={hour}
                     style={{ top: `${i * HOUR_HEIGHT - 7}px` }}
-                    className="absolute right-2 text-[10.5px] font-medium text-[#9A968E] dark:text-white/40 tabular-nums select-none"
+                    className="absolute right-2 text-[10.5px] font-medium text-[#9A968E] dark:text-white/40 tabular-nums select-none whitespace-nowrap"
                   >
-                    {formatHourShort(hour)}
+                    {formatHourShort(hour + hourDelta)}
                   </div>
                 ))}
               </div>
@@ -394,7 +484,8 @@ export function CalendarWindow({ onNotify }: { onNotify: (msg: string) => void }
                       const heightPx = Math.max(24, (ev.endHour - ev.startHour) * HOUR_HEIGHT - 3);
                       const isPast =
                         dayBeforeToday || (isToday && ev.endHour <= currentHourDec);
-                      const timeRange = formatRange(ev.startHour, ev.endHour);
+                      const istRange = formatRange(ev.startHour, ev.endHour);
+                      const timeRange = formatRange(ev.startHour + hourDelta, ev.endHour + hourDelta);
 
                       if (ev.kind === 'open') {
                         return (
@@ -405,8 +496,10 @@ export function CalendarWindow({ onNotify }: { onNotify: (msg: string) => void }
                             onClick={() => handleBookSlot(day, ev)}
                             title={
                               isPast
-                                ? `${ev.title} (${timeRange} IST — passed)`
-                                : `Book intro chat: ${timeRange} IST`
+                                ? `${ev.title} (${timeRange} ${activeTz.label} — passed)`
+                                : selectedTz === 'IST'
+                                  ? `Book intro chat: ${istRange} IST`
+                                  : `Book intro chat: ${timeRange} ${activeTz.label} (${istRange} IST)`
                             }
                             style={{ top: `${topPx}px`, height: `${heightPx}px` }}
                             className={`absolute left-[2px] right-[2px] z-10 overflow-hidden rounded-[6px] border-l-[3px] px-1.5 py-1 text-left transition-colors ${getKindStyles(

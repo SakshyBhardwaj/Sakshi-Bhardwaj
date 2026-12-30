@@ -580,8 +580,8 @@ export const EXPERIENCE_COMPANIES: ExperienceCompany[] = [
     id: 'digital-impressions',
     company: 'Digital Impressions',
     headlineRole: 'UI/UX Designer',
-    period: '2017 - 2019',
-    subRoles: [{ title: 'UI/UX Designer', period: 'Jul 2017 - Dec 2019' }],
+    period: 'July 2017 - Jan 2019',
+    subRoles: [{ title: 'UI/UX Designer', period: 'July 2017 - Jan 2019' }],
     learned:
       'Designed end-to-end experiences across 10+ consumer products including fashion brands and e-commerce platforms. Built component-based design patterns that reduced inconsistency and accelerated team onboarding. Product launches drove measurable uplifts in user traffic.',
   },

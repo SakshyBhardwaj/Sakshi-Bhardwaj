@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EXPERIENCE_COMPANIES } from '../data/portfolioData';
+import { printResumePdf } from '../lib/resumePdf';
 
 interface ExperienceViewProps {
   onNotify?: (msg: string) => void;
@@ -51,76 +52,7 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
   };
 
   const handlePrintResumePdf = () => {
-    const resumeHtml = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>Sakshi Bhardwaj — Resume</title>
-  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    @page { margin: 18mm 16mm; }
-    * { box-sizing: border-box; }
-    body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1A1A18; margin: 0; padding: 0; line-height: 1.5; font-size: 12.5px; }
-    h1 { font-family: "Snell Roundhand", "Pinyon Script", cursive; font-size: 40px; font-weight: 400; margin: 0 0 2px; line-height: 1.15; letter-spacing: -0.03em; }
-    .sub { color: #5D5A52; font-size: 13.5px; margin-top: 3px; font-weight: 500; }
-    .meta { color: #6B675E; font-size: 12px; margin-top: 8px; padding-bottom: 14px; border-bottom: 1.5px solid #E6E1D6; }
-    h2 { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2F5BFF; margin: 20px 0 8px; }
-    .company { page-break-inside: avoid; margin-bottom: 14px; }
-    .role-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; color: #1A1A18; }
-    .subrole { display: flex; justify-content: space-between; font-size: 12px; color: #524F47; margin-top: 2px; }
-    p { font-size: 12px; color: #3A3832; margin: 5px 0 0; }
-  </style>
-</head>
-<body>
-  <h1>Sakshi Bhardwaj</h1>
-  <div class="sub">Lead UI/UX Designer &amp; UX Leadership</div>
-  <div class="meta">work.sakshibhardwaj@gmail.com &nbsp;&middot;&nbsp; linkedin.com/in/sakshi-bhardwaj</div>
-  <h2>About</h2>
-  <p>Product Design Leader and Design Manager with 13+ years across SaaS, enterprise, and consumer platforms. I lead end-to-end UX, build scalable design systems, and mentor teams to ship work that measurably moves the needle. Currently leading design at Gemini Solutions for US enterprise clients.</p>
-  <h2>Experience</h2>
-  ${EXPERIENCE_COMPANIES.map(
-    (c) => `
-    <div class="company">
-      <div class="role-head"><span>${c.company}</span><span>${c.period}</span></div>
-      ${c.subRoles.map((r) => `<div class="subrole"><span>${r.title}</span><span>${r.period}</span></div>`).join('')}
-      <p>${c.learned}</p>
-    </div>
-  `,
-  ).join('')}
-  <h2>Core Capabilities</h2>
-  <p>UX Strategy &middot; Product Design &middot; Design Systems &middot; Design Leadership &middot; User Research &middot; Prototyping &middot; Figma &middot; Interaction Design &middot; Brand Systems &middot; AI-Assisted Design (Claude, Lovable, Figma Make)</p>
-</body>
-</html>`;
-
-    const iframe = document.createElement('iframe');
-    iframe.setAttribute('aria-hidden', 'true');
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
-    document.body.appendChild(iframe);
-
-    const frameWindow = iframe.contentWindow;
-    const frameDoc = frameWindow?.document;
-    if (!frameWindow || !frameDoc) {
-      iframe.remove();
-      onNotify?.('Unable to open print dialog in this browser');
-      return;
-    }
-
-    frameDoc.open();
-    frameDoc.write(resumeHtml);
-    frameDoc.close();
-
-    window.setTimeout(() => {
-      frameWindow.focus();
-      frameWindow.print();
-      window.setTimeout(() => iframe.remove(), 1000);
-    }, 180);
-
-    onNotify?.('Choose “Save as PDF” in the print dialog');
+    printResumePdf(onNotify);
   };
 
   return (
@@ -154,6 +86,16 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
             <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
             <span>LinkedIn</span>
           </a>
+          <button
+            type="button"
+            onClick={handlePrintResumePdf}
+            data-cursor="Save PDF"
+            aria-label="Download Sakshi Bhardwaj resume as PDF"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F5BFF] px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#1F47D9] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Download PDF</span>
+          </button>
           <button
             type="button"
             onClick={() => setResumeOpen(true)}
@@ -369,7 +311,7 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
             <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
               <div className="rounded-2xl border border-[#E6E1D6] bg-white p-4 sm:p-8 space-y-5 shadow-xs">
                 <div className="pb-4 border-b border-[#ECE8DF]">
-                  <h2 className="font-signature text-[38px] sm:text-[42px] font-normal tracking-[-0.03em] leading-[1.15] text-[#1A1A18] pb-0.5 pr-1">
+                  <h2 className="font-sans text-[24px] sm:text-[28px] font-normal tracking-[-0.025em] leading-[1.2] text-[#1A1A18]">
                     Sakshi Bhardwaj
                   </h2>
                   <div className="text-[13px] font-medium text-[#6B675E]">

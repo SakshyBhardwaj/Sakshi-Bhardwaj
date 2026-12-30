@@ -1,6 +1,20 @@
-import { AppWindow, Inbox, MessageSquareHeart, Play, Search, Share2, Terminal } from 'lucide-react';
+import {
+  AppWindow,
+  Download,
+  FolderArchive,
+  Inbox,
+  MessageSquareHeart,
+  MoreHorizontal,
+  Music,
+  Play,
+  Search,
+  Settings,
+  Share2,
+  Terminal,
+} from 'lucide-react';
 import { CSSProperties, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { NavSectionId } from '../data/portfolioData';
+import { printResumePdf } from '../lib/resumePdf';
 import { useOs } from './os/OsContext';
 
 interface DockMenuProps {
@@ -425,10 +439,10 @@ export function DockMenu({
     },
     {
       id: 'bin',
-      label: 'Extras',
+      label: 'Trash',
       icon: <TrashBinIcon />,
       hideOnNarrow: true,
-      onClick: () => setBinOpen((prev) => !prev),
+      onClick: () => openWindow('trash'),
     },
   ];
 
@@ -450,19 +464,68 @@ export function DockMenu({
       ref={containerRef}
       className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-12px)]"
     >
-      {/* Extras Popover anchored cleanly above Trash icon */}
+      {/* Extras Popover anchored cleanly above Trash / Mobile More icon */}
       {binOpen && (
         <div
           role="menu"
-          className="animate-modal-enter absolute bottom-[calc(100%+12px)] right-1 w-[224px] rounded-2xl border border-[#DFD9CC] bg-[#FAF8F4]/95 p-2 shadow-[0_18px_40px_rgba(26,26,24,0.16)] backdrop-blur-2xl"
+          className="animate-modal-enter absolute bottom-[calc(100%+12px)] right-1 w-[236px] max-w-[calc(100vw-24px)] max-h-[70dvh] overflow-y-auto rounded-2xl border border-[#DFD9CC] bg-[#FAF8F4]/95 p-2 shadow-[0_18px_40px_rgba(26,26,24,0.16)] backdrop-blur-2xl"
         >
           <div className="px-2.5 pt-1.5 pb-2 border-b border-[#1A1A18]/8">
-            <div className="text-[12px] font-semibold text-[#1A1A18]">Extras &amp; Drafts</div>
+            <div className="text-[12px] font-semibold text-[#1A1A18]">Extras &amp; Shortcuts</div>
             <div className="text-[11px] text-[#6B675E]">
               Only good design decisions left in here.
             </div>
           </div>
           <div className="pt-1.5 space-y-0.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBinOpen(false);
+                printResumePdf();
+              }}
+              className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#2C2A25] hover:bg-[#2F5BFF] hover:text-white transition-colors"
+            >
+              <Download className="h-3.5 w-3.5 opacity-80" />
+              <span>Download Resume (PDF)</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBinOpen(false);
+                openWindow('settings', { settingsTab: 'wallpaper' });
+              }}
+              className="sm:hidden w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#2C2A25] hover:bg-[#2F5BFF] hover:text-white transition-colors"
+            >
+              <Settings className="h-3.5 w-3.5 opacity-80" />
+              <span>System Settings</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBinOpen(false);
+                openWindow('trash');
+              }}
+              className="sm:hidden w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#2C2A25] hover:bg-[#2F5BFF] hover:text-white transition-colors"
+            >
+              <FolderArchive className="h-3.5 w-3.5 opacity-80" />
+              <span>Trash (Archived Files)</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBinOpen(false);
+                onOpenMusic();
+              }}
+              className="sm:hidden w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#2C2A25] hover:bg-[#2F5BFF] hover:text-white transition-colors"
+            >
+              <Music className="h-3.5 w-3.5 opacity-80" />
+              <span>On Rotation (Spotify)</span>
+            </button>
+            <div className="my-1 border-t border-[#1A1A18]/8 sm:hidden" />
             <button
               type="button"
               role="menuitem"
@@ -636,6 +699,30 @@ export function DockMenu({
             </div>
           );
         })}
+        {/* Mobile-only More button giving access to Settings, Share, Guestbook, Spotify, and Resume */}
+        <div className="relative flex sm:hidden items-center">
+          <div
+            aria-hidden="true"
+            className="mr-1 min-[400px]:mr-1.5 mb-2 h-7 w-px bg-[#1A1A18]/15 dark:bg-white/18 shrink-0"
+          />
+          <button
+            type="button"
+            onClick={() => setBinOpen((prev) => !prev)}
+            aria-label="More options: Settings, Share, Guestbook, Resume"
+            aria-expanded={binOpen}
+            className="relative flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF] rounded-[12px]"
+          >
+            <span className="flex h-[36px] w-[36px] min-[390px]:h-[41px] min-[390px]:w-[41px] items-center justify-center rounded-[11px] bg-[#EFECE4] dark:bg-white/14 text-[#1A1A18] dark:text-white shadow-[0_3px_10px_rgba(26,26,24,0.12)]">
+              <MoreHorizontal className="h-5 w-5" />
+            </span>
+            <span
+              aria-hidden="true"
+              className={`mt-1 h-1 w-1 rounded-full bg-[#1A1A18]/65 dark:bg-white/80 transition-opacity duration-200 ${
+                binOpen ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          </button>
+        </div>
         {/* Minimized window restore pills (desktop inline inside dock) */}
         {minimizedWindows.length > 0 && (
           <div className="hidden sm:flex items-end gap-1.5 pl-1 shrink-0">

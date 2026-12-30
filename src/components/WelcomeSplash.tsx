@@ -480,7 +480,7 @@ export function WelcomeSplash({ replayToken = 0, onActiveChange }: WelcomeSplash
 
                     {/* Mini Center Hero */}
                     <div className="max-w-[340px] text-left">
-                      <div className="font-signature text-[16px] sm:text-[22px] font-normal tracking-[-0.03em] leading-[1.15] text-[#141413] pr-1">
+                      <div className="font-sans text-[12px] sm:text-[14px] font-normal tracking-[-0.02em] leading-[1.2] text-[#141413]">
                         Sakshi Bhardwaj
                       </div>
                       <div className="mt-1.5 text-[15px] sm:text-[23px] font-normal tracking-[-0.03em] leading-[1.15] text-[#111110]">

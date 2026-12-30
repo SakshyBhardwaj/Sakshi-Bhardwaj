@@ -325,7 +325,7 @@ export function DesktopHomeView({
         }`}
       >
         <h1
-          className={`font-hand text-[36px] sm:text-[44px] font-normal tracking-[-0.02em] leading-[1.2] pb-1 pr-1 ${
+          className={`font-sans text-[28px] sm:text-[34px] font-normal tracking-[-0.025em] leading-[1.15] ${
             isLightText ? 'text-white' : 'text-[#141413]'
           }`}
         >

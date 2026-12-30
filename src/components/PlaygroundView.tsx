@@ -117,11 +117,22 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
                   {featuredStudy.title}
                 </h2>
                 <p
-                  className="mt-2 text-[14px] leading-relaxed line-clamp-2"
+                  className="mt-2 text-[14px] leading-relaxed"
                   style={{ color: featuredStudy.mutedTextColor }}
                 >
                   {featuredStudy.cardBlurb}
                 </p>
+                {featuredStudy.highlights[0] && (
+                  <p
+                    className="mt-2 text-[12.5px] leading-snug"
+                    style={{ color: featuredStudy.textColor }}
+                  >
+                    <span className="font-semibold">Key takeaway:</span>{' '}
+                    <span style={{ color: featuredStudy.mutedTextColor }}>
+                      {featuredStudy.highlights[0].title}
+                    </span>
+                  </p>
+                )}
 
                 {/* Tags */}
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -227,11 +238,22 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
                   </div>
 
                   <p
-                    className="mt-1.5 text-[13px] leading-snug line-clamp-2"
+                    className="mt-1.5 text-[13px] leading-snug"
                     style={{ color: study.mutedTextColor }}
                   >
                     {study.cardBlurb}
                   </p>
+                  {study.highlights[0] && (
+                    <p
+                      className="mt-2 text-[11.5px] leading-snug"
+                      style={{ color: study.textColor }}
+                    >
+                      <span className="font-semibold">Takeaway:</span>{' '}
+                      <span style={{ color: study.mutedTextColor }}>
+                        {study.highlights[0].title}
+                      </span>
+                    </p>
+                  )}
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {study.tags.slice(0, 3).map((tag) => (

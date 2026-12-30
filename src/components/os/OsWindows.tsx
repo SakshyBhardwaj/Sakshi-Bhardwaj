@@ -1040,6 +1040,17 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
               </p>
             </div>
 
+            <div>
+              <button
+                type="button"
+                onClick={handlePrintResumePdf}
+                className="inline-flex items-center gap-2 rounded-full bg-[#111110] dark:bg-white px-4 py-2 text-[12.5px] font-medium text-white dark:text-[#111110] hover:opacity-90 transition-opacity"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download resume</span>
+              </button>
+            </div>
+
             {/* Tools */}
             <div className="space-y-2">
               <div className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">

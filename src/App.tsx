@@ -358,13 +358,21 @@ function AppShell({
   }, [wallpaperInfo.isPhoto, prefs.wallpaper]);
 
   return (
-    <div className="relative min-h-[100dvh] w-full text-[#1A1A18] dark:text-[#F4F3EE] overflow-x-clip">
+    <div className="isolate relative min-h-[100dvh] w-full text-[#1A1A18] dark:text-[#F4F3EE] overflow-x-clip">
       {/* Dedicated Wallpaper Layer (supports smooth pointer parallax without affecting fixed children) */}
       <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
         <div
+          key={prefs.wallpaper}
           ref={wallpaperLayerRef}
-          style={wallpaperInfo.style}
-          className="h-full w-full bg-cover bg-center will-change-transform transition-[background-color] duration-300"
+          style={{
+            backgroundColor: 'transparent',
+            backgroundImage: 'none',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'repeat',
+            ...wallpaperInfo.style,
+          }}
+          className="h-full w-full will-change-transform transition-[background-color] duration-300"
         />
         {wallpaperInfo.isPhoto && (
           <div

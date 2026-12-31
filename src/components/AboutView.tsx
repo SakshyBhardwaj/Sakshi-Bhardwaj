@@ -16,7 +16,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { NavSectionId } from '../data/portfolioData';
 import { youtubeAudioController, YouTubePlaybackStatus } from '../lib/youtubePlayer';
-import { AnimatedLogo } from './AnimatedLogo';
 import { useOs } from './os/OsContext';
 
 interface AboutViewProps {
@@ -489,30 +488,34 @@ export function AboutView({ onNavigate }: AboutViewProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="shrink-0">
-                <AnimatedLogo size="md" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="font-sans text-[21px] sm:text-[24px] font-normal tracking-tight text-white leading-[1.25]">
-                  Hey, I&apos;m Sakshi
-                </h2>
-                <div className="text-[10.5px] font-medium tracking-[0.14em] uppercase text-white/60">
-                  Product Design Leader
-                </div>
+            <div className="min-w-0">
+              <h2 className="font-sans text-[21px] sm:text-[24px] font-normal tracking-tight text-white leading-[1.25]">
+                Hey, I&apos;m Sakshi
+              </h2>
+              <div className="text-[10.5px] font-medium tracking-[0.14em] uppercase text-white/60">
+                Design lead
               </div>
             </div>
 
-            <div className="mt-4 space-y-3.5 text-[13.5px] sm:text-[14px] leading-relaxed text-white/85">
+            <div className="mt-4 space-y-3 text-[13.5px] sm:text-[14px] leading-relaxed text-white/85">
               <p>
-                13+ years as a product designer and UX design lead across enterprise SaaS, design
-                systems, AI products, and consumer platforms. Design is not just how things look —
-                it&apos;s how they work and make people feel.
+                Give me a messy problem and a small team, and I&apos;ll work out what&apos;s worth
+                building, design it and test it until it works.
               </p>
               <p>
-                I care deeply about craft, accessibility, clarity, and UX mentorship. AI hasn&apos;t
-                scared me — it&apos;s fueled me to sharpen my skills, build thoughtful AI UX
-                workflows, and ship more than ever.
+                I started in design in 2013 and moved into product in 2017, working across B2B SaaS,
+                fintech and AI. At Gemini Solutions, I was a lead designer, focusing on UX
+                mentorship and connecting user needs with business goals.
+              </p>
+              <p>
+                I&apos;m now looking for remote roles. I enjoy seeing what others are making,
+                learning from them and sharing what I know. I care deeply about craft,
+                accessibility, clarity, and UX mentorship. AI hasn&apos;t scared me. It has pushed
+                me to sharpen my skills, build thoughtful AI UX workflows and ship more than ever.
+              </p>
+              <p>
+                Outside work, you&apos;ll find me with my toddler. So many of life&apos;s moments
+                are better with family around, and I&apos;m making the most of them.
               </p>
               <p className="text-white/75 pt-0.5">
                 Thanks for being here <span aria-hidden="true">💚</span>

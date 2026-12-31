@@ -66,26 +66,6 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start">
-          <a
-            href="mailto:work.sakshibhardwaj@gmail.com"
-            data-cursor="Email"
-            aria-label="Email Sakshi Bhardwaj"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2 text-[13px] font-medium text-[#1A1A18] transition-colors hover:bg-white whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
-          >
-            <Mail className="h-3.5 w-3.5 text-[#116A47]" />
-            <span>Email</span>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/sakshi-bhardwaj/"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="LinkedIn"
-            aria-label="Connect with Sakshi Bhardwaj on LinkedIn"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] px-3.5 py-2 text-[13px] font-medium text-[#1A1A18] transition-colors hover:bg-white whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
-          >
-            <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
-            <span>LinkedIn</span>
-          </a>
           <button
             type="button"
             onClick={handlePrintResumePdf}
@@ -134,7 +114,7 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
       </section>
 
       {/* Main Two-Column Layout: Left Quick Summary + Right Accordion Timeline */}
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[329px_1fr] gap-6 items-start">
         {/* Left: Dark Quick Summary Card */}
         <aside className="rounded-[20px] bg-[#0B1F16] p-6 text-white shadow-[0_14px_32px_rgba(11,31,22,0.12)] lg:sticky lg:top-6">
           <h2 className="font-serif text-[22px] sm:text-[24px] font-semibold tracking-tight text-white leading-tight">
@@ -143,16 +123,19 @@ export function ExperienceView({ onNotify, onNavigateContact }: ExperienceViewPr
 
           <div className="mt-4 space-y-4 text-[13px] leading-[1.65] text-white/85">
             <p>
-              I&apos;ve spent 13+ years as a Lead Product Designer and Design Manager across consumer
-              and enterprise SaaS products — from graphic design roots to leading UX strategy,
-              design systems, and UX research for US enterprise clients. Today I act as a Product
-              Design Leader at Gemini Solutions, focused on UX mentorship and bridging user needs
-              with business goals.
+              Give me a messy problem and a small team, and I&apos;ll work out what&apos;s worth
+              building, design it and test it until it works.
             </p>
             <p>
-              I&apos;m deeply invested in AI-assisted UX workflows and Design Ops — using Claude,
-              Lovable, and Figma Make to think faster, build interactive prototypes, and keep craft
-              and accessibility (WCAG) high at scale.
+              I started in design in 2013 and moved into product in 2017, working across B2B SaaS,
+              fintech and AI. At Gemini Solutions, I was a lead designer, focusing on UX mentorship
+              and connecting user needs with business goals.
+            </p>
+            <p>
+              I&apos;m now looking for remote roles. I enjoy seeing what others are making,
+              learning from them and sharing what I know. I care deeply about craft, accessibility,
+              clarity, and UX mentorship. AI hasn&apos;t scared me. It has pushed me to sharpen my
+              skills, build thoughtful AI UX workflows and ship more than ever.
             </p>
           </div>
 

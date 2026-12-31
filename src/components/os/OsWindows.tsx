@@ -1024,20 +1024,22 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
               </h2>
             </div>
 
-            {/* Intro */}
-            <p className="text-[14.5px] sm:text-[15.5px] leading-[1.5] text-[#2F2D29] dark:text-white/85">
-              I&apos;m Sakshi. I want to work with and learn from an exceptionally talented team,
-              while shaping products with real impact.
-            </p>
-
-            {/* I'm great at */}
-            <div className="space-y-1">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#7F7B72] dark:text-white/50">
-                I&apos;m great at
-              </div>
-              <p className="text-[13.5px] sm:text-[14px] leading-[1.5] text-[#1F1E1B] dark:text-white/85">
-                Making complex problems simple. I turn research into clear flows, prototype quickly
-                and hand off cleanly to engineering.
+            {/* Quick Summary */}
+            <div className="space-y-2.5 text-[13.5px] sm:text-[14.5px] leading-[1.55] text-[#2F2D29] dark:text-white/85">
+              <p>
+                Give me a messy problem and a small team, and I&apos;ll work out what&apos;s worth
+                building, design it and test it until it works.
+              </p>
+              <p>
+                I started in design in 2013 and moved into product in 2017, working across B2B SaaS,
+                fintech and AI. At Gemini Solutions, I was a lead designer, focusing on UX
+                mentorship and connecting user needs with business goals.
+              </p>
+              <p>
+                I&apos;m now looking for remote roles. I enjoy seeing what others are making,
+                learning from them and sharing what I know. I care deeply about craft,
+                accessibility, clarity, and UX mentorship. AI hasn&apos;t scared me. It has pushed
+                me to sharpen my skills, build thoughtful AI UX workflows and ship more than ever.
               </p>
             </div>
 

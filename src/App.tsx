@@ -60,34 +60,34 @@ const SECTION_LABELS: Record<NavSectionId, string> = {
 
 const SECTION_SEO: Record<NavSectionId, { title: string; description: string }> = {
   home: {
-    title: 'Sakshi Bhardwaj — Product Design Leader & UX Portfolio',
+    title: 'Sakshi Bhardwaj | Product Designer & AI Designer',
     description:
-      'Product Design Leader with 13+ years in SaaS, AI workflows, and design systems. Explore UX case studies, leadership impact, and live prototypes.',
+      'Sakshi Bhardwaj is a product and AI designer with 13+ years of experience in enterprise SaaS, design systems and AI UX. Explore selected work.',
   },
   playground: {
-    title: 'UX Case Studies — Sakshi Bhardwaj | Product Design Leader',
+    title: 'Case Studies | Sakshi Bhardwaj — Product Design Portfolio',
     description:
-      'Deep-dive UX case studies spanning AI health guidance (Fennel), enterprise portals (Neo), travel redesign (Ryanair UX), and AI Design Ops.',
+      'Selected product design portfolio case studies spanning AI UX design (Fennel), enterprise SaaS (Neo), travel UX (Ryanair), and AI Design Ops.',
   },
   about: {
-    title: 'About Sakshi Bhardwaj — Product Design Leader & Mentor',
+    title: 'About Sakshi Bhardwaj | Product & AI UX Designer',
     description:
-      'Meet Sakshi Bhardwaj: 13+ years shaping calm SaaS, consumer products, and design teams. Principles, music, travel notes, and life beyond pixels.',
+      'Meet Sakshi Bhardwaj, a product designer and UX design lead with 13+ years shaping enterprise SaaS, design systems, and thoughtful AI UX workflows.',
   },
   experience: {
-    title: 'Experience & Resume — Sakshi Bhardwaj | Design Leadership',
+    title: 'Experience & Resume | Sakshi Bhardwaj — UX Design Lead',
     description:
-      'Career timeline, leadership impact metrics, and resume of Sakshi Bhardwaj — mentoring 20 designers and scaling design systems across US enterprise SaaS.',
+      'Career timeline, impact metrics, and resume of Sakshi Bhardwaj — mentoring 20+ designers and scaling design systems across US enterprise SaaS.',
   },
   lab: {
-    title: 'AI Playground & Live Apps — Sakshi Bhardwaj',
+    title: 'AI Playground & Live Apps | Sakshi Bhardwaj',
     description:
-      'Explore live AI apps (Hakuna, Khaata, DesignDay Tools) and interactive UI micro-prototypes built by Product Design Leader Sakshi Bhardwaj.',
+      'Explore live AI apps (Hakuna, Khaata, DesignDay Tools) and interactive prototypes built by AI product designer Sakshi Bhardwaj.',
   },
   contact: {
-    title: 'Contact Sakshi Bhardwaj — Product Design & Mentorship',
+    title: 'Contact Sakshi Bhardwaj | Product Designer & AI Designer',
     description:
-      'Connect with Sakshi Bhardwaj for product design leadership roles, design systems consulting, portfolio critiques, or UX mentorship.',
+      'Connect with Sakshi Bhardwaj for UX design lead roles, design systems consulting, AI product design, or portfolio mentorship.',
   },
 };
 
@@ -271,7 +271,7 @@ function AppShell({
   }, [activeSection, selectedStudy]);
 
   const getCurrentShareUrl = () => {
-    if (typeof window === 'undefined') return 'https://sakshi.design';
+    if (typeof window === 'undefined') return 'https://sakshibhardwaj.com';
     const base = window.location.href.split('#')[0];
     const hash = selectedStudy ? `#work/${selectedStudy.id}` : SECTION_TO_HASH[activeSection];
     return `${base}${hash}`;

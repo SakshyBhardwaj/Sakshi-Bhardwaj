@@ -321,7 +321,11 @@ export function ContactView({ onNotify }: ContactViewProps) {
               {submitError && (
                 <div className="rounded-xl border border-[#DC2626]/25 bg-[#FEF2F2] px-3.5 py-2.5 text-[12.5px] text-[#991B1B] flex flex-wrap items-center justify-between gap-2">
                   <span>{submitError}</span>
-                  <a href={mailtoHref} className="font-semibold underline underline-offset-2 whitespace-nowrap">
+                  <a
+                    href={mailtoHref}
+                    aria-label="Open your email app to message Sakshi Bhardwaj"
+                    className="font-semibold underline underline-offset-2 whitespace-nowrap"
+                  >
                     Open email app
                   </a>
                 </div>

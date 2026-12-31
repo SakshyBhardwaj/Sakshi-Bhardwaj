@@ -284,7 +284,6 @@ const WORLD_TOUR_PASSES = [
 
 export function AboutView({ onNavigate }: AboutViewProps) {
   const { openWindow } = useOs();
-  const [flippedWorkIds, setFlippedWorkIds] = useState<Record<string, boolean>>({});
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
   const [ytStatus, setYtStatus] = useState<YouTubePlaybackStatus>('paused');
   const [factIdx, setFactIdx] = useState(0);
@@ -484,7 +483,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
               <div className="w-[92px] sm:w-[108px] rounded-[6px] border border-[#FAF8F3]/85 overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.38)] bg-[#081C13]">
                 <img
                   src="/assets/about/sakshi_polaroid.gif"
-                  alt="Animated moments from Sakshi's travels and work"
+                  alt="Animated snapshots of product designer Sakshi Bhardwaj across work and travel"
                   className="w-full aspect-[5/6] object-cover block"
                 />
               </div>
@@ -506,9 +505,9 @@ export function AboutView({ onNavigate }: AboutViewProps) {
 
             <div className="mt-4 space-y-3.5 text-[13.5px] sm:text-[14px] leading-relaxed text-white/85">
               <p>
-                13+ years as a Product Design Leader across B2B SaaS, enterprise platforms, design
-                systems, and consumer products. Design is not just how things look — it&apos;s how
-                they work and make people feel.
+                13+ years as a product designer and UX design lead across enterprise SaaS, design
+                systems, AI products, and consumer platforms. Design is not just how things look —
+                it&apos;s how they work and make people feel.
               </p>
               <p>
                 I care deeply about craft, accessibility, clarity, and UX mentorship. AI hasn&apos;t
@@ -555,29 +554,13 @@ export function AboutView({ onNavigate }: AboutViewProps) {
           <div className="mt-4 flex flex-col gap-2.5 flex-1">
             {WORKING_WITH_ME.map((item) => {
               const Icon = item.icon;
-              const isFlipped = Boolean(flippedWorkIds[item.id]);
 
               return (
                 <div
                   key={item.id}
-                  onClick={() =>
-                    setFlippedWorkIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setFlippedWorkIds((prev) => ({
-                        ...prev,
-                        [item.id]: !prev[item.id],
-                      }));
-                    }
-                  }}
-                  role="button"
                   tabIndex={0}
-                  data-cursor="Flip"
-                  className={`flip-perspective flip-card-x min-h-[68px] sm:min-h-[58px] flex-1 w-full cursor-pointer focus:outline-none ${
-                    isFlipped ? 'is-flipped' : ''
-                  }`}
+                  data-cursor="Hover"
+                  className="flip-perspective flip-card-x min-h-[68px] sm:min-h-[58px] flex-1 w-full cursor-default focus:outline-none"
                 >
                   <div className="flip-card-inner h-full w-full">
                     {/* Front Face */}
@@ -592,8 +575,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
                         </span>
                       </div>
                       <span className="rounded-lg border border-[#E5E0D5] bg-white px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11px] font-medium text-[#7A756B] whitespace-nowrap shrink-0">
-                        <span className="hidden [@media(hover:hover)]:inline">Hover</span>
-                        <span className="inline [@media(hover:hover)]:hidden">Tap</span>
+                        Hover
                       </span>
                     </div>
 

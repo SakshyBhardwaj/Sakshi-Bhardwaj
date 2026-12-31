@@ -444,6 +444,7 @@ export function DesktopHomeView({
 
       {/* Center Editorial Hero Copy (with auto-readability frosted scrim on photo/painting wallpapers) */}
       <section
+        aria-label="Introduction"
         className={`relative z-10 w-full max-w-[680px] text-left transition-all duration-300 ${
           isPhotoWallpaper
             ? isLightText
@@ -455,13 +456,13 @@ export function DesktopHomeView({
         <MultilingualGreeting isLightText={isLightText} />
 
         <p
-          className={`mt-3 sm:mt-4 text-[24px] min-[390px]:text-[26px] sm:text-[clamp(2.35rem,4.1vw,3.3rem)] font-normal tracking-[-0.032em] leading-[1.15] sm:leading-[1.12] sm:[text-wrap:balance] ${
+          className={`mt-3 sm:mt-4 text-[19px] min-[390px]:text-[20.5px] sm:text-[clamp(1.65rem,2.9vw,2.4rem)] font-normal tracking-[-0.03em] leading-[1.2] sm:leading-[1.18] ${
             isLightText ? 'text-white' : 'text-[#111110]'
           }`}
         >
-          I design scalable products <br className="sm:hidden" />
-          and lead teams that ship <br className="sm:hidden" />
-          real impact.
+          A design lead focused on
+          <br />
+          strategy, design systems and AI.
         </p>
 
         <p
@@ -469,8 +470,9 @@ export function DesktopHomeView({
             isLightText ? 'text-white/82' : 'text-[#2F2E2B]'
           }`}
         >
-          Product Design Leader with 13+ years of experience. I lead design at Gemini Solutions
-          across US enterprise SaaS platforms, design systems, and mentoring 20+ designers.
+          Product designer and AI UX designer with 13+ years of experience. As a UX design lead at
+          Gemini Solutions, I work across US enterprise SaaS platforms, design systems, and
+          mentoring 20+ designers.
         </p>
 
         <div className="mt-4 sm:mt-5 flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2">

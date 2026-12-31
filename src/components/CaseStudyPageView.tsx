@@ -646,7 +646,7 @@ export function CaseStudyPageView({
           <iframe
             key={`fennel-${isDark ? 'dark' : 'light'}`}
             srcDoc={fennelSrcDoc}
-            title="Fennel Case Study"
+            title="Fennel — AI Product Design & Meal Companion Case Study"
             className={`w-full h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] border-0 block transition-colors ${
               isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
             }`}
@@ -663,7 +663,7 @@ export function CaseStudyPageView({
           <iframe
             key={`ryanair-${isDark ? 'dark' : 'light'}`}
             srcDoc={ryanairSrcDoc}
-            title="Ryanair UX Case Study"
+            title="Ryanair UX — Travel Redesign & Heuristic Audit Case Study"
             className={`w-full h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] border-0 block transition-colors ${
               isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
             }`}
@@ -1452,7 +1452,11 @@ export function CaseStudyPageView({
                   {reqError && (
                     <div className="rounded-xl border border-[#DC2626]/25 bg-[#FEF2F2] px-3.5 py-2.5 text-[12.5px] text-[#991B1B] flex flex-wrap items-center justify-between gap-2">
                       <span>{reqError}</span>
-                      <a href={mailtoHref} className="font-semibold underline underline-offset-2 whitespace-nowrap">
+                      <a
+                        href={mailtoHref}
+                        aria-label="Email Sakshi Bhardwaj directly about NDA case study access"
+                        className="font-semibold underline underline-offset-2 whitespace-nowrap"
+                      >
                         Email directly
                       </a>
                     </div>

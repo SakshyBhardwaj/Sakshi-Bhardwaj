@@ -355,8 +355,7 @@ html.dark .bg-dotted-canvas {
 }
 
 .flip-card-x:hover .flip-card-inner,
-.flip-card-x:focus-within .flip-card-inner,
-.flip-card-x.is-flipped .flip-card-inner {
+.flip-card-x:focus-visible .flip-card-inner {
   transform: rotateX(180deg);
 }
 

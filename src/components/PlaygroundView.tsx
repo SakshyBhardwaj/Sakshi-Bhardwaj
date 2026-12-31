@@ -146,27 +146,6 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
                   ))}
                 </div>
 
-                {/* Scannable Impact Highlights */}
-                {featuredStudy.outcomes.length > 0 && (
-                  <div className="mt-4 grid grid-cols-3 gap-2 pt-3 border-t border-[#261F1C]/12">
-                    {featuredStudy.outcomes.slice(0, 3).map((m) => (
-                      <div key={m.label} className="min-w-0">
-                        <div
-                          className="text-[16px] sm:text-[18px] font-bold tabular-nums leading-tight"
-                          style={{ color: featuredStudy.textColor }}
-                        >
-                          {m.value}
-                        </div>
-                        <div
-                          className="mt-0.5 text-[10.5px] leading-snug truncate"
-                          style={{ color: featuredStudy.mutedTextColor }}
-                        >
-                          {m.label}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
 
               <button
@@ -275,26 +254,6 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
                     )}
                   </div>
 
-                  {study.outcomes.length > 0 && (
-                    <div className="mt-3.5 pt-2.5 border-t border-black/10 grid grid-cols-2 gap-2">
-                      {study.outcomes.slice(0, 2).map((m) => (
-                        <div key={m.label} className="min-w-0">
-                          <div
-                            className="text-[15px] font-bold tabular-nums leading-tight"
-                            style={{ color: study.textColor }}
-                          >
-                            {m.value}
-                          </div>
-                          <div
-                            className="text-[10.5px] leading-snug truncate"
-                            style={{ color: study.mutedTextColor }}
-                          >
-                            {m.label}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
               </div>
 

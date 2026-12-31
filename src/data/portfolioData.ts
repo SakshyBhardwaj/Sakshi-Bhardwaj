@@ -113,9 +113,9 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: 'Fennel',
     tagline: 'AI Nutrition & Meal Companion · Strategy, Systems & Prototype',
     cardBlurb:
-      'Consumer health AI meal companion turning nutrition overload into one confident daily pick.',
+      'AI product design for a consumer health meal companion turning nutrition overload into one confident daily pick.',
     summary:
-      'A consumer health AI mobile companion that turns "what should I eat?" into one confident, personalised decision — built from UX research and product strategy to a WCAG-accessible design system and interactive prototype.',
+      'An AI UX design case study for a consumer health mobile companion that turns "what should I eat?" into one confident, personalised decision — built from UX research and product strategy to a WCAG-accessible design system and interactive prototype.',
     role: 'Design Lead · Strategy & Systems',
     timeline: 'July 2026 · 1 month',
     domain: 'Consumer Health & AI Guidance',
@@ -174,7 +174,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: 'Neo',
     tagline: 'Enterprise SaaS Employee Launchpad & Design System',
     cardBlurb:
-      'Enterprise SaaS employee portal connecting 14 tools with shared design tokens and calm UX.',
+      'Enterprise SaaS employee portal unifying 14 tools with scalable design systems and calm UX.',
     summary:
       'An enterprise SaaS internal portal unifying company apps, updates, and people through clear information architecture and semantic design tokens — cutting login chaos into one personalized launchpad.',
     role: 'Senior Product Designer',

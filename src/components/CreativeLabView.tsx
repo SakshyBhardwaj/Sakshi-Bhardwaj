@@ -370,6 +370,7 @@ export function CreativeLabView({
                           href={proto.externalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label={`Open ${proto.title} live app in a new tab`}
                           onClick={(e) => e.stopPropagation()}
                           data-cursor="Visit"
                           className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#2F5BFF] hover:underline"

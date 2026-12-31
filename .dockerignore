@@ -1,0 +1,7 @@
+node_modules
+.aistudio
+.git
+.env*
+!.env.example
+*.log
+design

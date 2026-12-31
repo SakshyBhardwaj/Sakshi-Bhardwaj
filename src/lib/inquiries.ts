@@ -1,23 +1,16 @@
 import { addDoc, collection, serverTimestamp } from '@firebase/firestore';
+import {
+  EMAIL_PATTERN,
+  INQUIRY_LIMITS,
+  InquiryKind,
+  InquiryStatus,
+  OWNER_EMAIL,
+  PUBLIC_CONTACT_EMAIL,
+} from './contactConstants';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
-export type InquiryKind = 'contact' | 'nda';
-export type InquiryStatus = 'new' | 'replied' | 'archived';
-
-export const OWNER_EMAIL = 'sakshi.s1592@gmail.com';
-export const PUBLIC_CONTACT_EMAIL = 'work.sakshibhardwaj@gmail.com';
-
-// Verbatim limits synchronized with firebase-blueprint.json & firestore.rules
-export const INQUIRY_LIMITS = {
-  nameMax: 100,
-  emailMax: 160,
-  subjectMax: 120,
-  companyMax: 120,
-  studyIdMax: 64,
-  messageMax: 1500,
-} as const;
-
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export type { InquiryKind, InquiryStatus };
+export { EMAIL_PATTERN, INQUIRY_LIMITS, OWNER_EMAIL, PUBLIC_CONTACT_EMAIL };
 
 export interface SubmitInquiryInput {
   kind: InquiryKind;

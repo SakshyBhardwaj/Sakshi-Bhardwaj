@@ -1,5 +1,5 @@
 import { EXPERIENCE_COMPANIES } from '../data/portfolioData';
-import { PUBLIC_CONTACT_EMAIL } from './inquiries';
+import { PUBLIC_CONTACT_EMAIL } from './contactConstants';
 
 /**
  * Generates a clean, ATS-friendly printable HTML résumé and opens the browser's

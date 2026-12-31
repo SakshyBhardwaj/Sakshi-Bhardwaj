@@ -1,7 +1,7 @@
 import { Check, Copy, Home, Search } from './Icons';
 import { useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
-import { PUBLIC_CONTACT_EMAIL } from '../lib/inquiries';
+import { PUBLIC_CONTACT_EMAIL } from '../lib/contactConstants';
 import { useOs } from './os/OsContext';
 
 interface MenuBarProps {

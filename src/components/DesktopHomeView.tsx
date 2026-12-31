@@ -470,9 +470,20 @@ export function DesktopHomeView({
             isLightText ? 'text-white/82' : 'text-[#2F2E2B]'
           }`}
         >
-          Product designer and AI UX designer with 13+ years of experience. As a UX design lead at
-          Gemini Solutions, I work across US enterprise SaaS platforms, design systems, and
-          mentoring 20+ designers.
+          I design digital products end to end, from figuring out what to build to designing how it
+          works and getting it shipped. My experience spans{' '}
+          <strong className={`font-semibold ${isLightText ? 'text-white' : 'text-[#141413]'}`}>
+            complex workflows
+          </strong>
+          ,{' '}
+          <strong className={`font-semibold ${isLightText ? 'text-white' : 'text-[#141413]'}`}>
+            design systems
+          </strong>{' '}
+          and{' '}
+          <strong className={`font-semibold ${isLightText ? 'text-white' : 'text-[#141413]'}`}>
+            product management
+          </strong>
+          .
         </p>
 
         <div className="mt-4 sm:mt-5 flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2">

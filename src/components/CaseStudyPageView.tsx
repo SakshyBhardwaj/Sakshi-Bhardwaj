@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ChevronDown,
   Copy,
   Download,
   FileText,
@@ -314,11 +313,6 @@ export function CaseStudyPageView({
   const [neoRole, setNeoRole] = useState<'New Hire' | 'Designer' | 'Manager'>('Designer');
   const [iaTab, setIaTab] = useState<'after' | 'before'>('after');
   const [neoTokenTheme, setNeoTokenTheme] = useState<'paper' | 'forest'>('paper');
-  const [briefOpen, setBriefOpen] = useState(false);
-
-  useEffect(() => {
-    setBriefOpen(false);
-  }, [study.id]);
 
   // AI Design Ops interactive 4-gate rubric state
   const [activeAiGate, setActiveAiGate] = useState<number>(0);
@@ -565,81 +559,6 @@ export function CaseStudyPageView({
         </div>
       </nav>
 
-      {/* Slim Key-Impact & Executive Brief Strip across all case studies */}
-      <div className="border-b border-[#E8E3D8] dark:border-white/10 bg-[#FFFDF8] dark:bg-[#171A21] px-4 sm:px-6 py-2.5 transition-colors">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[12px]">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[#5D5A52] dark:text-white/65">
-            <span className="font-semibold text-[#1A1A18] dark:text-white">{study.role}</span>
-            <span aria-hidden="true" className="opacity-40">&middot;</span>
-            <span>{study.timeline}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            {study.outcomes.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                {study.outcomes.slice(0, 3).map((m) => (
-                  <div key={m.label} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-                    <span className="font-semibold text-[#1A1A18] dark:text-[#F5D799] tabular-nums">
-                      {m.value}
-                    </span>
-                    <span className="text-[11px] text-[#7A756B] dark:text-white/50">
-                      {m.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => setBriefOpen((prev) => !prev)}
-              aria-expanded={briefOpen}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#DFD9CC] dark:border-white/15 bg-[#FAF8F4] dark:bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-[#1A1A18] dark:text-white hover:bg-white dark:hover:bg-white/14 transition-colors whitespace-nowrap"
-            >
-              <span>{briefOpen ? 'Hide brief' : 'Executive brief'}</span>
-              <ChevronDown
-                className={`h-3 w-3 transition-transform duration-200 ${briefOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
-          </div>
-        </div>
-
-        {briefOpen && (
-          <div className="mx-auto mt-3 pt-3 border-t border-[#E8E3D8] dark:border-white/10 max-w-[1180px] grid grid-cols-1 md:grid-cols-3 gap-4 pb-1 text-[12.5px] leading-relaxed">
-            <div className="space-y-1.5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#2F5BFF] dark:text-[#93B4FF]">
-                Problem &amp; Context
-              </div>
-              <p className="text-[#3A3832] dark:text-white/82">{study.challenge}</p>
-            </div>
-            <div className="space-y-1.5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#116A47] dark:text-[#86EFAC]">
-                Key Shift (Before &rarr; After)
-              </div>
-              <p className="text-[#5D5A52] dark:text-white/60">
-                <span className="font-medium text-[#1A1A18] dark:text-white/85">Before:</span>{' '}
-                {study.iaBefore[0]}
-              </p>
-              <p className="text-[#3A3832] dark:text-white/85">
-                <span className="font-medium text-[#116A47] dark:text-[#86EFAC]">After:</span>{' '}
-                {study.iaAfter[0]}
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9A6700] dark:text-[#F5D799]">
-                Key Takeaways
-              </div>
-              <ul className="space-y-1 text-[#3A3832] dark:text-white/82">
-                {study.highlights.map((h) => (
-                  <li key={h.title}>
-                    <span className="font-semibold text-[#1A1A18] dark:text-white">{h.title}:</span>{' '}
-                    {h.detail}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* 1. Fennel — Warm/Dark-Synced Interactive Case Study */}
       {study.id === 'fennel' &&
         (fennelSrcDoc ? (
@@ -647,12 +566,12 @@ export function CaseStudyPageView({
             key={`fennel-${isDark ? 'dark' : 'light'}`}
             srcDoc={fennelSrcDoc}
             title="Fennel — AI Product Design & Meal Companion Case Study"
-            className={`w-full h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] border-0 block transition-colors ${
+            className={`w-full h-[calc(100dvh-92px)] border-0 block transition-colors ${
               isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
             }`}
           />
         ) : (
-          <div className="flex h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] items-center justify-center text-[14px] text-[#6B675E] dark:text-white/55">
+          <div className="flex h-[calc(100dvh-92px)] items-center justify-center text-[14px] text-[#6B675E] dark:text-white/55">
             Loading Fennel Case Study…
           </div>
         ))}
@@ -664,12 +583,12 @@ export function CaseStudyPageView({
             key={`ryanair-${isDark ? 'dark' : 'light'}`}
             srcDoc={ryanairSrcDoc}
             title="Ryanair UX — Travel Redesign & Heuristic Audit Case Study"
-            className={`w-full h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] border-0 block transition-colors ${
+            className={`w-full h-[calc(100dvh-92px)] border-0 block transition-colors ${
               isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
             }`}
           />
         ) : (
-          <div className="flex h-[calc(100dvh-152px)] lg:h-[calc(100dvh-100px)] items-center justify-center px-6 text-center text-[14px] text-[#6B675E] dark:text-white/55">
+          <div className="flex h-[calc(100dvh-92px)] items-center justify-center px-6 text-center text-[14px] text-[#6B675E] dark:text-white/55">
             {ryanairError ?? 'Loading Ryanair UX Case Study…'}
           </div>
         ))}

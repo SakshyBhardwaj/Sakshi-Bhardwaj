@@ -41,14 +41,15 @@ const DEFAULT_PREFS: OsPreferences = {
   dockMagnification: true,
   showIconLabels: true,
   layoutGrid: false,
-  multiplayerCursor: false,
-  cursorName: 'Visitor',
+  multiplayerCursor: true,
+  cursorName: 'You',
   cursorColor: '#7B61FF',
   nightShift: false,
   showStickyNote: true,
 };
 
 const STORAGE_KEY = 'sakshi_os_prefs_v1';
+const CURSOR_DEFAULT_MIGRATED_KEY = 'sakshi_os_cursor_default_you_v1';
 
 export interface OpenWindowEntry {
   id: OsWindowId;
@@ -113,8 +114,20 @@ export function OsProvider({
     if (typeof window === 'undefined') return DEFAULT_PREFS;
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return DEFAULT_PREFS;
-      return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      const migrated = window.localStorage.getItem(CURSOR_DEFAULT_MIGRATED_KEY) === '1';
+      if (!raw) {
+        window.localStorage.setItem(CURSOR_DEFAULT_MIGRATED_KEY, '1');
+        return DEFAULT_PREFS;
+      }
+      const parsed = { ...DEFAULT_PREFS, ...JSON.parse(raw) } as OsPreferences;
+      if (!migrated) {
+        parsed.multiplayerCursor = true;
+        if (!parsed.cursorName || parsed.cursorName === 'Visitor') {
+          parsed.cursorName = 'You';
+        }
+        window.localStorage.setItem(CURSOR_DEFAULT_MIGRATED_KEY, '1');
+      }
+      return parsed;
     } catch {
       return DEFAULT_PREFS;
     }

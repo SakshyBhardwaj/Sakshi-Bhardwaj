@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { PointerEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { PointerEvent, ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
 import { useOs } from './os/OsContext';
 
@@ -21,10 +21,11 @@ interface ShortcutItem {
 }
 
 function BlueFolderGlyph() {
+  const gradId = `desk-folder-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <svg viewBox="0 0 64 52" className="h-[52px] w-[62px] drop-shadow-[0_6px_12px_rgba(32,96,210,0.25)]" aria-hidden="true">
       <defs>
-        <linearGradient id="desk-folder-front" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#72C2FF" />
           <stop offset="100%" stopColor="#3B9BFF" />
         </linearGradient>
@@ -33,7 +34,7 @@ function BlueFolderGlyph() {
         d="M4 11C4 7.69 6.69 5 10 5H22.8C24.4 5 25.92 5.64 27.04 6.76L30.2 10H54C57.31 10 60 12.69 60 16V20H4V11Z"
         fill="#44A0FA"
       />
-      <rect x="4" y="15" width="56" height="33" rx="6" fill="url(#desk-folder-front)" />
+      <rect x="4" y="15" width="56" height="33" rx="6" fill={`url(#${gradId})`} />
       <rect x="4" y="15" width="56" height="4" rx="2" fill="#FFFFFF" fillOpacity="0.28" />
     </svg>
   );
@@ -102,6 +103,133 @@ function ResumePdfGlyph() {
         PDF
       </text>
     </svg>
+  );
+}
+
+const GREETINGS: { word: string; lang: string }[] = [
+  { word: 'Hi', lang: 'English' },
+  { word: 'Namastey', lang: 'Hindi' },
+  { word: 'Hola', lang: 'Spanish' },
+  { word: 'ನಮಸ್ಕಾರ', lang: 'Kannada' },
+  { word: 'Bonjour', lang: 'French' },
+  { word: 'Ciao', lang: 'Italian' },
+  { word: 'Olá', lang: 'Portuguese' },
+  { word: 'Konnichiwa', lang: 'Japanese' },
+];
+
+function splitGraphemes(text: string): string[] {
+  const IntlWithSegmenter = Intl as typeof Intl & {
+    Segmenter?: new (
+      locales?: string,
+      options?: { granularity: 'grapheme' },
+    ) => { segment: (input: string) => Iterable<{ segment: string }> };
+  };
+  if (typeof Intl !== 'undefined' && IntlWithSegmenter.Segmenter) {
+    return Array.from(
+      new IntlWithSegmenter.Segmenter(undefined, { granularity: 'grapheme' }).segment(text),
+      (s) => s.segment,
+    );
+  }
+  return Array.from(text);
+}
+
+const INTRO_SUFFIX = ', I am Sakshi';
+const INTRO_SUFFIX_CHARS = splitGraphemes(INTRO_SUFFIX);
+
+function MultilingualGreeting({ isLightText }: { isLightText: boolean }) {
+  const [phase, setPhase] = useState<'initial' | 'hold' | 'deleting' | 'typing'>('initial');
+  const [greetingIdx, setGreetingIdx] = useState(0);
+  const [typedGreeting, setTypedGreeting] = useState('');
+  const [typedSuffix, setTypedSuffix] = useState('');
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    if (prefersReduced) {
+      setReducedMotion(true);
+      setTypedGreeting(GREETINGS[0].word);
+      setTypedSuffix(INTRO_SUFFIX);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const currentChars = splitGraphemes(GREETINGS[greetingIdx].word);
+    const typedGreetingChars = splitGraphemes(typedGreeting);
+    const typedSuffixChars = splitGraphemes(typedSuffix);
+
+    let timer: number;
+
+    if (phase === 'initial') {
+      if (typedGreetingChars.length < currentChars.length) {
+        timer = window.setTimeout(() => {
+          setTypedGreeting(currentChars.slice(0, typedGreetingChars.length + 1).join(''));
+        }, 70);
+      } else if (typedSuffixChars.length < INTRO_SUFFIX_CHARS.length) {
+        timer = window.setTimeout(() => {
+          setTypedSuffix(INTRO_SUFFIX_CHARS.slice(0, typedSuffixChars.length + 1).join(''));
+        }, 58);
+      } else {
+        timer = window.setTimeout(() => setPhase('deleting'), 1800);
+      }
+    } else if (phase === 'hold') {
+      timer = window.setTimeout(() => setPhase('deleting'), 1800);
+    } else if (phase === 'deleting') {
+      if (typedGreetingChars.length > 0) {
+        timer = window.setTimeout(() => {
+          setTypedGreeting(typedGreetingChars.slice(0, typedGreetingChars.length - 1).join(''));
+        }, 48);
+      } else {
+        setGreetingIdx((prev) => (prev + 1) % GREETINGS.length);
+        setPhase('typing');
+        return;
+      }
+    } else {
+      if (typedGreetingChars.length < currentChars.length) {
+        timer = window.setTimeout(() => {
+          setTypedGreeting(currentChars.slice(0, typedGreetingChars.length + 1).join(''));
+        }, 75);
+      } else {
+        setPhase('hold');
+        return;
+      }
+    }
+
+    return () => window.clearTimeout(timer);
+  }, [phase, greetingIdx, typedGreeting, typedSuffix, reducedMotion]);
+
+  const activeLang = GREETINGS[greetingIdx].lang;
+
+  return (
+    <h1
+      aria-label="Hi, I am Sakshi"
+      title={`Greeting in ${activeLang}`}
+      className={`font-sans text-[22px] sm:text-[34px] font-normal tracking-[-0.025em] leading-[1.2] min-h-[1.25em] ${
+        isLightText ? 'text-white' : 'text-[#141413]'
+      }`}
+    >
+      <span aria-hidden="true" className="inline">
+        <span>{typedGreeting}</span>
+        {!reducedMotion && phase !== 'initial' && (
+          <span
+            className={`inline-block w-[1.5px] h-[0.88em] mx-[1px] align-[-0.1em] rounded-full animate-pulse ${
+              isLightText ? 'bg-white/75' : 'bg-[#141413]/70'
+            }`}
+          />
+        )}
+        <span>{typedSuffix}</span>
+        {!reducedMotion && phase === 'initial' && (
+          <span
+            className={`inline-block w-[1.5px] h-[0.88em] ml-[2px] align-[-0.1em] rounded-full animate-pulse ${
+              isLightText ? 'bg-white/75' : 'bg-[#141413]/70'
+            }`}
+          />
+        )}
+      </span>
+    </h1>
   );
 }
 
@@ -324,24 +452,20 @@ export function DesktopHomeView({
             : ''
         }`}
       >
-        <h1
-          className={`font-sans text-[28px] sm:text-[34px] font-normal tracking-[-0.025em] leading-[1.15] ${
-            isLightText ? 'text-white' : 'text-[#141413]'
-          }`}
-        >
-          Sakshi Bhardwaj
-        </h1>
+        <MultilingualGreeting isLightText={isLightText} />
 
         <p
-          className={`mt-4 text-[clamp(2rem,4.1vw,3.3rem)] font-normal tracking-[-0.032em] leading-[1.12] [text-wrap:balance] ${
+          className={`mt-3 sm:mt-4 text-[24px] min-[390px]:text-[26px] sm:text-[clamp(2.35rem,4.1vw,3.3rem)] font-normal tracking-[-0.032em] leading-[1.15] sm:leading-[1.12] sm:[text-wrap:balance] ${
             isLightText ? 'text-white' : 'text-[#111110]'
           }`}
         >
-          I design scalable products and lead teams that ship real impact.
+          I design scalable products <br className="sm:hidden" />
+          and lead teams that ship <br className="sm:hidden" />
+          real impact.
         </p>
 
         <p
-          className={`mt-6 max-w-[600px] text-[15.5px] sm:text-[17px] leading-[1.6] ${
+          className={`mt-4 sm:mt-6 max-w-[600px] text-[14.5px] sm:text-[17px] leading-[1.58] sm:leading-[1.6] ${
             isLightText ? 'text-white/82' : 'text-[#2F2E2B]'
           }`}
         >
@@ -349,11 +473,11 @@ export function DesktopHomeView({
           across US enterprise SaaS platforms, design systems, and mentoring 20+ designers.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-4 sm:mt-5 flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2">
           {['Design systems', 'Enterprise SaaS', 'AI UX workflows'].map((label) => (
             <span
               key={label}
-              className={`rounded-full border px-3.5 py-1.5 font-mono text-[11.5px] sm:text-[12px] tracking-[0.01em] whitespace-nowrap ${
+              className={`rounded-full border px-2 min-[390px]:px-2.5 sm:px-3.5 py-1 sm:py-1.5 font-mono text-[9.5px] min-[390px]:text-[10.5px] sm:text-[12px] tracking-[0.01em] whitespace-nowrap shrink-0 ${
                 isLightText
                   ? 'border-white/25 bg-white/8 text-white/90'
                   : 'border-[#D8D3C8] bg-white/55 text-[#3F3D39]'
@@ -365,26 +489,26 @@ export function DesktopHomeView({
         </div>
 
         {/* Primary & Secondary Capsule CTAs */}
-        <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="mt-6 sm:mt-8 flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => onNavigate('playground')}
             data-cursor="Explore"
-            className={`w-full min-[400px]:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full px-3.5 min-[390px]:px-4 sm:px-6 py-2.5 sm:py-3 text-[13px] sm:text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
               isLightText
                 ? 'bg-white text-[#111110] hover:bg-white/92 shadow-md'
                 : 'bg-[#0B0B0A] text-white hover:bg-[#232320] shadow-[0_8px_20px_rgba(11,11,10,0.18)]'
             }`}
           >
             <span>Selected Work</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={() => openWindow('summary')}
             data-cursor="Summary"
-            className={`w-full min-[400px]:w-auto inline-flex items-center justify-center rounded-full px-6 py-3 text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center rounded-full px-3.5 min-[390px]:px-4 sm:px-6 py-2.5 sm:py-3 text-[13px] sm:text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--os-accent)] ${
               isLightText
                 ? 'bg-white/15 text-white border border-white/25 hover:bg-white/22 backdrop-blur-md'
                 : 'bg-white/88 text-[#1A1A18] border border-white hover:bg-white shadow-[0_4px_16px_rgba(26,26,24,0.06)] backdrop-blur-md'
@@ -400,7 +524,7 @@ export function DesktopHomeView({
             const tileInner = (
               <>
                 <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[16px] bg-white/75 dark:bg-white/12 border border-white/80 dark:border-white/15 shadow-[0_6px_16px_rgba(20,20,18,0.08)] backdrop-blur-md">
-                  <span className="scale-[0.82]">{item.icon}</span>
+                  <span className="flex items-center justify-center scale-[0.76] shrink-0">{item.icon}</span>
                 </span>
                 {prefs.showIconLabels && (
                   <span

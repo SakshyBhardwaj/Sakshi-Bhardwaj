@@ -958,6 +958,7 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                         <input
                           type="text"
                           value={prefs.cursorName}
+                          placeholder="You"
                           maxLength={18}
                           onChange={(e) => updatePref('cursorName', e.target.value)}
                           className="w-28 rounded-lg border border-black/14 dark:border-white/20 bg-white dark:bg-[#191B20] px-2.5 py-1 text-[12px] focus:outline-none focus:ring-2 focus:ring-[var(--os-accent)]"

@@ -115,7 +115,7 @@ export function OsOverlays() {
             style={{ backgroundColor: prefs.cursorColor }}
             className="ml-3 -mt-0.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-tight text-white shadow-[0_3px_10px_rgba(0,0,0,0.2)] whitespace-nowrap"
           >
-            {prefs.cursorName.trim() || 'Visitor'}
+            {prefs.cursorName.trim() || 'You'}
           </div>
         </div>
       )}

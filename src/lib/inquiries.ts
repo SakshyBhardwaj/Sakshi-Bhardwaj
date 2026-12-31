@@ -1,4 +1,4 @@
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp } from '@firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
 export type InquiryKind = 'contact' | 'nda';

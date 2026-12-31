@@ -14,7 +14,7 @@ import {
   Send,
   Sliders,
   Sparkles,
-} from 'lucide-react';
+} from '../Icons';
 import { ChangeEvent, CSSProperties, lazy, PointerEvent as ReactPointerEvent, ReactNode, Suspense, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, EXPERIENCE_COMPANIES, NavSectionId } from '../../data/portfolioData';
 import { printResumePdf } from '../../lib/resumePdf';

@@ -13,7 +13,7 @@ import {
   Users,
   Wrench,
   X,
-} from 'lucide-react';
+} from './Icons';
 import { type CSSProperties, useEffect, useState } from 'react';
 import {
   DesignDayToolsPrototype,

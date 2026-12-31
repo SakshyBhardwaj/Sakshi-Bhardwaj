@@ -22,7 +22,7 @@ import {
   Users,
   Wind,
   X,
-} from 'lucide-react';
+} from '../Icons';
 import { useEffect, useRef, useState } from 'react';
 
 export type PrototypeId =

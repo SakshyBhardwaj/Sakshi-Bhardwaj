@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, MessageSquareHeart, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, MessageSquareHeart, X } from '../Icons';
 import { PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import { useOs } from './OsContext';
 

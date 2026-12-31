@@ -11,7 +11,7 @@ import {
   Settings,
   Share2,
   Terminal,
-} from 'lucide-react';
+} from './Icons';
 import { CSSProperties, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { NavSectionId } from '../data/portfolioData';
 import { printResumePdf } from '../lib/resumePdf';

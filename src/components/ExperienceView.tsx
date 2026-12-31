@@ -7,7 +7,7 @@ import {
   Linkedin,
   Mail,
   X,
-} from 'lucide-react';
+} from './Icons';
 import { useEffect, useState } from 'react';
 import { EXPERIENCE_COMPANIES } from '../data/portfolioData';
 import { printResumePdf } from '../lib/resumePdf';

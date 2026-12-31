@@ -11,7 +11,7 @@ import {
   Sparkles,
   Trash2,
   X,
-} from 'lucide-react';
+} from '../Icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useOs } from './OsContext';
 

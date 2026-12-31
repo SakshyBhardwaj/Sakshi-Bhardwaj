@@ -11,9 +11,9 @@ import {
   RotateCcw,
   Search,
   Trash2,
-} from 'lucide-react';
+} from '../Icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from '@firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -25,7 +25,7 @@ import {
   Timestamp,
   updateDoc,
   where,
-} from 'firebase/firestore';
+} from '@firebase/firestore';
 import {
   auth,
   db,

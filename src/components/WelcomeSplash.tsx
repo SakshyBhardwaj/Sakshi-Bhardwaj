@@ -9,7 +9,7 @@ import {
   Play,
   Square,
   Type,
-} from 'lucide-react';
+} from './Icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const SPLASH_SESSION_KEY = 'sakshi_figma_intro_v2_seen';

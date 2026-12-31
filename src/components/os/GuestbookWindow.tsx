@@ -1,6 +1,6 @@
-import { MessageSquareHeart, Send, Trash2 } from 'lucide-react';
+import { MessageSquareHeart, Send, Trash2 } from '../Icons';
 import { FormEvent, useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged } from '@firebase/auth';
 import {
   addDoc,
   collection,
@@ -12,7 +12,7 @@ import {
   serverTimestamp,
   Timestamp,
   where,
-} from 'firebase/firestore';
+} from '@firebase/firestore';
 import {
   auth,
   db,

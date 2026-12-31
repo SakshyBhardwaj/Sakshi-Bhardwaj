@@ -3,7 +3,7 @@ import {
   Lock,
   MessageSquareHeart,
   StickyNote,
-} from 'lucide-react';
+} from '../Icons';
 import { useEffect, useState } from 'react';
 import { useOs } from './OsContext';
 

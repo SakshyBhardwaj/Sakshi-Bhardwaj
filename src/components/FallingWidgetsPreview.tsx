@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { Lock } from './Icons';
 import type { CSSProperties } from 'react';
 import { CaseStudyId } from '../data/portfolioData';
 

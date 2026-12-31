@@ -12,7 +12,7 @@ import {
   Terminal,
   User,
   X,
-} from 'lucide-react';
+} from './Icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CASE_STUDIES, CaseStudy, NavSectionId } from '../data/portfolioData';
 

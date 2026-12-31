@@ -12,7 +12,7 @@ import {
   Shuffle,
   Stamp,
   X,
-} from 'lucide-react';
+} from './Icons';
 import { useEffect, useRef, useState } from 'react';
 import { NavSectionId } from '../data/portfolioData';
 import { youtubeAudioController, YouTubePlaybackStatus } from '../lib/youtubePlayer';

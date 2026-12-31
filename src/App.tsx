@@ -1,4 +1,4 @@
-import { Check, Copy, Share2, Terminal, X } from 'lucide-react';
+import { Check, Copy, Share2, Terminal, X } from './components/Icons';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CustomCursor } from './components/CustomCursor';
 import { DesktopHomeView } from './components/DesktopHomeView';

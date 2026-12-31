@@ -13,7 +13,7 @@ import {
   Send,
   Shield,
   Sparkles,
-} from 'lucide-react';
+} from './Icons';
 import { useEffect, useState } from 'react';
 import { CASE_STUDIES, CaseStudy } from '../data/portfolioData';
 import { EMAIL_PATTERN, INQUIRY_LIMITS, PUBLIC_CONTACT_EMAIL, submitInquiry } from '../lib/inquiries';

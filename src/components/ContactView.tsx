@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Coffee, Copy, Linkedin, Mail, Send } from 'lucide-react';
+import { ArrowUpRight, Check, Coffee, Copy, Linkedin, Mail, Send } from './Icons';
 import { useState } from 'react';
 import { EMAIL_PATTERN, INQUIRY_LIMITS, PUBLIC_CONTACT_EMAIL, submitInquiry } from '../lib/inquiries';
 

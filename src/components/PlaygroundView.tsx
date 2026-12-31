@@ -1,4 +1,4 @@
-import { ArrowRight, Lock, Plane } from 'lucide-react';
+import { ArrowRight, Lock, Plane } from './Icons';
 import { useState } from 'react';
 import { CASE_STUDIES, CaseStudy } from '../data/portfolioData';
 import { FallingWidgetsPreview } from './FallingWidgetsPreview';

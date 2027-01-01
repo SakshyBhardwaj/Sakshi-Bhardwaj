@@ -67,7 +67,7 @@ const SECTION_SEO: Record<NavSectionId, { title: string; description: string }> 
   playground: {
     title: 'Case Studies | Sakshi Bhardwaj — Product Design Portfolio',
     description:
-      'Selected product design portfolio case studies spanning AI UX design (Fennel), enterprise SaaS (Neo), travel UX (Ryanair), and AI Design Ops.',
+      'Selected product design portfolio case studies spanning home-food companion AI UX (Fennel), enterprise SaaS (Neo), travel UX (Ryanair), and AI Design Ops.',
   },
   about: {
     title: 'About Sakshi Bhardwaj | Product & AI UX Designer',

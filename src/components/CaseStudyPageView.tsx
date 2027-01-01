@@ -1,9 +1,11 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Check,
   Copy,
   Download,
+  ExternalLink,
   FileText,
   Linkedin,
   Lock,
@@ -31,179 +33,6 @@ const RYANAIR_IMAGE_MAP: Record<string, string> = {
   'img/m3.jpg': '/assets/aistudio/m3_d85ab243.jpg',
   'img/m4.jpg': '/assets/aistudio/m4_d3e4be67.jpg',
 };
-
-const FENNEL_COLOR_REPLACEMENTS: Array<[string, string]> = [
-  ['#F4F2F8', '#FAF8F4'],
-  ['#f4f2f8', '#FAF8F4'],
-  ['#F6F4FA', '#F4F1EA'],
-  ['#f6f4fa', '#F4F1EA'],
-  ['#EAE6F4', '#EFECE4'],
-  ['#eae6f4', '#EFECE4'],
-  ['#E9E4F8', '#FAF8F4'],
-  ['#ECE6FA', '#EFECE4'],
-  ['#E6E0F7', '#EFECE4'],
-  ['#E4DDFA', '#E6E1D6'],
-  ['#E7E2F2', '#E6E1D6'],
-  ['#DDD8EA', '#E2DDD0'],
-  ['#D9D0F7', '#DCE4F8'],
-  ['#E2DBF9', '#E6ECFF'],
-  ['#C9B8F5', '#C7D6FA'],
-  ['#C8C0E4', '#E2DDD0'],
-  ['#B5ADD0', '#B5BFB7'],
-  ['#ADA6C6', '#A7B2AA'],
-  ['#8F87AB', '#757168'],
-  ['#6B6483', '#6B675E'],
-  ['#5E5873', '#5D5A52'],
-  ['#3A2B6B', '#183C2B'],
-  ['#342B52', '#264334'],
-  ['#2B2152', '#1A1A18'],
-  ['#2A2149', '#163024'],
-  ['#2a2540', '#163024'],
-  ['#1D1731', '#11251B'],
-  ['#1B1530', '#0B1F16'],
-  ['#17112A', '#0E241A'],
-  ['#120E20', '#0B1F16'],
-  ['#0B0818', '#081811'],
-  ['#4a4560', '#2E4339'],
-  ['#3a3550', '#1A3026'],
-  ['#16121f', '#0B1F16'],
-  ['#F2EEFB', '#FAF8F4'],
-  ['#DAD2F5', '#EAE5DA'],
-  ['#8F7AE0', '#2F5BFF'],
-  ['#8C6BD9', '#2F5BFF'],
-  ['#6A5BC2', '#1F47D9'],
-  ['#D93A17', '#2F5BFF'],
-  ['#FF7A55', '#D99A26'],
-  ['#FF9B7D', '#E8B85B'],
-  ['#FFE6DE', '#E3EAFF'],
-  ['#FFE5D3', '#F5EBD4'],
-  ['#FFC9B8', '#C8D6FA'],
-  ['#3B2130', '#1C3529'],
-  ['#1F7A4D', '#116A47'],
-  ['#6FD39A', '#7BD9A8'],
-  ['#B7E08A', '#DCEEE4'],
-  ['#CDEBA9', '#E3F4EB'],
-  ['#E5F3D0', '#EDF5F0'],
-];
-
-const FENNEL_THEME_OVERRIDE = `
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root,
-  :root[data-theme="dark"],
-  :root:not([data-theme="light"]) {
-    color-scheme: light !important;
-    --bg: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --ink: #1A1A18 !important;
-    --muted: #6B675E !important;
-    --line: #E6E1D6 !important;
-    --accent: #2F5BFF !important;
-    --on-accent: #FFFFFF !important;
-    --accent-soft: #E3EAFF !important;
-    --pist: #DCEEE4 !important;
-    --lav: #E3EAFF !important;
-    --band: #0B1F16 !important;
-    --band-ink: #FAF8F4 !important;
-    --band-muted: rgba(250, 248, 244, 0.72) !important;
-    --band-line: rgba(255, 255, 255, 0.14) !important;
-    --soft: #F4F1EA !important;
-    --chip: #EFECE4 !important;
-    --chip-ink: #34322E !important;
-    --ok: #116A47 !important;
-    --warn: #9A6700 !important;
-    --inv: #FAF8F4 !important;
-    --shadow: 0 1px 0 rgba(26, 26, 24, 0.05), 0 18px 38px -26px rgba(26, 26, 24, 0.28) !important;
-    --f-d: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
-    --f-b: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
-  }
-
-  body {
-    background-color: #FAF8F4 !important;
-    background-image: radial-gradient(circle, rgba(168, 146, 114, 0.2) 1.5px, transparent 1.5px) !important;
-    background-size: 18px 18px !important;
-    color: #1A1A18 !important;
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
-  }
-
-  /* Match hero & dark bands to site forest green + warm amber dot aesthetic */
-  .hero {
-    background:
-      radial-gradient(760px 520px at 78% 36%, rgba(217, 154, 38, 0.22) 0%, transparent 62%),
-      radial-gradient(520px 380px at 8% 100%, rgba(47, 91, 255, 0.18) 0%, transparent 70%),
-      radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.2px, transparent 1.2px) 0 0 / 18px 18px,
-      #0B1F16 !important;
-    color: #FAF8F4 !important;
-  }
-
-  .hero .pill {
-    background: rgba(255, 255, 255, 0.10) !important;
-    color: #E3F4EB !important;
-  }
-
-  .hero .tag {
-    color: rgba(250, 248, 244, 0.80) !important;
-  }
-
-  .hero .dots i.on {
-    background: #D99A26 !important;
-  }
-
-  .hero .float {
-    background: #FAF8F4 !important;
-    color: #1A1A18 !important;
-    border: 1px solid #E6E1D6 !important;
-  }
-
-  .hero .float small {
-    color: #6B675E !important;
-  }
-
-  .band,
-  .pst {
-    background: #0B1F16 !important;
-    color: #FAF8F4 !important;
-  }
-
-  .soft {
-    background-color: rgba(244, 241, 234, 0.88) !important;
-    border-top: 1px solid #E8E3D8;
-    border-bottom: 1px solid #E8E3D8;
-  }
-
-  .card,
-  .sum article,
-  .demo,
-  .iq {
-    border: 1px solid #E6E1D6 !important;
-  }
-
-  .band .card {
-    border-color: rgba(255, 255, 255, 0.12) !important;
-  }
-
-  .phone {
-    background: linear-gradient(145deg, #2B4237, #0B1F16 45%, #1E3329) !important;
-  }
-
-  .ui {
-    --u-ink: #1A1A18 !important;
-    --u-mut: #6B675E !important;
-    --u-ln: #E6E1D6 !important;
-    --u-bg: #FAF8F4 !important;
-    --u-ac: #2F5BFF !important;
-    --u-pist: #DCEEE4 !important;
-    --u-lav: #E3EAFF !important;
-  }
-
-  /* Hide previous/next fake links & duplicate top nav bars */
-  #more,
-  .pn,
-  .nav {
-    display: none !important;
-  }
-</style>
-`;
 
 const DARK_IFRAME_OVERRIDE = `
 <style id="sakshi-dark-override">
@@ -327,37 +156,9 @@ export function CaseStudyPageView({
   const [reqError, setReqError] = useState<string | null>(null);
   const [reqCopied, setReqCopied] = useState(false);
 
-  // Patched iframe sources
-  const [fennelSrcDoc, setFennelSrcDoc] = useState<string | null>(null);
+  // Patched iframe source (Ryanair UX)
   const [ryanairSrcDoc, setRyanairSrcDoc] = useState<string | null>(null);
   const [ryanairError, setRyanairError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (study.id !== 'fennel') return;
-    let cancelled = false;
-    fetch('/assets/aistudio/Fennel_Case_Study_8114f881.html')
-      .then((res) => (res.ok ? res.text() : Promise.reject(new Error('Failed to load'))))
-      .then((html) => {
-        if (cancelled) return;
-        let patched = html.replace(/<section id="more">[\s\S]*?<\/section>/i, '');
-        for (const [from, to] of FENNEL_COLOR_REPLACEMENTS) {
-          patched = patched.split(from).join(to);
-        }
-        const themeAttr = isDark ? 'dark' : 'light';
-        const darkCss = isDark ? DARK_IFRAME_OVERRIDE : '';
-        patched = patched.replace(
-          /<\/head>/i,
-          `${FENNEL_THEME_OVERRIDE}${darkCss}<script>try{document.documentElement.setAttribute('data-theme','${themeAttr}')}catch(e){}</script></head>`,
-        );
-        setFennelSrcDoc(patched);
-      })
-      .catch(() => {
-        if (!cancelled) setFennelSrcDoc(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [study.id, isDark]);
 
   useEffect(() => {
     if (study.id !== 'ryanair') return;
@@ -508,73 +309,61 @@ export function CaseStudyPageView({
   };
 
   return (
-    <div className="min-h-[100dvh] w-full flex flex-col pb-24 sm:pb-28">
-      {/* Compact Back, Prev/Next & Title Case Study Navigation Bar */}
-      <nav
-        aria-label="Case study navigation"
-        className="sticky top-[36px] z-20 flex h-[52px] items-center justify-between gap-2 border-b border-[#E8E3D8] dark:border-white/10 bg-[#F7F5EF]/95 dark:bg-[#14171D]/95 backdrop-blur-md px-3 sm:px-6 transition-colors"
+    <div
+      className={
+        study.id === 'fennel' || study.id === 'ryanair'
+          ? 'w-full h-[calc(100dvh-36px)] overflow-hidden'
+          : 'min-h-[100dvh] w-full flex flex-col pb-24 sm:pb-28'
+      }
+    >
+      {/* Small floating circular Back button throughout */}
+      <button
+        type="button"
+        onClick={onBackToCaseStudies}
+        aria-label="Back to Case Studies"
+        title="Back to Case Studies"
+        data-cursor="Back"
+        className="fixed top-[48px] left-3 sm:left-5 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DFD9CC]/80 dark:border-white/15 bg-[#F2F1EE]/92 dark:bg-[#1B2029]/92 text-[#1A1A18] dark:text-white shadow-sm backdrop-blur-md transition-all hover:bg-white dark:hover:bg-[#252C38] hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#116A47]"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={onBackToCaseStudies}
-            data-cursor="Back"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] dark:border-white/14 bg-[#FAF8F4] dark:bg-white/8 px-3 py-1.5 text-[12.5px] font-medium text-[#1A1A18] dark:text-white transition-colors hover:bg-white dark:hover:bg-white/14 hover:text-[#2F5BFF] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
-          </button>
-          <span className="hidden md:inline font-serif text-[16px] font-semibold text-[#1A1A18] dark:text-white truncate">
-            {study.title}
-          </span>
-        </div>
+        <ArrowLeft className="h-4 w-4" />
+      </button>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="hidden lg:inline mr-2 text-[11px] font-mono text-[#7A756B] dark:text-white/45 tabular-nums">
-            {currentIdx + 1} / {CASE_STUDIES.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => onSelectStudy(prevStudy)}
-            aria-label={`Previous: ${prevStudy.shortTitle ?? prevStudy.title}`}
-            title={`Previous: ${prevStudy.shortTitle ?? prevStudy.title} (←)`}
-            data-cursor="Prev"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] dark:border-white/14 bg-[#FAF8F4] dark:bg-white/8 px-2.5 sm:px-3 py-1.5 text-[12px] font-medium text-[#1A1A18] dark:text-white transition-colors hover:bg-white dark:hover:bg-white/14 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+      {/* Floating Live App + Open Externally pills when viewing Fennel */}
+      {study.id === 'fennel' && (
+        <div className="fixed top-[48px] right-3 sm:right-5 z-30 flex items-center gap-2">
+          <a
+            href={study.liveUrl ?? 'https://fennel.ai.studio/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="Open"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1F1D1A] px-3.5 text-[12px] font-semibold text-[#FAF8F4] shadow-sm transition-all hover:bg-[#36322D] hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#116A47]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{prevStudy.shortTitle ?? prevStudy.title}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectStudy(nextStudy)}
-            title={`Next: ${nextStudy.shortTitle ?? nextStudy.title} (→)`}
-            data-cursor="Next"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F16] dark:bg-white px-3 sm:px-3.5 py-1.5 text-[12px] font-medium text-[#FAF8F4] dark:text-[#111110] transition-colors hover:opacity-90 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BFF]"
+            <span>Live app</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#FFC94D]" />
+          </a>
+          <a
+            href={study.caseStudyUrl ?? 'https://fennel.ai.studio/case-study'}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Fennel case study in new tab"
+            title="Open case study in new tab"
+            data-cursor="Open"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DFD9CC]/80 dark:border-white/15 bg-[#F2F1EE]/92 dark:bg-[#1B2029]/92 text-[#1A1A18] dark:text-white shadow-sm backdrop-blur-md transition-all hover:bg-white dark:hover:bg-[#252C38] hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#116A47]"
           >
-            {nextStudy.isLocked && <Lock className="h-3 w-3 text-[#F5D799] dark:text-[#B7791F]" />}
-            <span className="hidden sm:inline">{nextStudy.shortTitle ?? nextStudy.title}</span>
-            <span className="sm:hidden">Next</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
-      </nav>
+      )}
 
-      {/* 1. Fennel — Warm/Dark-Synced Interactive Case Study */}
-      {study.id === 'fennel' &&
-        (fennelSrcDoc ? (
-          <iframe
-            key={`fennel-${isDark ? 'dark' : 'light'}`}
-            srcDoc={fennelSrcDoc}
-            title="Fennel — AI Product Design & Meal Companion Case Study"
-            className={`w-full h-[calc(100dvh-92px)] border-0 block transition-colors ${
-              isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
-            }`}
-          />
-        ) : (
-          <div className="flex h-[calc(100dvh-92px)] items-center justify-center text-[14px] text-[#6B675E] dark:text-white/55">
-            Loading Fennel Case Study…
-          </div>
-        ))}
+      {/* 1. Fennel — Live Case Study (https://fennel.ai.studio/case-study) */}
+      {study.id === 'fennel' && (
+        <iframe
+          src={study.caseStudyUrl ?? 'https://fennel.ai.studio/case-study'}
+          title="Fennel — What to eat at home Case Study"
+          allow="clipboard-write"
+          className="w-full h-[calc(100dvh-36px)] border-0 block bg-[#F2F0EC] dark:bg-[#111318]"
+        />
+      )}
 
       {/* 2. Ryanair UX — Dark-Synced Interactive HTML Case Study */}
       {study.id === 'ryanair' &&
@@ -583,19 +372,19 @@ export function CaseStudyPageView({
             key={`ryanair-${isDark ? 'dark' : 'light'}`}
             srcDoc={ryanairSrcDoc}
             title="Ryanair UX — Travel Redesign & Heuristic Audit Case Study"
-            className={`w-full h-[calc(100dvh-92px)] border-0 block transition-colors ${
+            className={`w-full h-[calc(100dvh-36px)] border-0 block transition-colors ${
               isDark ? 'bg-[#111318]' : 'bg-[#FAF8F4]'
             }`}
           />
         ) : (
-          <div className="flex h-[calc(100dvh-92px)] items-center justify-center px-6 text-center text-[14px] text-[#6B675E] dark:text-white/55">
+          <div className="flex h-[calc(100dvh-36px)] items-center justify-center px-6 text-center text-[14px] text-[#6B675E] dark:text-white/55">
             {ryanairError ?? 'Loading Ryanair UX Case Study…'}
           </div>
         ))}
 
       {/* 3. Neo — Full-Page Enterprise Launchpad Case Study */}
       {study.id === 'neo' && (
-        <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-8 py-8 sm:py-10 space-y-10">
+        <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-8 pt-14 pb-8 sm:py-10 space-y-10">
           <section className="rounded-[28px] bg-[#11251B] p-7 sm:p-10 text-white">
             <div className="text-[12px] font-mono uppercase tracking-wider text-[#A7E6C5]">
               {study.domain} &middot; {study.timeline} &middot; {study.role}
@@ -949,7 +738,7 @@ export function CaseStudyPageView({
 
       {/* 4. AI Design Ops — Redacted Public Teaser + NDA Request Gate */}
       {study.isLocked && (
-        <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-8 py-8 sm:py-10 space-y-8">
+        <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-8 pt-14 pb-8 sm:py-10 space-y-8">
           {/* Redacted Public Overview Hero */}
           <section className="rounded-[28px] bg-[#0B1F16] p-7 sm:p-10 text-white space-y-7">
             <div className="flex flex-wrap items-center justify-between gap-3">

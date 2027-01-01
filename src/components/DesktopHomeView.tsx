@@ -261,7 +261,7 @@ export function DesktopHomeView({
   const shortcuts: ShortcutItem[] = [
     {
       id: 'fennel',
-      label: 'Fennel — AI health',
+      label: 'Fennel — home food',
       side: 'left',
       row: 0,
       icon: <BlueFolderGlyph />,

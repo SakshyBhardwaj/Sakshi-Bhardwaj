@@ -49,7 +49,7 @@ const ABOUT_QA: Array<{ q: string; a: string }> = [
   },
   {
     q: 'What have you worked on?',
-    a: 'Enterprise US SaaS platforms at Gemini Solutions, AI health guidance (Fennel), travel booking redesigns (Ryanair UX), and AI Design Ops governance — 40+ shipped products across 5 industries.',
+    a: 'Enterprise US SaaS platforms at Gemini Solutions, a live home-food companion (Fennel), travel booking redesigns (Ryanair UX), and AI Design Ops governance — 40+ shipped products across 5 industries.',
   },
   {
     q: 'What tools do you use?',
@@ -1152,16 +1152,13 @@ export function OsWindows({ onOpenCaseStudy, onNavigate, onNotify }: OsWindowsPr
                         Fennel
                       </div>
                       <div className="text-[11.5px] text-[#7A756B] dark:text-white/55 truncate mt-0.5">
-                        AI health · Strategy
+                        What to eat at home · Live
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end shrink-0 leading-none">
-                    <span className="text-[17px] font-medium tracking-tight text-[#16A34A] tabular-nums">
-                      &lt; 60s
-                    </span>
-                    <span className="text-[10px] text-[#5D5A52] dark:text-white/60 mt-0.5">to meal</span>
-                  </div>
+                  <span className="text-[11.5px] font-medium text-[#1A1A18] dark:text-white/85 whitespace-nowrap shrink-0">
+                    View ↗
+                  </span>
                 </button>
 
                 <button

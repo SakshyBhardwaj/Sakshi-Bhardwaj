@@ -20,6 +20,8 @@ export interface CaseStudy {
   shortTitle?: string;
   featured?: boolean;
   isLocked?: boolean;
+  caseStudyUrl?: string;
+  liveUrl?: string;
   tagline: string;
   cardBlurb: string;
   summary: string;
@@ -111,22 +113,23 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: 'fennel',
     title: 'Fennel',
-    tagline: 'AI Nutrition & Meal Companion · Strategy, Systems & Prototype',
+    tagline: 'What to eat at home · Product Design Case Study & Live App',
+    caseStudyUrl: 'https://fennel.ai.studio/case-study',
+    liveUrl: 'https://fennel.ai.studio/',
     cardBlurb:
-      'AI product design for a consumer health meal companion turning nutrition overload into one confident daily pick.',
+      'A warm, playful home-food companion that helps you decide what to cook using what is already in your kitchen, tuned to your body, mood, and life stage.',
     summary:
-      'An AI UX design case study for a consumer health mobile companion that turns "what should I eat?" into one confident, personalised decision — built from UX research and product strategy to a WCAG-accessible design system and interactive prototype.',
-    role: 'Design Lead · Strategy & Systems',
-    timeline: 'July 2026 · 1 month',
-    domain: 'Consumer Health & AI Guidance',
+      'A warm, playful home-food companion that helps you decide what to cook using what is already in your kitchen, tuned to your body, mood, and life stage.',
+    role: 'Product Designer · Self-Initiated',
+    timeline: 'Live App · 2026',
+    domain: 'Home-Food Companion & AI UX',
     tags: [
-      'UX Research',
-      'Product Strategy',
-      'Design Systems',
-      'AI Guidance',
-      'UX Principles',
-      'Prototyping',
-      'Accessibility',
+      'Product Design',
+      'AI UX',
+      'Interaction Design',
+      'Visual Design',
+      'Brand',
+      'Live App',
     ],
     surfaceBg: '#F4C9B2',
     surfaceBorder: '#E7B9A0',
@@ -135,37 +138,37 @@ export const CASE_STUDIES: CaseStudy[] = [
     buttonBg: '#231D1A',
     buttonHoverBg: '#362C28',
     challenge:
-      'People who want to eat better face conflicting labels, generic diet advice, and heavy calorie trackers. Most abandon the habit before trusting a single recommendation.',
+      'Deciding what to cook at home every day is exhausting when recipes assume a fresh grocery run rather than what is already sitting in your kitchen.',
     researchInsights: [
-      '72% want personalised diet suggestions anchored to weight, goals, and conditions.',
-      '81% demand full ingredient visibility before adding a meal to cart.',
-      '65% distrust generic "healthy" claims unless the reasoning is shown one tap away.',
+      'Kitchen-first meal decisions reduce everyday cooking friction.',
+      'Recommendations feel more useful when tuned to body, mood, and life stage.',
+      'Warm, playful pacing keeps daily meal planning approachable rather than clinical.',
     ],
     iaBefore: [
-      'Disconnected food delivery apps with zero health-profile filtering',
-      'Dense macro spreadsheets isolated from real meal ordering',
-      'Zero explanation of why a dish fits PCOS or glycemic goals',
+      'Recipe search built around rigid ingredient shopping lists',
+      'Clinical nutrition trackers separated from everyday cooking',
+      'Generic meal ideas ignoring energy, mood, and life stage',
     ],
     iaAfter: [
-      'Explainable single-answer recommendations ("Why this meal?")',
-      'Profile-aware safety checks triggered before add-to-cart',
-      'Unified Home, Plan, Assistant, Orders, and Health Profile flows',
+      'Guided cooking ideas starting from ingredients already at home',
+      'Adaptive suggestions tuned to body, mood, and life stage',
+      'Live interactive companion published at fennel.ai.studio',
     ],
     outcomes: [
-      { label: 'Onboarding Target', value: '≥ 70%', context: 'HEART adoption benchmark' },
-      { label: 'Time to Fitting Meal', value: '< 60s', context: 'open to meal added' },
-      { label: 'Recommendation Trust', value: '≥ 4/5', context: 'post-order clarity rating' },
+      { label: 'Case Study', value: 'Live', context: 'fennel.ai.studio/case-study' },
+      { label: 'Product', value: 'Web App', context: 'fennel.ai.studio' },
+      { label: 'Focus', value: 'Home Food', context: 'kitchen, body, mood & life stage' },
     ],
     highlights: [
       {
-        title: 'Decide for Me, Show Me Why',
+        title: 'Cook With What Is Already in Your Kitchen',
         detail:
-          'Applies Hick’s law and progressive disclosure so users see one confident pick first, with medical-safe reasoning one tap away.',
+          'Starts from ingredients on hand and shapes warm, practical meal ideas tuned to your body, mood, and life stage.',
       },
       {
-        title: 'Tokens-First Governance',
+        title: 'Shipped Case Study & Live App',
         detail:
-          'Full colour, type, WCAG 2.2 contrast checker, motion curves, and contribution cadence documented for cross-squad adoption.',
+          'Read the full case study at fennel.ai.studio/case-study or try the live companion at fennel.ai.studio.',
       },
     ],
   },

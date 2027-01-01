@@ -21,7 +21,7 @@ interface StageConfig {
 const STAGE_DATA: Record<CaseStudyId, StageConfig> = {
   fennel: {
     badge: 'Fennel',
-    badgeYear: 'AI NUTRITION',
+    badgeYear: 'HOME FOOD',
     canvasBg: 'bg-gradient-to-b from-[#171326] via-[#201A36] to-[#2B2346]',
     widgets: [],
   },

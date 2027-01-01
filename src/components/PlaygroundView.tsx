@@ -1,4 +1,4 @@
-import { ArrowRight, Lock, Plane } from './Icons';
+import { ArrowRight, ArrowUpRight, Lock, Plane } from './Icons';
 import { useState } from 'react';
 import { CASE_STUDIES, CaseStudy } from '../data/portfolioData';
 import { FallingWidgetsPreview } from './FallingWidgetsPreview';
@@ -148,19 +148,34 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
 
               </div>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenCaseStudy(featuredStudy);
-                }}
-                data-cursor="Open"
-                style={{ backgroundColor: featuredStudy.buttonBg }}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[13.5px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.99]"
-              >
-                <span>Peek inside {featuredStudy.title}</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
-              </button>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenCaseStudy(featuredStudy);
+                  }}
+                  data-cursor="Open"
+                  style={{ backgroundColor: featuredStudy.buttonBg }}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[13.5px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.99]"
+                >
+                  <span>Peek inside {featuredStudy.title}</span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+                </button>
+                {featuredStudy.liveUrl && (
+                  <a
+                    href={featuredStudy.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    data-cursor="Live app"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#261F1C]/20 bg-white/75 px-4 py-3 text-[13.5px] font-semibold text-[#231D1A] transition-colors hover:bg-white whitespace-nowrap"
+                  >
+                    <span>Live app</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </article>
@@ -257,7 +272,7 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
                 </div>
               </div>
 
-              <div className="px-1.5 pt-1">
+              <div className="px-1.5 pt-1 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -266,7 +281,7 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
                   }}
                   data-cursor={study.isLocked ? 'Request' : 'Open'}
                   style={{ backgroundColor: study.buttonBg }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.98]"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#FAF8F4] transition-all duration-150 group-hover:brightness-115 active:scale-[0.98]"
                 >
                   {study.isLocked ? (
                     <>
@@ -280,6 +295,21 @@ export function PlaygroundView({ onOpenCaseStudy }: PlaygroundViewProps) {
                     </>
                   )}
                 </button>
+                {study.liveUrl && (
+                  <a
+                    href={study.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label={`Open live ${study.title} app`}
+                    title={`Open live ${study.title} app`}
+                    data-cursor="Live app"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#261F1C]/20 bg-white/75 px-3 py-2.5 text-[12.5px] font-semibold text-[#231D1A] transition-colors hover:bg-white shrink-0"
+                  >
+                    <span>Live</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </div>
             </article>
           ))}
